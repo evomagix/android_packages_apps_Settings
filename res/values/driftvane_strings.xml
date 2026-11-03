@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: DriftVaneOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <!-- Display settings: DriftVaneOS section -->
+    <string name="driftvane_category_title" translatable="false">DriftVaneOS</string>
+    <string name="driftvane_dynamic_bar_title">Dynamic bar</string>
+    <string name="driftvane_dynamic_bar_summary">Show music, timers, calls, charging and more in a live pill on the status bar</string>
+    <string name="driftvane_dynamic_bar_keyguard_title">Dynamic bar on lock screen</string>
+    <string name="driftvane_dynamic_bar_keyguard_summary">Also show the dynamic bar on the lock screen</string>
+</resources>
