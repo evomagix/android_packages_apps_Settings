@@ -74,7 +74,7 @@
     <string name="driftvane_volume_top_summary">Show a wide volume bar across the top of the screen</string>
     <string name="driftvane_look_category">Look and feel</string>
     <string name="driftvane_credits_title">Credits</string>
-    <string name="driftvane_credits_summary" translatable="false">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, via crDroid / AxionOS.</string>
+    <string name="driftvane_credits_summary" translatable="false">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
     <string name="driftvane_fp_icon_title">Fingerprint icon</string>
     <string name="driftvane_settings_style_title">Settings style</string>
     <string-array name="driftvane_settings_style_entries">
@@ -114,4 +114,6 @@
     <string name="driftvane_signal_icons_title">Signal icon style</string>
     <string name="driftvane_wifi_icons_title">Wi-Fi icon style</string>
     <string name="driftvane_iconpack_default">Forlorn (default)</string>
+    <string name="driftvane_battery_style_title">Battery style</string>
+    <string name="driftvane_battery_style_default">Default (from Status bar settings)</string>
 </resources>
