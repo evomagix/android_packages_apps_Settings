@@ -163,4 +163,7 @@
     <string name="power_insight_none">None</string>
     <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
+    <!-- App picker search field (com.android.settings.custom.spoofing.AppPickerSearchField) -->
+    <string name="search_apps">Search apps</string>
+    <string name="clear_search">Clear search</string>
 </resources>
