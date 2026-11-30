@@ -179,31 +179,10 @@
             android:defaultValue="false" />
     </PreferenceCategory>
 
-    <!-- Look and feel -->
-    <PreferenceCategory
-        android:key="category_key_driftvane_look"
-        android:title="@string/driftvane_look_category">
-
-        <Preference
-            android:key="driftvane_wallpapers"
-            android:title="@string/driftvane_wallpapers_title"
-            android:summary="@string/driftvane_wallpapers_summary">
-            <intent android:action="android.intent.action.SET_WALLPAPER" />
-        </Preference>
-    </PreferenceCategory>
-
     <!-- About -->
     <PreferenceCategory
         android:key="category_key_driftvane_about"
         android:title="@string/driftvane_about_category">
-
-        <Preference
-            android:key="driftvane_telegram"
-            android:title="@string/driftvane_telegram_title"
-            android:summary="https://t.me/DriftVaneOS">
-            <intent android:action="android.intent.action.VIEW"
-                android:data="https://t.me/DriftVaneOS" />
-        </Preference>
 
         <Preference
             android:key="driftvane_credits"
