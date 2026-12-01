@@ -67,6 +67,7 @@
         <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item>
     </string-array>
     <!-- DriftVane Enhancements -->
+    <string name="driftvane_about_category">About CustomOS</string>
     <string name="driftvane_enhancements_title" translatable="false">Custom Enhancements</string>
     <string name="driftvane_enhancements_summary">Dynamic bar, volume panel, shade and more</string>
     <string name="driftvane_shade_category">Notification shade</string>
