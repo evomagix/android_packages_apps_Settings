@@ -20,9 +20,13 @@
     xmlns:settings="http://schemas.android.com/apk/res-auto"
     android:key="top_level_settings">
 
+    <com.android.settingslib.widget.UntitledPreferenceCategory
+        android:order="-140"
+        android:key="top_level_account_category"/>
+
     <!-- DriftVaneOS: Enhancements first -->
     <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-150"
+        android:order="-135"
         android:key="top_level_driftvane_category">
         <com.android.settings.widget.HomepagePreference
             android:fragment="com.android.settings.driftvane.DriftVaneEnhancements"
@@ -254,10 +258,6 @@
             settings:isPreferenceVisible="@bool/config_show_emergency_settings"
             settings:highlightableMenuKey="@string/menu_key_emergency"/>
     </com.android.settingslib.widget.UntitledPreferenceCategory>
-
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-90"
-        android:key="top_level_account_category"/>
 
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="100"
