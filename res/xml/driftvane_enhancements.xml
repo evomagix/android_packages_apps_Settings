@@ -233,6 +233,11 @@
         android:key="category_key_driftvane_look"
         android:title="@string/driftvane_look_category">
 
+        <lineageos.preference.LineagePartsPreference
+            android:key="font_settings" 
+            android:title="@string/font_category_title"
+            android:summary="@string/font_category_summary" />
+
         <com.android.settings.driftvane.SystemSettingListPreference
             android:key="driftvane_fp_icon"
             android:title="@string/driftvane_fp_icon_title"
