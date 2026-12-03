@@ -15590,4 +15590,8 @@
     <!-- Search keywords for Human interface device access setting -->
     <string name="keywords_access_hid">hid, human, access, device</string>
     <!-- Access HID end -->
+    
+    <!-- Font setting -->
+    <string name="font_category_title">Font</string>
+    <string name="font_category_summary">Select a font</string>
 </resources>
