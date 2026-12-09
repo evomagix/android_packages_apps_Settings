@@ -246,6 +246,20 @@
             android:defaultValue="0" />
     </PreferenceCategory>
 
+
+    <PreferenceCategory
+        android:key="obscura_category"
+        android:title="@string/obscura_title">
+
+        <Preference
+            android:key="obscura_settings"
+            android:title="@string/obscura_title"
+            android:summary="@string/obscura_summary"
+            android:icon="@drawable/ic_privacy_shield_24dp"
+            android:fragment="com.android.settings.custom.obscura.ObscuraAppSettings"/>
+
+    </PreferenceCategory>
+
     <!-- About -->
     <PreferenceCategory
         android:key="category_key_driftvane_about"
