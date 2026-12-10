@@ -105,4 +105,135 @@
     <string name="face_enrolling_close_to_continue">Plegar teléfono durante la configuración</string>
     <string name="face_enrolling_close_to_continue_description">El teléfono debe estar plegado para configurar o usar el desbloqueo facial.</string>
     <string name="face_enrolling_do_it_later">Hacerlo más tarde</string>
+    
+    <!-- Clima en pantalla de bloqueo (OmniJaws) -->
+    <string name="driftvane_smartspace_title">Smartspace (De un vistazo)</string>
+    <string name="driftvane_smartspace_summary">Mostrar Smartspace de Google en la pantalla de bloqueo (desactívalo para usar el clima de OmniJaws)</string>
+    <string name="driftvane_lockscreen_weather_title">Clima en pantalla de bloqueo</string>
+    <string name="driftvane_lockscreen_weather_summary">Mostrar información meteorológica de OmniJaws en la pantalla de bloqueo</string>
+    <string name="driftvane_lockscreen_weather_location_title">Mostrar ciudad</string>
+    <string name="driftvane_lockscreen_weather_location_summary">Mostrar el nombre de la ubicación actual</string>
+    <string name="driftvane_lockscreen_weather_text_title">Mostrar condición meteorológica</string>
+    <string name="driftvane_lockscreen_weather_text_summary">Mostrar la descripción del estado del tiempo</string>
+    <string name="driftvane_lockscreen_weather_wind_title">Mostrar viento</string>
+    <string name="driftvane_lockscreen_weather_wind_summary">Mostrar velocidad y dirección del viento</string>
+    <string name="driftvane_lockscreen_weather_humidity_title">Mostrar humedad</string>
+    <string name="driftvane_lockscreen_weather_humidity_summary">Mostrar porcentaje de humedad actual</string>
+    
+    <!-- Display settings: DriftVaneOS section -->
+    <string name="driftvane_dynamic_bar_title">Barra dinámica</string>
+    <string name="driftvane_dynamic_bar_summary">Mostrar música, llamadas y actividades en curso en una píldora interactiva en la barra de estado</string>
+    <string name="driftvane_dynamic_bar_keyguard_title">Barra dinámica en pantalla de bloqueo</string>
+    <string name="driftvane_dynamic_bar_keyguard_summary">Mostrar también la barra dinámica en la pantalla de bloqueo</string>
+    <string name="driftvane_dynamic_bar_events_title">Barra dinámica: qué mostrar</string>
+    <string name="driftvane_dbe_media_title">Multimedia</string>
+    <string name="driftvane_dbe_media_summary">Música y vídeos en reproducción</string>
+    <string name="driftvane_dbe_call_title">Llamadas</string>
+    <string name="driftvane_dbe_call_summary">Llamadas telefónicas en curso</string>
+    <string name="driftvane_dbe_promoted_ongoing_title">Actividades en curso</string>
+    <string name="driftvane_dbe_promoted_ongoing_summary">Navegación, viajes, entregas y otras actualizaciones en vivo</string>
+    <string name="driftvane_dbe_timer_title">Temporizadores</string>
+    <string name="driftvane_dbe_timer_summary">Temporizadores activos</string>
+    <string name="driftvane_dbe_stopwatch_title">Cronómetro</string>
+    <string name="driftvane_dbe_stopwatch_summary">Cronómetro en marcha</string>
+    <string name="driftvane_dbe_audio_recording_title">Grabación</string>
+    <string name="driftvane_dbe_audio_recording_summary">Grabación de audio en curso</string>
+    <string name="driftvane_dbe_aosp_chip_title">Chips del sistema</string>
+    <string name="driftvane_dbe_aosp_chip_summary">Grabación de pantalla, transmisión y otros chips del sistema</string>
+    <string name="driftvane_dbe_notification_title">Notificaciones</string>
+    <string name="driftvane_dbe_notification_summary">Vista previa de nuevas notificaciones</string>
+    <string name="driftvane_dbe_charging_title">Carga</string>
+    <string name="driftvane_dbe_charging_summary">Estado de carga</string>
+    <string name="driftvane_dbe_bluetooth_title">Dispositivos Bluetooth</string>
+    <string name="driftvane_dbe_bluetooth_summary">Auriculares y otros dispositivos conectándose</string>
+    <string name="driftvane_dbe_alarm_title">Alarmas</string>
+    <string name="driftvane_dbe_alarm_summary">Próximas alarmas</string>
+    <string name="driftvane_dbe_ringer_title">Modo de sonido</string>
+    <string name="driftvane_dbe_ringer_summary">Cambios entre sonido, vibración y silencio</string>
+    <string name="driftvane_dbe_torch_title">Linterna</string>
+    <string name="driftvane_dbe_torch_summary">Linterna encendida</string>
+    <string name="driftvane_dbe_vpn_title">VPN</string>
+    <string name="driftvane_dbe_vpn_summary">VPN conectada</string>
+    <string name="driftvane_dbe_hotspot_title">Zona Wi-Fi</string>
+    <string name="driftvane_dbe_hotspot_summary">Zona Wi-Fi activada</string>
+    <string name="driftvane_dbe_clipboard_title">Portapapeles</string>
+    <string name="driftvane_dbe_clipboard_summary">Texto copiado</string>
+    <string name="driftvane_dbe_app_switch_title">Cambio de app</string>
+    <string name="driftvane_dbe_app_switch_summary">Alternando entre aplicaciones</string>
+    <string name="driftvane_dbe_biometric_unlock_title">Desbloqueo</string>
+    <string name="driftvane_dbe_biometric_unlock_summary">Desbloqueo facial o con huella dactilar</string>
+    <string name="driftvane_dbe_sports_title">Deportes</string>
+    <string name="driftvane_dbe_sports_summary">Marcadores en directo</string>
+
+    <!-- Volume panel style -->
+    <string name="driftvane_volume_category">Panel de volumen</string>
+    <string name="driftvane_axion_volume_title">Panel de volumen AxionOS</string>
+    <string name="driftvane_axion_volume_summary">Panel de AxionOS con selector de timbre y controles desplegables. Desactívalo para usar los estilos inferiores. Reinicia SystemUI para aplicar</string>
+    <string name="driftvane_volume_style_title">Estilo del deslizador de volumen</string>
+    <string-array name="driftvane_volume_style_entries">
+        <item>Predeterminado</item>
+        <item>Doble capa</item>
+        <item>Degradado</item>
+        <item>Neumorfismo</item>
+        <item>Contorno neumórfico</item>
+        <item>Contorno</item>
+        <item>Capa sombreada</item>
+    </string-array>
+
+    <!-- DriftVane Enhancements -->
+    <string name="driftvane_about_category">Acerca de CustomOS</string>
+    <string name="driftvane_enhancements_summary">Barra dinámica, panel de volumen, panel de notificaciones y más</string>
+    <string name="driftvane_shade_category">Panel de notificaciones</string>
+    <string name="driftvane_split_shade_title">Ajustes rápidos separados</string>
+    <string name="driftvane_split_shade_summary">Desliza hacia abajo a la izquierda para notificaciones y a la derecha para ajustes rápidos. Desactívalo para combinarlos.</string>
+    <string name="driftvane_volume_top_title">Panel de volumen arriba</string>
+    <string name="driftvane_volume_top_summary">Mostrar una barra de volumen ancha en la parte superior de la pantalla</string>
+    <string name="driftvane_look_category">Apariencia</string>
+    <string name="driftvane_credits_title">Créditos</string>
+    <string name="driftvane_fp_icon_title">Icono de huella dactilar</string>
+    <string-array name="driftvane_fp_icon_entries">
+        <item>Predeterminado</item>
+        <item>Onda</item>
+        <item>Puntos</item>
+        <item>Anillo</item>
+        <item>Veleta</item>
+        <item>Escáner</item>
+    </string-array>
+
+    <!-- Lock screen glance stack -->
+    <string name="driftvane_lockscreen_category">Pantalla de bloqueo</string>
+    <string name="driftvane_glance_title">Tarjetas Glance</string>
+    <string name="driftvane_glance_summary">Tarjetas deslizables sobre el sensor de huellas: música, batería y próxima alarma</string>
+
+    <!-- Lockscreen Weather (OmniJaws) -->
+    <string name="driftvane_smartspace_title">Smartspace (De un vistazo)</string>
+    <string name="driftvane_smartspace_summary">Mostrar Smartspace de Google en la pantalla de bloqueo (desactívalo para usar el clima de OmniJaws)</string>
+    <string name="driftvane_lockscreen_weather_title">Clima en pantalla de bloqueo</string>
+    <string name="driftvane_lockscreen_weather_summary">Mostrar información meteorológica de OmniJaws en la pantalla de bloqueo</string>
+    <string name="driftvane_lockscreen_weather_location_title">Mostrar ciudad</string>
+    <string name="driftvane_lockscreen_weather_location_summary">Mostrar el nombre de la ubicación actual</string>
+    <string name="driftvane_lockscreen_weather_text_title">Mostrar condición meteorológica</string>
+    <string name="driftvane_lockscreen_weather_text_summary">Mostrar la descripción del estado del tiempo</string>
+    <string name="driftvane_lockscreen_weather_wind_title">Mostrar viento</string>
+    <string name="driftvane_lockscreen_weather_wind_summary">Mostrar velocidad y dirección del viento</string>
+    <string name="driftvane_lockscreen_weather_humidity_title">Mostrar humedad</string>
+    <string name="driftvane_lockscreen_weather_humidity_summary">Mostrar porcentaje de humedad actual</string>
+
+    <!-- Classic Quick Settings -->
+    <string name="driftvane_qs_category">Ajustes rápidos</string>
+    <string name="driftvane_qs_classic_title">Ajustes rápidos clásicos</string>
+    <string name="driftvane_qs_classic_summary">Iconos grandes, dos por fila, rellenos con tu color de énfasis al activarse</string>
+
+    <!-- Status bar icon styles -->
+    <string name="driftvane_icons_category">Iconos de la barra de estado</string>
+    <string name="driftvane_signal_icons_title">Estilo de icono de señal</string>
+    <string name="driftvane_wifi_icons_title">Estilo de icono Wi-Fi</string>
+    <string name="driftvane_iconpack_default">Forlorn (predeterminado)</string>
+    <string name="driftvane_battery_style_title">Estilo de batería</string>
+    <string name="driftvane_battery_style_default">Predeterminado (desde ajustes de barra de estado)</string>
+
+    <!-- Restart SystemUI -->
+    <string name="driftvane_restart_systemui_title">Reiniciar SystemUI</string>
+    <string name="driftvane_restart_systemui_summary">Recargar la barra de estado, pantalla de bloqueo y ajustes rápidos</string>
+    <string name="driftvane_restart_systemui_toast">Reiniciando SystemUI…</string>  
 </resources>

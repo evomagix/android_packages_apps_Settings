@@ -163,7 +163,22 @@
     <string name="power_insight_none">None</string>
     <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
+    
     <!-- App picker search field (com.android.settings.custom.spoofing.AppPickerSearchField) -->
     <string name="search_apps">Search apps</string>
     <string name="clear_search">Clear search</string>
+    
+    <!-- Lockscreen Weather (OmniJaws) -->
+    <string name="driftvane_smartspace_title">Smartspace (At a Glance)</string>
+    <string name="driftvane_smartspace_summary">Show Google Smartspace on lock screen (disable to use OmniJaws weather)</string>
+    <string name="driftvane_lockscreen_weather_title">Lock screen weather</string>
+    <string name="driftvane_lockscreen_weather_summary">Show OmniJaws weather info on the lock screen</string>
+    <string name="driftvane_lockscreen_weather_location_title">Show city</string>
+    <string name="driftvane_lockscreen_weather_location_summary">Display current location name</string>
+    <string name="driftvane_lockscreen_weather_text_title">Show weather condition</string>
+    <string name="driftvane_lockscreen_weather_text_summary">Display current weather description text</string>
+    <string name="driftvane_lockscreen_weather_wind_title">Show wind info</string>
+    <string name="driftvane_lockscreen_weather_wind_summary">Display wind speed and direction</string>
+    <string name="driftvane_lockscreen_weather_humidity_title">Show humidity</string>
+    <string name="driftvane_lockscreen_weather_humidity_summary">Display current humidity percentage</string>
 </resources>
