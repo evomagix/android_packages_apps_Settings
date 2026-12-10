@@ -1,0 +1,327 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: CustomOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="custom_enhancements"
+    android:title="@string/custom_enhancements_title">
+
+    <!-- CustomOS: restart SystemUI (very top) -->
+    <com.android.settings.custom.DriftRestartSystemUiPreference
+        android:key="custom_restart_systemui"
+        android:title="@string/custom_restart_systemui_title"
+        android:summary="@string/custom_restart_systemui_summary"
+        android:icon="@drawable/ic_custom_restart" />
+
+    <!-- CustomOS: lock screen -->
+    <PreferenceCategory
+        android:key="category_key_custom_lockscreen"
+        android:title="@string/custom_lockscreen_category">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="custom_lockscreen_glance"
+            android:title="@string/custom_glance_title"
+            android:summary="@string/custom_glance_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: Quick Settings -->
+    <PreferenceCategory
+        android:key="category_key_custom_qs"
+        android:title="@string/custom_qs_category">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="custom_qs_classic"
+            android:title="@string/custom_qs_classic_title"
+            android:summary="@string/custom_qs_classic_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: status bar icon styles (packs from crDroid android_vendor_themes) -->
+    <PreferenceCategory
+        android:key="category_key_custom_icons"
+        android:title="@string/custom_icons_category">
+
+        <com.android.settings.custom.DriftOverlayListPreference
+            android:key="android.theme.customization.signal_icon"
+            android:title="@string/custom_signal_icons_title"
+            android:dialogTitle="@string/custom_signal_icons_title" />
+
+        <com.android.settings.custom.DriftOverlayListPreference
+            android:key="android.theme.customization.wifi_icon"
+            android:title="@string/custom_wifi_icons_title"
+            android:dialogTitle="@string/custom_wifi_icons_title" />
+
+        <com.android.settings.custom.DriftOverlayListPreference
+            android:key="android.theme.customization.battery_style"
+            android:title="@string/custom_battery_style_title"
+            android:dialogTitle="@string/custom_battery_style_title" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: volume panel style (designs from RisingOS) -->
+    <PreferenceCategory
+        android:key="category_key_custom_volume"
+        android:title="@string/custom_volume_category">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="custom_axion_volume"
+            android:title="@string/custom_axion_volume_title"
+            android:summary="@string/custom_axion_volume_summary"
+            android:disableDependentsState="true"
+            android:defaultValue="true" />
+
+        <com.android.settings.custom.SystemSettingListPreference
+            android:dependency="custom_axion_volume"
+            android:key="custom_volume_styles"
+            android:title="@string/custom_volume_style_title"
+            android:entries="@array/custom_volume_style_entries"
+            android:entryValues="@array/custom_volume_style_values"
+            android:defaultValue="5" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:dependency="custom_axion_volume"
+            android:key="custom_volume_panel_top"
+            android:title="@string/custom_volume_top_title"
+            android:summary="@string/custom_volume_top_summary"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: dynamic bar (ported from crDroid) -->
+    <PreferenceCategory
+        android:key="category_key_custom"
+        android:title="@string/custom_dynamic_bar_title">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_enabled"
+            android:title="@string/custom_dynamic_bar_title"
+            android:summary="@string/custom_dynamic_bar_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_keyguard_enabled"
+            android:title="@string/custom_dynamic_bar_keyguard_title"
+            android:summary="@string/custom_dynamic_bar_keyguard_summary"
+            android:dependency="ax_dynamic_bar_enabled"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: choose what the dynamic bar shows -->
+    <PreferenceCategory
+        android:key="category_key_custom_dynamic_bar_events"
+        android:title="@string/custom_dynamic_bar_events_title"
+        android:dependency="ax_dynamic_bar_enabled">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_media"
+            android:title="@string/custom_dbe_media_title"
+            android:summary="@string/custom_dbe_media_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_call"
+            android:title="@string/custom_dbe_call_title"
+            android:summary="@string/custom_dbe_call_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_promoted_ongoing"
+            android:title="@string/custom_dbe_promoted_ongoing_title"
+            android:summary="@string/custom_dbe_promoted_ongoing_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_timer"
+            android:title="@string/custom_dbe_timer_title"
+            android:summary="@string/custom_dbe_timer_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_stopwatch"
+            android:title="@string/custom_dbe_stopwatch_title"
+            android:summary="@string/custom_dbe_stopwatch_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_audio_recording"
+            android:title="@string/custom_dbe_audio_recording_title"
+            android:summary="@string/custom_dbe_audio_recording_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_aosp_chip"
+            android:title="@string/custom_dbe_aosp_chip_title"
+            android:summary="@string/custom_dbe_aosp_chip_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_notification"
+            android:title="@string/custom_dbe_notification_title"
+            android:summary="@string/custom_dbe_notification_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_charging"
+            android:title="@string/custom_dbe_charging_title"
+            android:summary="@string/custom_dbe_charging_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_bluetooth"
+            android:title="@string/custom_dbe_bluetooth_title"
+            android:summary="@string/custom_dbe_bluetooth_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_alarm"
+            android:title="@string/custom_dbe_alarm_title"
+            android:summary="@string/custom_dbe_alarm_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_ringer"
+            android:title="@string/custom_dbe_ringer_title"
+            android:summary="@string/custom_dbe_ringer_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_torch"
+            android:title="@string/custom_dbe_torch_title"
+            android:summary="@string/custom_dbe_torch_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_vpn"
+            android:title="@string/custom_dbe_vpn_title"
+            android:summary="@string/custom_dbe_vpn_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_hotspot"
+            android:title="@string/custom_dbe_hotspot_title"
+            android:summary="@string/custom_dbe_hotspot_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_clipboard"
+            android:title="@string/custom_dbe_clipboard_title"
+            android:summary="@string/custom_dbe_clipboard_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_app_switch"
+            android:title="@string/custom_dbe_app_switch_title"
+            android:summary="@string/custom_dbe_app_switch_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_biometric_unlock"
+            android:title="@string/custom_dbe_biometric_unlock_title"
+            android:summary="@string/custom_dbe_biometric_unlock_summary"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="ax_dynamic_bar_event_sports"
+            android:title="@string/custom_dbe_sports_title"
+            android:summary="@string/custom_dbe_sports_summary"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <!-- Look and feel -->
+    <PreferenceCategory
+        android:key="category_key_custom_look"
+        android:title="@string/custom_look_category">
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="font_settings" 
+            android:title="@string/font_category_title"
+            android:summary="@string/font_category_summary" />
+
+        <com.android.settings.custom.SystemSettingListPreference
+            android:key="custom_fp_icon"
+            android:title="@string/custom_fp_icon_title"
+            android:entries="@array/custom_fp_icon_entries"
+            android:entryValues="@array/custom_fp_icon_values"
+            android:defaultValue="0" />
+    </PreferenceCategory>
+
+    <!-- CustomOS: lock screen -->
+    <PreferenceCategory
+        android:key="category_key_custom_lockscreen"
+        android:title="@string/custom_lockscreen_category">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="custom_lockscreen_glance"
+            android:title="@string/custom_glance_title"
+            android:summary="@string/custom_glance_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="lockscreen_smartspace_enabled"
+            android:title="@string/custom_smartspace_title"
+            android:summary="@string/custom_smartspace_summary"
+            android:disableDependentsState="true"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_enabled"
+            android:title="@string/custom_lockscreen_weather_title"
+            android:summary="@string/custom_lockscreen_weather_summary"
+            android:dependency="lockscreen_smartspace_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_location"
+            android:title="@string/custom_lockscreen_weather_location_title"
+            android:summary="@string/custom_lockscreen_weather_location_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_text"
+            android:title="@string/custom_lockscreen_weather_text_title"
+            android:summary="@string/custom_lockscreen_weather_text_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_wind_info"
+            android:title="@string/custom_lockscreen_weather_wind_title"
+            android:summary="@string/custom_lockscreen_weather_wind_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_humidity_info"
+            android:title="@string/custom_lockscreen_weather_humidity_title"
+            android:summary="@string/custom_lockscreen_weather_humidity_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="obscura_category"
+        android:title="@string/obscura_title">
+
+        <Preference
+            android:key="obscura_settings"
+            android:title="@string/obscura_title"
+            android:summary="@string/obscura_summary"
+            android:icon="@drawable/ic_privacy_shield_24dp"
+            android:fragment="com.android.settings.custom.obscura.ObscuraAppSettings"/>
+
+    </PreferenceCategory>
+
+    <!-- About -->
+    <PreferenceCategory
+        android:key="category_key_custom_about"
+        android:title="@string/custom_about_category">
+
+        <Preference
+            android:key="custom_credits"
+            android:selectable="false"
+            android:title="@string/custom_credits_title"
+            android:summary="@string/custom_credits_summary" />
+    </PreferenceCategory>
+</PreferenceScreen>
