@@ -205,20 +205,6 @@
     <string name="driftvane_glance_title">Tarjetas Glance</string>
     <string name="driftvane_glance_summary">Tarjetas deslizables sobre el sensor de huellas: música, batería y próxima alarma</string>
 
-    <!-- Lockscreen Weather (OmniJaws) -->
-    <string name="driftvane_smartspace_title">Smartspace (De un vistazo)</string>
-    <string name="driftvane_smartspace_summary">Mostrar Smartspace de Google en la pantalla de bloqueo (desactívalo para usar el clima de OmniJaws)</string>
-    <string name="driftvane_lockscreen_weather_title">Clima en pantalla de bloqueo</string>
-    <string name="driftvane_lockscreen_weather_summary">Mostrar información meteorológica de OmniJaws en la pantalla de bloqueo</string>
-    <string name="driftvane_lockscreen_weather_location_title">Mostrar ciudad</string>
-    <string name="driftvane_lockscreen_weather_location_summary">Mostrar el nombre de la ubicación actual</string>
-    <string name="driftvane_lockscreen_weather_text_title">Mostrar condición meteorológica</string>
-    <string name="driftvane_lockscreen_weather_text_summary">Mostrar la descripción del estado del tiempo</string>
-    <string name="driftvane_lockscreen_weather_wind_title">Mostrar viento</string>
-    <string name="driftvane_lockscreen_weather_wind_summary">Mostrar velocidad y dirección del viento</string>
-    <string name="driftvane_lockscreen_weather_humidity_title">Mostrar humedad</string>
-    <string name="driftvane_lockscreen_weather_humidity_summary">Mostrar porcentaje de humedad actual</string>
-
     <!-- Classic Quick Settings -->
     <string name="driftvane_qs_category">Ajustes rápidos</string>
     <string name="driftvane_qs_classic_title">Ajustes rápidos clásicos</string>
