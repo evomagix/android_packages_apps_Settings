@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: DriftVaneOS
+ * SPDX-FileCopyrightText: CustomOS
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.android.settings.driftvane;
+package com.android.settings.custom;
 
 import android.content.Context;
 import android.os.UserHandle;

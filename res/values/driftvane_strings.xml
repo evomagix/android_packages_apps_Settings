@@ -1,60 +1,60 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-     SPDX-FileCopyrightText: DriftVaneOS
+     SPDX-FileCopyrightText: CustomOS
      SPDX-License-Identifier: Apache-2.0
 -->
 <resources>
-    <!-- Display settings: DriftVaneOS section -->
-    <string name="driftvane_category_title" translatable="false">CustomOS</string>
-    <string name="driftvane_dynamic_bar_title">Dynamic bar</string>
-    <string name="driftvane_dynamic_bar_summary">Show music, calls and ongoing activities in a live pill on the status bar</string>
-    <string name="driftvane_dynamic_bar_keyguard_title">Dynamic bar on lock screen</string>
-    <string name="driftvane_dynamic_bar_keyguard_summary">Also show the dynamic bar on the lock screen</string>
-    <string name="driftvane_dynamic_bar_events_title">Dynamic bar: what to show</string>
-    <string name="driftvane_dbe_media_title">Media</string>
-    <string name="driftvane_dbe_media_summary">Music and video playing</string>
-    <string name="driftvane_dbe_call_title">Calls</string>
-    <string name="driftvane_dbe_call_summary">Ongoing phone calls</string>
-    <string name="driftvane_dbe_promoted_ongoing_title">Ongoing activities</string>
-    <string name="driftvane_dbe_promoted_ongoing_summary">Navigation, rides, deliveries and other live updates</string>
-    <string name="driftvane_dbe_timer_title">Timers</string>
-    <string name="driftvane_dbe_timer_summary">Running timers</string>
-    <string name="driftvane_dbe_stopwatch_title">Stopwatch</string>
-    <string name="driftvane_dbe_stopwatch_summary">Running stopwatch</string>
-    <string name="driftvane_dbe_audio_recording_title">Recording</string>
-    <string name="driftvane_dbe_audio_recording_summary">Audio recording in progress</string>
-    <string name="driftvane_dbe_aosp_chip_title">System chips</string>
-    <string name="driftvane_dbe_aosp_chip_summary">Screen recording, casting and other system chips</string>
-    <string name="driftvane_dbe_notification_title">Notifications</string>
-    <string name="driftvane_dbe_notification_summary">New notification previews</string>
-    <string name="driftvane_dbe_charging_title">Charging</string>
-    <string name="driftvane_dbe_charging_summary">Charging status</string>
-    <string name="driftvane_dbe_bluetooth_title">Bluetooth devices</string>
-    <string name="driftvane_dbe_bluetooth_summary">Earbuds and other devices connecting</string>
-    <string name="driftvane_dbe_alarm_title">Alarms</string>
-    <string name="driftvane_dbe_alarm_summary">Upcoming alarms</string>
-    <string name="driftvane_dbe_ringer_title">Ringer mode</string>
-    <string name="driftvane_dbe_ringer_summary">Sound, vibrate and silent changes</string>
-    <string name="driftvane_dbe_torch_title">Flashlight</string>
-    <string name="driftvane_dbe_torch_summary">Flashlight on</string>
-    <string name="driftvane_dbe_vpn_title">VPN</string>
-    <string name="driftvane_dbe_vpn_summary">VPN connected</string>
-    <string name="driftvane_dbe_hotspot_title">Hotspot</string>
-    <string name="driftvane_dbe_hotspot_summary">Hotspot on</string>
-    <string name="driftvane_dbe_clipboard_title">Clipboard</string>
-    <string name="driftvane_dbe_clipboard_summary">Copied text</string>
-    <string name="driftvane_dbe_app_switch_title">App switch</string>
-    <string name="driftvane_dbe_app_switch_summary">Switching between apps</string>
-    <string name="driftvane_dbe_biometric_unlock_title">Unlock</string>
-    <string name="driftvane_dbe_biometric_unlock_summary">Fingerprint or face unlock</string>
-    <string name="driftvane_dbe_sports_title">Sports</string>
-    <string name="driftvane_dbe_sports_summary">Live scores</string>
+    <!-- Display settings: CustomOS section -->
+    <string name="custom_category_title" translatable="false">CustomOS</string>
+    <string name="custom_dynamic_bar_title">Dynamic bar</string>
+    <string name="custom_dynamic_bar_summary">Show music, calls and ongoing activities in a live pill on the status bar</string>
+    <string name="custom_dynamic_bar_keyguard_title">Dynamic bar on lock screen</string>
+    <string name="custom_dynamic_bar_keyguard_summary">Also show the dynamic bar on the lock screen</string>
+    <string name="custom_dynamic_bar_events_title">Dynamic bar: what to show</string>
+    <string name="custom_dbe_media_title">Media</string>
+    <string name="custom_dbe_media_summary">Music and video playing</string>
+    <string name="custom_dbe_call_title">Calls</string>
+    <string name="custom_dbe_call_summary">Ongoing phone calls</string>
+    <string name="custom_dbe_promoted_ongoing_title">Ongoing activities</string>
+    <string name="custom_dbe_promoted_ongoing_summary">Navigation, rides, deliveries and other live updates</string>
+    <string name="custom_dbe_timer_title">Timers</string>
+    <string name="custom_dbe_timer_summary">Running timers</string>
+    <string name="custom_dbe_stopwatch_title">Stopwatch</string>
+    <string name="custom_dbe_stopwatch_summary">Running stopwatch</string>
+    <string name="custom_dbe_audio_recording_title">Recording</string>
+    <string name="custom_dbe_audio_recording_summary">Audio recording in progress</string>
+    <string name="custom_dbe_aosp_chip_title">System chips</string>
+    <string name="custom_dbe_aosp_chip_summary">Screen recording, casting and other system chips</string>
+    <string name="custom_dbe_notification_title">Notifications</string>
+    <string name="custom_dbe_notification_summary">New notification previews</string>
+    <string name="custom_dbe_charging_title">Charging</string>
+    <string name="custom_dbe_charging_summary">Charging status</string>
+    <string name="custom_dbe_bluetooth_title">Bluetooth devices</string>
+    <string name="custom_dbe_bluetooth_summary">Earbuds and other devices connecting</string>
+    <string name="custom_dbe_alarm_title">Alarms</string>
+    <string name="custom_dbe_alarm_summary">Upcoming alarms</string>
+    <string name="custom_dbe_ringer_title">Ringer mode</string>
+    <string name="custom_dbe_ringer_summary">Sound, vibrate and silent changes</string>
+    <string name="custom_dbe_torch_title">Flashlight</string>
+    <string name="custom_dbe_torch_summary">Flashlight on</string>
+    <string name="custom_dbe_vpn_title">VPN</string>
+    <string name="custom_dbe_vpn_summary">VPN connected</string>
+    <string name="custom_dbe_hotspot_title">Hotspot</string>
+    <string name="custom_dbe_hotspot_summary">Hotspot on</string>
+    <string name="custom_dbe_clipboard_title">Clipboard</string>
+    <string name="custom_dbe_clipboard_summary">Copied text</string>
+    <string name="custom_dbe_app_switch_title">App switch</string>
+    <string name="custom_dbe_app_switch_summary">Switching between apps</string>
+    <string name="custom_dbe_biometric_unlock_title">Unlock</string>
+    <string name="custom_dbe_biometric_unlock_summary">Fingerprint or face unlock</string>
+    <string name="custom_dbe_sports_title">Sports</string>
+    <string name="custom_dbe_sports_summary">Live scores</string>
     <!-- Volume panel style -->
-    <string name="driftvane_volume_category">Volume panel</string>
-    <string name="driftvane_axion_volume_title">AxionOS volume panel</string>
-    <string name="driftvane_axion_volume_summary">The AxionOS panel with the ringer switch and expandable sliders. Turn off to use the styles below. Restart SystemUI to apply</string>
-    <string name="driftvane_volume_style_title">Volume slider style</string>
-    <string-array name="driftvane_volume_style_entries">
+    <string name="custom_volume_category">Volume panel</string>
+    <string name="custom_axion_volume_title">AxionOS volume panel</string>
+    <string name="custom_axion_volume_summary">The AxionOS panel with the ringer switch and expandable sliders. Turn off to use the styles below. Restart SystemUI to apply</string>
+    <string name="custom_volume_style_title">Volume slider style</string>
+    <string-array name="custom_volume_style_entries">
         <item>Stock</item>
         <item>Double layer</item>
         <item>Gradient</item>
@@ -63,23 +63,23 @@
         <item>Outline</item>
         <item>Shaded layer</item>
     </string-array>
-    <string-array name="driftvane_volume_style_values" translatable="false">
+    <string-array name="custom_volume_style_values" translatable="false">
         <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item>
     </string-array>
-    <!-- DriftVane Enhancements -->
-    <string name="driftvane_about_category">About CustomOS</string>
-    <string name="driftvane_enhancements_title" translatable="false">Custom Enhancements</string>
-    <string name="driftvane_enhancements_summary">Dynamic bar, volume panel, shade and more</string>
-    <string name="driftvane_shade_category">Notification shade</string>
-    <string name="driftvane_split_shade_title">Separate Quick Settings</string>
-    <string name="driftvane_split_shade_summary">Swipe down on the left for notifications and on the right for Quick Settings. Turn off to combine them.</string>
-    <string name="driftvane_volume_top_title">Volume panel at the top</string>
-    <string name="driftvane_volume_top_summary">Show a wide volume bar across the top of the screen</string>
-    <string name="driftvane_look_category">Look and feel</string>
-    <string name="driftvane_credits_title">Credits</string>
-    <string name="driftvane_credits_summary" translatable="false">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
-    <string name="driftvane_fp_icon_title">Fingerprint icon</string>
-    <string-array name="driftvane_fp_icon_entries">
+    <!-- Custom Enhancements -->
+    <string name="custom_about_category">About CustomOS</string>
+    <string name="custom_enhancements_title" translatable="false">Custom Enhancements</string>
+    <string name="custom_enhancements_summary">Dynamic bar, volume panel, shade and more</string>
+    <string name="custom_shade_category">Notification shade</string>
+    <string name="custom_split_shade_title">Separate Quick Settings</string>
+    <string name="custom_split_shade_summary">Swipe down on the left for notifications and on the right for Quick Settings. Turn off to combine them.</string>
+    <string name="custom_volume_top_title">Volume panel at the top</string>
+    <string name="custom_volume_top_summary">Show a wide volume bar across the top of the screen</string>
+    <string name="custom_look_category">Look and feel</string>
+    <string name="custom_credits_title">Credits</string>
+    <string name="custom_credits_summary" translatable="false">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
+    <string name="custom_fp_icon_title">Fingerprint icon</string>
+    <string-array name="custom_fp_icon_entries">
         <item>Stock</item>
         <item>Ripple</item>
         <item>Dots</item>
@@ -87,26 +87,26 @@
         <item>Vane</item>
         <item>Scan</item>
     </string-array>
-    <string-array name="driftvane_fp_icon_values" translatable="false">
+    <string-array name="custom_fp_icon_values" translatable="false">
         <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item>
     </string-array>
     <!-- Lock screen glance stack -->
-    <string name="driftvane_lockscreen_category">Lock screen</string>
-    <string name="driftvane_glance_title">Glance stack</string>
-    <string name="driftvane_glance_summary">Swipeable cards above the fingerprint sensor: music, battery and next alarm</string>
+    <string name="custom_lockscreen_category">Lock screen</string>
+    <string name="custom_glance_title">Glance stack</string>
+    <string name="custom_glance_summary">Swipeable cards above the fingerprint sensor: music, battery and next alarm</string>
     <!-- Classic Quick Settings -->
-    <string name="driftvane_qs_category">Quick Settings</string>
-    <string name="driftvane_qs_classic_title">Classic Quick Settings</string>
-    <string name="driftvane_qs_classic_summary">Big tiles, two per row, filled with your accent color when on</string>
+    <string name="custom_qs_category">Quick Settings</string>
+    <string name="custom_qs_classic_title">Classic Quick Settings</string>
+    <string name="custom_qs_classic_summary">Big tiles, two per row, filled with your accent color when on</string>
     <!-- Status bar icon styles -->
-    <string name="driftvane_icons_category">Status bar icons</string>
-    <string name="driftvane_signal_icons_title">Signal icon style</string>
-    <string name="driftvane_wifi_icons_title">Wi-Fi icon style</string>
-    <string name="driftvane_iconpack_default">Forlorn (default)</string>
-    <string name="driftvane_battery_style_title">Battery style</string>
-    <string name="driftvane_battery_style_default">Default (from Status bar settings)</string>
+    <string name="custom_icons_category">Status bar icons</string>
+    <string name="custom_signal_icons_title">Signal icon style</string>
+    <string name="custom_wifi_icons_title">Wi-Fi icon style</string>
+    <string name="custom_iconpack_default">Forlorn (default)</string>
+    <string name="custom_battery_style_title">Battery style</string>
+    <string name="custom_battery_style_default">Default (from Status bar settings)</string>
     <!-- Restart SystemUI -->
-    <string name="driftvane_restart_systemui_title">Restart SystemUI</string>
-    <string name="driftvane_restart_systemui_summary">Reload the status bar, lock screen and Quick Settings</string>
-    <string name="driftvane_restart_systemui_toast">Restarting SystemUI…</string>
+    <string name="custom_restart_systemui_title">Restart SystemUI</string>
+    <string name="custom_restart_systemui_summary">Reload the status bar, lock screen and Quick Settings</string>
+    <string name="custom_restart_systemui_toast">Restarting SystemUI…</string>
 </resources>

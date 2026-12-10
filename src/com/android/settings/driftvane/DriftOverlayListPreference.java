@@ -1,9 +1,9 @@
 /*
- * SPDX-FileCopyrightText: DriftVaneOS
+ * SPDX-FileCopyrightText: CustomOS
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package com.android.settings.driftvane;
+package com.android.settings.custom;
 
 import static android.os.UserHandle.USER_SYSTEM;
 
@@ -26,7 +26,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * DriftVaneOS: picks one overlay from a category (the preference key), e.g. the status bar
+ * CustomOS: picks one overlay from a category (the preference key), e.g. the status bar
  * signal or Wi-Fi icon style. Each style is two overlays: one for "android" and one for
  * SystemUI (same package name + ".systemui"); both are switched together.
  */
@@ -92,7 +92,7 @@ public class DriftOverlayListPreference extends ListPreference {
         final CharSequence[] entries = new CharSequence[items.size() + 1];
         final CharSequence[] values = new CharSequence[items.size() + 1];
         entries[0] = getContext().getString(getKey().endsWith("battery_style")
-                ? R.string.driftvane_battery_style_default : R.string.driftvane_iconpack_default);
+                ? R.string.custom_battery_style_default : R.string.custom_iconpack_default);
         values[0] = DEFAULT;
         for (int i = 0; i < items.size(); i++) {
             entries[i + 1] = items.get(i)[0];
