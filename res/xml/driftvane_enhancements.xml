@@ -246,6 +246,59 @@
             android:defaultValue="0" />
     </PreferenceCategory>
 
+    <!-- DriftVaneOS: lock screen -->
+    <PreferenceCategory
+        android:key="category_key_driftvane_lockscreen"
+        android:title="@string/driftvane_lockscreen_category">
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="driftvane_lockscreen_glance"
+            android:title="@string/driftvane_glance_title"
+            android:summary="@string/driftvane_glance_summary"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="lockscreen_smartspace_enabled"
+            android:title="@string/driftvane_smartspace_title"
+            android:summary="@string/driftvane_smartspace_summary"
+            android:disableDependentsState="true"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_enabled"
+            android:title="@string/driftvane_lockscreen_weather_title"
+            android:summary="@string/driftvane_lockscreen_weather_summary"
+            android:dependency="lockscreen_smartspace_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_location"
+            android:title="@string/driftvane_lockscreen_weather_location_title"
+            android:summary="@string/driftvane_lockscreen_weather_location_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_text"
+            android:title="@string/driftvane_lockscreen_weather_text_title"
+            android:summary="@string/driftvane_lockscreen_weather_text_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="true" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_wind_info"
+            android:title="@string/driftvane_lockscreen_weather_wind_title"
+            android:summary="@string/driftvane_lockscreen_weather_wind_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="lockscreen_weather_humidity_info"
+            android:title="@string/driftvane_lockscreen_weather_humidity_title"
+            android:summary="@string/driftvane_lockscreen_weather_humidity_summary"
+            android:dependency="lockscreen_weather_enabled"
+            android:defaultValue="false" />
+    </PreferenceCategory>
 
     <PreferenceCategory
         android:key="obscura_category"
