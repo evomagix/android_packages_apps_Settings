@@ -317,6 +317,12 @@
             android:icon="@drawable/ic_privacy_shield_24dp"
             android:fragment="com.android.settings.custom.obscura.ObscuraAppSettings"/>
 
+        <Preference
+            android:key="play_integrity_settings"
+            android:title="@string/play_integrity_title"
+            android:summary="@string/play_integrity_summary"
+            android:fragment="com.android.settings.custom.PlayIntegritySettings"/>
+
     </PreferenceCategory>
 
     <!-- About -->

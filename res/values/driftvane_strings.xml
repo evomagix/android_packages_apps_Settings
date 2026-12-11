@@ -179,4 +179,18 @@
         <item>#C2185B</item>
         <item>#689F38</item>
     </string-array>
+
+    <!-- Play Integrity -->
+    <string name="play_integrity_title" translatable="false">Play Integrity Fix</string>
+    <string name="play_integrity_summary" translatable="false">Spoof certified device fingerprint for Google Play and banking apps</string>
+    <string name="pif_enabled_title" translatable="false">Enable Play Integrity spoofing</string>
+    <string name="pif_enabled_summary" translatable="false">Inject valid device props into DroidGuard and block hardware attestation</string>
+    <string name="pif_json_title" translatable="false">Paste pif.json</string>
+    <string name="pif_json_summary" translatable="false">Paste a valid JSON fingerprint payload</string>
+    <string name="pif_invalid_json" translatable="false">Invalid JSON or missing FINGERPRINT field</string>
+    <string name="pif_status_title" translatable="false">Active fingerprint</string>
+    <string name="pif_status_empty" translatable="false">No custom pif.json loaded yet</string>
+    <string name="pif_restart_gms_title" translatable="false">Restart Google Play &amp; GMS</string>
+    <string name="pif_restart_gms_summary" translatable="false">Force-stop Play Services and Play Store to refresh certification</string>
+    <string name="pif_gms_restarted" translatable="false">Play Services and Play Store restarted</string>
 </resources>
