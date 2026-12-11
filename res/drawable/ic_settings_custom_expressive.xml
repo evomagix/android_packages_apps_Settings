@@ -1,53 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!--
-     SPDX-FileCopyrightText: CustomOS
-     SPDX-License-Identifier: Apache-2.0
--->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="448.4"
-    android:viewportHeight="448.4"
-    android:tint="@color/homepage_hub_mode_foreground">
+    android:viewportWidth="24"
+    android:viewportHeight="24"
+    android:tint="@android:color/system_accent1_800">
 
-    <!-- Engranaje pequeño (abajo a la izquierda, opacidad 0.4) -->
-    <group
-        android:translateX="115"
-        android:translateY="325"
-        android:scaleX="0.65"
-        android:scaleY="0.65">
-        <path
-            android:fillColor="@android:color/white"
-            android:fillAlpha="0.4"
-            android:fillType="evenOdd"
-            android:pathData="M-12,-76 L12,-76 L15,-60 A62,62 0 0,1 32,-53 L46,-62 L62,-46 L53,-32 A62,62 0 0,1 60,-15 L76,-12 L76,12 L60,15 A62,62 0 0,1 53,32 L62,46 L46,62 L32,53 A62,62 0 0,1 15,60 L12,76 L-12,76 L-15,60 A62,62 0 0,1 -32,53 L-46,62 L-62,46 L-53,32 A62,62 0 0,1 -60,15 L-76,12 L-76,-12 L-60,-15 A62,62 0 0,1 -53,-32 L-62,-46 L-46,-62 L-32,-53 A62,62 0 0,1 -15,-60 Z M0,-26 A26,26 0 1,0 0,26 A26,26 0 1,0 0,-26 Z" />
-    </group>
-
-    <!-- Engranaje mediano (centro, opacidad 0.65) -->
-    <group
-        android:translateX="215"
-        android:translateY="240"
-        android:scaleX="0.85"
-        android:scaleY="0.85"
-        android:rotation="22.5">
-        <path
-            android:fillColor="@android:color/white"
-            android:fillAlpha="0.65"
-            android:fillType="evenOdd"
-            android:pathData="M-12,-76 L12,-76 L15,-60 A62,62 0 0,1 32,-53 L46,-62 L62,-46 L53,-32 A62,62 0 0,1 60,-15 L76,-12 L76,12 L60,15 A62,62 0 0,1 53,32 L62,46 L46,62 L32,53 A62,62 0 0,1 15,60 L12,76 L-12,76 L-15,60 A62,62 0 0,1 -32,53 L-46,62 L-62,46 L-53,32 A62,62 0 0,1 -60,15 L-76,12 L-76,-12 L-60,-15 A62,62 0 0,1 -53,-32 L-62,-46 L-46,-62 L-32,-53 A62,62 0 0,1 -15,-60 Z M0,-26 A26,26 0 1,0 0,26 A26,26 0 1,0 0,-26 Z" />
-    </group>
-
-    <!-- Engranaje grande (arriba a la derecha, opacidad 1.0) -->
-    <group
-        android:translateX="330"
-        android:translateY="135"
-        android:scaleX="1.05"
-        android:scaleY="1.05">
-        <path
-            android:fillColor="@android:color/white"
-            android:fillAlpha="1.0"
-            android:fillType="evenOdd"
-            android:pathData="M-12,-76 L12,-76 L15,-60 A62,62 0 0,1 32,-53 L46,-62 L62,-46 L53,-32 A62,62 0 0,1 60,-15 L76,-12 L76,12 L60,15 A62,62 0 0,1 53,32 L62,46 L46,62 L32,53 A62,62 0 0,1 15,60 L12,76 L-12,76 L-15,60 A62,62 0 0,1 -32,53 L-46,62 L-62,46 L-53,32 A62,62 0 0,1 -60,15 L-76,12 L-76,-12 L-60,-15 A62,62 0 0,1 -53,-32 L-62,-46 L-46,-62 L-32,-53 A62,62 0 0,1 -15,-60 Z M0,-26 A26,26 0 1,0 0,26 A26,26 0 1,0 0,-26 Z" />
-    </group>
-
+    <path
+        android:fillColor="@android:color/white"
+        android:pathData="M19,9l1.25,-2.75L23,5l-2.75,-1.25L19,1l-1.25,2.75L15,5l2.75,1.25L19,9zM11.5,9.5L9,4L6.5,9.5L1,12l5.5,2.5L9,20l2.5,-5.5L17,12L11.5,9.5zM19,15l-1.25,2.75L15,19l2.75,1.25L19,23l1.25,-2.75L23,19l-2.75,-1.25L19,15z" />
 </vector>
