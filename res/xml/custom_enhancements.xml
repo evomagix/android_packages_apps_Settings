@@ -233,6 +233,12 @@
         android:key="category_key_custom_look"
         android:title="@string/custom_look_category">
 
+        <Preference
+            android:key="monet_settings"
+            android:title="@string/monet_engine_title"
+            android:summary="@string/monet_engine_summary"
+            android:fragment="com.android.settings.custom.MonetSettings" />
+
         <lineageos.preference.LineagePartsPreference
             android:key="font_settings" 
             android:title="@string/font_category_title"

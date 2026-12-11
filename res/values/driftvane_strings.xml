@@ -109,4 +109,74 @@
     <string name="custom_restart_systemui_title">Restart SystemUI</string>
     <string name="custom_restart_systemui_summary">Reload the status bar, lock screen and Quick Settings</string>
     <string name="custom_restart_systemui_toast">Restarting SystemUI…</string>
+
+    <!-- Monet Engine -->
+    <string name="monet_engine_title" translatable="false">Monet Engine</string>
+    <string name="monet_engine_summary" translatable="false">Customize Material You palette style, accent color, chroma, and luminance</string>
+    <string name="monet_palette_category" translatable="false">Palette style</string>
+    <string name="monet_style_title" translatable="false">Theme style</string>
+    <string name="monet_accent_category" translatable="false">Custom seed color</string>
+    <string name="monet_accent_enabled_title" translatable="false">Use custom accent color</string>
+    <string name="monet_accent_enabled_summary" translatable="false">Override wallpaper-extracted seed color</string>
+    <string name="monet_accent_preset_title" translatable="false">Color preset</string>
+    <string name="monet_accent_hex_title" translatable="false">Custom Hex code</string>
+    <string name="monet_invalid_hex" translatable="false">Invalid hex color (e.g. #1B6EF3)</string>
+    <string name="monet_tuning_category" translatable="false">HCT color tuning</string>
+    <string name="monet_chroma_title" translatable="false">Chroma (saturation %)</string>
+    <string name="monet_chroma_summary" translatable="false">Adjust color vibrancy across system palettes</string>
+    <string name="monet_luminance_title" translatable="false">Luminance (%)</string>
+    <string name="monet_luminance_summary" translatable="false">Adjust tone brightness across system palettes</string>
+    <string name="monet_tint_background_title" translatable="false">Tint backgrounds</string>
+    <string name="monet_tint_background_summary" translatable="false">Apply subtle accent tint to neutral surfaces and backgrounds</string>
+    <string name="monet_reset_title" translatable="false">Reset Monet settings</string>
+    <string name="monet_reset_summary" translatable="false">Restore default Monet engine values</string>
+    <string name="monet_reset_done" translatable="false">Monet settings restored to defaults</string>
+
+    <string-array name="monet_style_entries" translatable="false">
+        <item>Automatic (Wallpaper &amp; style)</item>
+        <item>Tonal Spot</item>
+        <item>Vibrant</item>
+        <item>Expressive</item>
+        <item>Spritz (Neutral)</item>
+        <item>Rainbow</item>
+        <item>Fruit Salad</item>
+        <item>Monochrome</item>
+        <item>CMF</item>
+    </string-array>
+
+    <string-array name="monet_style_values" translatable="false">
+        <item>AUTO</item>
+        <item>TONAL_SPOT</item>
+        <item>VIBRANT</item>
+        <item>EXPRESSIVE</item>
+        <item>SPRITZ</item>
+        <item>RAINBOW</item>
+        <item>FRUIT_SALAD</item>
+        <item>MONOCHROMATIC</item>
+        <item>CMF</item>
+    </string-array>
+
+    <string-array name="monet_accent_preset_entries" translatable="false">
+        <item>Google Blue (#1B6EF3)</item>
+        <item>Emerald (#00897B)</item>
+        <item>Indigo (#3949AB)</item>
+        <item>Crimson (#D32F2F)</item>
+        <item>Amber (#F57C00)</item>
+        <item>Violet (#7B1FA2)</item>
+        <item>Cyan (#0097A7)</item>
+        <item>Rose (#C2185B)</item>
+        <item>Lime (#689F38)</item>
+    </string-array>
+
+    <string-array name="monet_accent_preset_values" translatable="false">
+        <item>#1B6EF3</item>
+        <item>#00897B</item>
+        <item>#3949AB</item>
+        <item>#D32F2F</item>
+        <item>#F57C00</item>
+        <item>#7B1FA2</item>
+        <item>#0097A7</item>
+        <item>#C2185B</item>
+        <item>#689F38</item>
+    </string-array>
 </resources>
