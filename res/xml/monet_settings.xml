@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: CustomOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:key="monet_settings"
+    android:title="@string/monet_engine_title">
+
+    <PreferenceCategory
+        android:key="monet_palette_category"
+        android:title="@string/monet_palette_category">
+
+        <ListPreference
+            android:key="custom_monet_style"
+            android:title="@string/monet_style_title"
+            android:dialogTitle="@string/monet_style_title"
+            android:entries="@array/monet_style_entries"
+            android:entryValues="@array/monet_style_values"
+            android:defaultValue="AUTO" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="monet_accent_category"
+        android:title="@string/monet_accent_category">
+
+        <SwitchPreferenceCompat
+            android:key="custom_monet_accent_enabled"
+            android:title="@string/monet_accent_enabled_title"
+            android:summary="@string/monet_accent_enabled_summary"
+            android:defaultValue="false" />
+
+        <ListPreference
+            android:key="custom_monet_accent_preset"
+            android:title="@string/monet_accent_preset_title"
+            android:dialogTitle="@string/monet_accent_preset_title"
+            android:dependency="custom_monet_accent_enabled"
+            android:entries="@array/monet_accent_preset_entries"
+            android:entryValues="@array/monet_accent_preset_values"
+            android:defaultValue="#1B6EF3" />
+
+        <EditTextPreference
+            android:key="custom_monet_accent_hex"
+            android:title="@string/monet_accent_hex_title"
+            android:dialogTitle="@string/monet_accent_hex_title"
+            android:dependency="custom_monet_accent_enabled"
+            android:defaultValue="#1B6EF3" />
+    </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="monet_tuning_category"
+        android:title="@string/monet_tuning_category">
+
+        <com.android.settings.widget.SeekBarPreference
+            android:key="custom_monet_chroma_factor"
+            android:title="@string/monet_chroma_title"
+            android:summary="@string/monet_chroma_summary"
+            android:max="200"
+            app:min="50"
+            app:seekBarIncrement="5"
+            android:defaultValue="100" />
+
+        <com.android.settings.widget.SeekBarPreference
+            android:key="custom_monet_luminance_factor"
+            android:title="@string/monet_luminance_title"
+            android:summary="@string/monet_luminance_summary"
+            android:max="130"
+            app:min="70"
+            app:seekBarIncrement="5"
+            android:defaultValue="100" />
+
+        <SwitchPreferenceCompat
+            android:key="custom_monet_tint_background"
+            android:title="@string/monet_tint_background_title"
+            android:summary="@string/monet_tint_background_summary"
+            android:defaultValue="true" />
+    </PreferenceCategory>
+
+    <Preference
+        android:key="custom_monet_reset"
+        android:title="@string/monet_reset_title"
+        android:summary="@string/monet_reset_summary" />
+
+</PreferenceScreen>
