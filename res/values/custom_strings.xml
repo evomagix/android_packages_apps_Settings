@@ -181,4 +181,12 @@
     <string name="custom_lockscreen_weather_wind_summary">Display wind speed and direction</string>
     <string name="custom_lockscreen_weather_humidity_title">Show humidity</string>
     <string name="custom_lockscreen_weather_humidity_summary">Display current humidity percentage</string>
+    <!-- Extra System & Spoof Tweaks -->
+    <string name="custom_system_tweaks_category">System &amp; Spoofing Tweaks</string>
+    <string name="custom_photos_spoof_title">Unlimited Google Photos storage</string>
+    <string name="custom_photos_spoof_summary">Spoof device as Pixel XL for Google Photos to allow unlimited original quality backups</string>
+    <string name="custom_games_spoof_title">Unlock higher FPS in games</string>
+    <string name="custom_games_spoof_summary">Spoof device as ASUS ROG Phone 8 Pro in supported games to unlock high frame rates</string>
+    <string name="custom_disable_secure_windows_title">Ignore window secure flags</string>
+    <string name="custom_disable_secure_windows_summary">Allow screenshots and screen recording in apps that restrict them (FLAG_SECURE)</string>
 </resources>
