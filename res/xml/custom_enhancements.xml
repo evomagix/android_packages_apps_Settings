@@ -38,7 +38,7 @@
             android:title="@string/custom_qs_classic_title"
             android:summary="@string/custom_qs_classic_summary"
             android:defaultValue="true"
-            android:icon="@drawable/ic_settings_display" />
+            android:icon="@drawable/ic_ce_ic_settings_display" />
     </PreferenceCategory>
 
     <!-- CustomOS: status bar icon styles (packs from crDroid android_vendor_themes) -->
@@ -50,13 +50,13 @@
             android:key="android.theme.customization.signal_icon"
             android:title="@string/custom_signal_icons_title"
             android:dialogTitle="@string/custom_signal_icons_title"
-            android:icon="@drawable/ic_settings_wireless" />
+            android:icon="@drawable/ic_network_cell" />
 
         <com.android.settings.custom.DriftOverlayListPreference
             android:key="android.theme.customization.wifi_icon"
             android:title="@string/custom_wifi_icons_title"
             android:dialogTitle="@string/custom_wifi_icons_title"
-            android:icon="@drawable/ic_wifi_signal_4" />
+            android:icon="@drawable/ic_ce_ic_wifi_signal_4" />
 
         <com.android.settings.custom.DriftOverlayListPreference
             android:key="android.theme.customization.battery_style"
@@ -103,7 +103,7 @@
             android:title="@string/custom_dynamic_bar_title"
             android:summary="@string/custom_dynamic_bar_summary"
             android:defaultValue="true"
-            android:icon="@drawable/ic_notifications" />
+            android:icon="@drawable/ic_ce_ic_notifications" />
 
         <lineageos.preference.SecureSettingSwitchPreference
             android:key="ax_dynamic_bar_keyguard_enabled"
@@ -244,13 +244,13 @@
             android:title="@string/monet_engine_title"
             android:summary="@string/monet_engine_summary"
             android:fragment="com.android.settings.custom.MonetSettings"
-            android:icon="@drawable/ic_settings_display" />
+            android:icon="@drawable/ic_ce_ic_settings_display" />
 
         <lineageos.preference.LineagePartsPreference
             android:key="font_settings" 
             android:title="@string/font_category_title"
             android:summary="@string/font_category_summary"
-            android:icon="@drawable/ic_font_download" />
+            android:icon="@drawable/ic_ce_ic_font_download" />
 
         <com.android.settings.custom.SystemSettingListPreference
             android:key="custom_fp_icon"
@@ -323,7 +323,7 @@
             android:key="obscura_settings"
             android:title="@string/obscura_title"
             android:summary="@string/obscura_summary"
-            android:icon="@drawable/ic_privacy_shield_24dp"
+            android:icon="@drawable/ic_ce_ic_privacy_shield_24dp"
             android:fragment="com.android.settings.custom.obscura.ObscuraAppSettings"/>
 
         <Preference
@@ -331,7 +331,7 @@
             android:title="@string/play_integrity_title"
             android:summary="@string/play_integrity_summary"
             android:fragment="com.android.settings.custom.PlayIntegritySettings"
-            android:icon="@drawable/ic_privacy_shield_24dp"/>
+            android:icon="@drawable/ic_ce_ic_privacy_shield_24dp"/>
 
     </PreferenceCategory>
 
@@ -345,20 +345,21 @@
             android:title="@string/custom_photos_spoof_title"
             android:summary="@string/custom_photos_spoof_summary"
             android:defaultValue="false"
-            android:icon="@drawable/ic_photo_library" />
+            android:icon="@drawable/ic_ce_ic_photo_library" />
 
         <lineageos.preference.SecureSettingSwitchPreference
             android:key="custom_games_spoof"
             android:title="@string/custom_games_spoof_title"
             android:summary="@string/custom_games_spoof_summary"
-            android:defaultValue="false" />
+            android:defaultValue="false"
+            android:icon="@drawable/ic_ce_games" />
 
         <lineageos.preference.SecureSettingSwitchPreference
             android:key="disable_secure_windows"
             android:title="@string/custom_disable_secure_windows_title"
             android:summary="@string/custom_disable_secure_windows_summary"
             android:defaultValue="false"
-            android:icon="@drawable/ic_settings_privacy" />
+            android:icon="@drawable/ic_ce_ic_settings_privacy" />
     </PreferenceCategory>
 
     <!-- About -->
