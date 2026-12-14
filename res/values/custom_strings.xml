@@ -189,4 +189,11 @@
     <string name="custom_games_spoof_summary">Spoof device as ASUS ROG Phone 8 Pro in supported games to unlock high frame rates</string>
     <string name="custom_disable_secure_windows_title">Ignore window secure flags</string>
     <string name="custom_disable_secure_windows_summary">Allow screenshots and screen recording in apps that restrict them (FLAG_SECURE)</string>
+    <!-- App Lock & Smart Charging -->
+    <string name="custom_app_lock_title">App Lock</string>
+    <string name="custom_app_lock_summary">Protect individual apps with biometrics or device lock screen</string>
+    <string name="custom_app_lock_filter_all">All</string>
+    <string name="custom_app_lock_filter_locked">Locked</string>
+    <string name="custom_charging_control_title">Smart Charging</string>
+    <string name="custom_charging_control_summary">Limit maximum battery charge level or schedule charging to extend battery lifespan</string>
 </resources>

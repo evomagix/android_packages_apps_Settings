@@ -333,6 +333,13 @@
             android:fragment="com.android.settings.custom.PlayIntegritySettings"
             android:icon="@drawable/ic_ce_ic_privacy_shield_24dp"/>
 
+        <Preference
+            android:key="app_lock_settings"
+            android:title="@string/custom_app_lock_title"
+            android:summary="@string/custom_app_lock_summary"
+            android:fragment="com.android.settings.custom.applock.AppLockSettings"
+            android:icon="@drawable/ic_lock_closed"/>
+
     </PreferenceCategory>
 
     <!-- System & Spoofing Tweaks -->
@@ -360,6 +367,12 @@
             android:summary="@string/custom_disable_secure_windows_summary"
             android:defaultValue="false"
             android:icon="@drawable/ic_ce_ic_settings_privacy" />
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="charging_control"
+            android:title="@string/custom_charging_control_title"
+            android:summary="@string/custom_charging_control_summary"
+            android:icon="@drawable/ic_battery_full" />
     </PreferenceCategory>
 
     <!-- About -->

@@ -230,6 +230,7 @@ public class SettingsGateway {
      */
     public static final String[] ENTRY_FRAGMENTS = {
             "com.android.settings.custom.obscura.ObscuraAppSettings",
+            "com.android.settings.custom.applock.AppLockSettings",
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             BluetoothPairingDetail.class.getName(),

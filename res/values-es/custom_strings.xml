@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="custom_app_lock_title">Bloqueo de aplicaciones</string>
+    <string name="custom_app_lock_summary">Protege aplicaciones individuales con huella, rostro o bloqueo de pantalla</string>
+    <string name="custom_app_lock_filter_all">Todas</string>
+    <string name="custom_app_lock_filter_locked">Bloqueadas</string>
+    <string name="custom_charging_control_title">Carga inteligente</string>
+    <string name="custom_charging_control_summary">Limita el porcentaje máximo de carga o prográmala para cuidar la batería</string>
+</resources>
