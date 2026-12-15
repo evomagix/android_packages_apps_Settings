@@ -15,19 +15,6 @@
         android:summary="@string/custom_restart_systemui_summary"
         android:icon="@drawable/ic_custom_restart" />
 
-    <!-- CustomOS: lock screen -->
-    <PreferenceCategory
-        android:key="category_key_custom_lockscreen"
-        android:title="@string/custom_lockscreen_category">
-
-        <lineageos.preference.SecureSettingSwitchPreference
-            android:key="custom_lockscreen_glance"
-            android:title="@string/custom_glance_title"
-            android:summary="@string/custom_glance_summary"
-            android:defaultValue="true"
-            android:icon="@drawable/ic_lock_closed" />
-    </PreferenceCategory>
-
     <!-- CustomOS: Quick Settings -->
     <PreferenceCategory
         android:key="category_key_custom_qs"
@@ -41,10 +28,16 @@
             android:icon="@drawable/ic_ce_ic_settings_display" />
     </PreferenceCategory>
 
-    <!-- CustomOS: status bar icon styles (packs from crDroid android_vendor_themes) -->
+    <!-- CustomOS: status bar & icon styles -->
     <PreferenceCategory
         android:key="category_key_custom_icons"
-        android:title="@string/custom_icons_category">
+        android:title="@string/custom_status_bar_title">
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="status_bar_settings"
+            android:title="@string/custom_status_bar_title"
+            android:summary="@string/custom_status_bar_summary"
+            android:icon="@drawable/ic_ce_ic_settings_display" />
 
         <com.android.settings.custom.DriftOverlayListPreference
             android:key="android.theme.customization.signal_icon"
@@ -340,6 +333,30 @@
             android:fragment="com.android.settings.custom.applock.AppLockSettings"
             android:icon="@drawable/ic_lock_closed"/>
 
+    </PreferenceCategory>
+
+    <!-- Buttons & Gestures -->
+    <PreferenceCategory
+        android:key="category_key_custom_buttons"
+        android:title="@string/custom_buttons_category">
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="button_settings"
+            android:title="@string/custom_buttons_title"
+            android:summary="@string/custom_buttons_summary"
+            android:icon="@drawable/ic_ce_qs" />
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="power_menu"
+            android:title="@string/custom_power_menu_title"
+            android:summary="@string/custom_power_menu_summary"
+            android:icon="@drawable/ic_custom_restart" />
+
+        <lineageos.preference.LineagePartsPreference
+            android:key="touchscreen_gesture_settings"
+            android:title="@string/custom_touchscreen_gestures_title"
+            android:summary="@string/custom_touchscreen_gestures_summary"
+            android:icon="@drawable/ic_fingerprint" />
     </PreferenceCategory>
 
     <!-- System & Spoofing Tweaks -->

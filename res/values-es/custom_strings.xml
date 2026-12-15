@@ -162,4 +162,13 @@
     <string name="custom_games_spoof_summary">Suplanta el dispositivo como ASUS ROG Phone 8 Pro en juegos compatibles para desbloquear tasas de fotogramas altas</string>
     <string name="custom_disable_secure_windows_title">Ignorar restricciones de captura</string>
     <string name="custom_disable_secure_windows_summary">Permite capturas y grabación de pantalla en aplicaciones que las bloquean (FLAG_SECURE)</string>
+    <string name="custom_status_bar_title">Barra de estado</string>
+    <string name="custom_status_bar_summary">Posición del reloj, iconos del sistema, tráfico de red y control de brillo</string>
+    <string name="custom_buttons_category">Botones y gestos</string>
+    <string name="custom_buttons_title">Botones</string>
+    <string name="custom_buttons_summary">Personaliza la barra de navegación, teclas de volumen y acciones de botones</string>
+    <string name="custom_power_menu_title">Menú de encendido</string>
+    <string name="custom_power_menu_summary">Configura el reinicio avanzado, captura de pantalla y opciones de apagado</string>
+    <string name="custom_touchscreen_gestures_title">Gestos táctiles</string>
+    <string name="custom_touchscreen_gestures_summary">Configura gestos en la pantalla táctil y con pantalla apagada</string>
 </resources>

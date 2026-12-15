@@ -196,4 +196,14 @@
     <string name="custom_app_lock_filter_locked">Locked</string>
     <string name="custom_charging_control_title">Smart Charging</string>
     <string name="custom_charging_control_summary">Limit maximum battery charge level or schedule charging to extend battery lifespan</string>
+    <!-- LineageParts Shortcuts in Custom Enhancements -->
+    <string name="custom_status_bar_title">Status bar</string>
+    <string name="custom_status_bar_summary">Clock position, system icons, network traffic monitor and brightness control</string>
+    <string name="custom_buttons_category">Buttons &amp; Gestures</string>
+    <string name="custom_buttons_title">Buttons</string>
+    <string name="custom_buttons_summary">Customize navigation bar, volume keys and hardware button actions</string>
+    <string name="custom_power_menu_title">Power menu</string>
+    <string name="custom_power_menu_summary">Configure advanced restart options, screenshot and power menu actions</string>
+    <string name="custom_touchscreen_gestures_title">Touchscreen gestures</string>
+    <string name="custom_touchscreen_gestures_summary">Configure screen-off and touchscreen gesture shortcuts</string>
 </resources>
