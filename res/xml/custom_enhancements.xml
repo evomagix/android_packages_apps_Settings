@@ -31,7 +31,7 @@
     <!-- CustomOS: status bar & icon styles -->
     <PreferenceCategory
         android:key="category_key_custom_icons"
-        android:title="@string/custom_status_bar_title">
+        android:title="@string/custom_status_bar_settings_category">
 
         <lineageos.preference.LineagePartsPreference
             android:key="status_bar_settings"
@@ -56,6 +56,14 @@
             android:title="@string/custom_battery_style_title"
             android:dialogTitle="@string/custom_battery_style_title"
             android:icon="@drawable/ic_battery_full" />
+
+        <lineageos.preference.LineageSystemSettingListPreference
+            android:key="status_bar_show_battery_percent"
+            android:title="@string/custom_battery_percent_title"
+            android:dialogTitle="@string/custom_battery_percent_title"
+            android:entries="@array/custom_battery_percent_entries"
+            android:entryValues="@array/custom_battery_percent_values"
+            android:defaultValue="0" />
     </PreferenceCategory>
 
     <!-- CustomOS: volume panel style (designs from RisingOS) -->

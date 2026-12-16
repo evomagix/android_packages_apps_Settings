@@ -231,4 +231,11 @@
     <string name="pif_restart_gms_title">Reiniciar Google Play y GMS</string>
     <string name="pif_restart_gms_summary">Forzar detención de Servicios de Google Play y Play Store para actualizar la certificación</string>
     <string name="pif_gms_restarted">Servicios de Google Play y Play Store reiniciados</string>
+    <string name="custom_status_bar_settings_category">Ajustes de la barra de estado</string>
+    <string name="custom_battery_percent_title">Porcentaje de batería</string>
+    <string name="custom_battery_percent_hidden">Oculto</string>
+    <string name="custom_battery_percent_inside">Dentro del icono</string>
+    <string name="custom_battery_percent_next">Junto al icono</string>
+    <string name="custom_dbe_configure_events_title">Configurar eventos de la barra dinámica</string>
+    <string name="custom_dbe_configure_events_summary">Elige qué actividades en vivo y alertas se muestran</string>
 </resources>

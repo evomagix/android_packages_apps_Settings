@@ -208,4 +208,11 @@
     <string name="custom_touchscreen_gestures_summary">Configure screen-off and touchscreen gesture shortcuts</string>
     <string name="custom_omnijaws_settings_title">OmniJaws weather settings</string>
     <string name="custom_omnijaws_settings_summary">Configure weather provider, units, update interval, and location</string>
+    <string name="custom_status_bar_settings_category">Status bar settings</string>
+    <string name="custom_battery_percent_title">Battery percentage</string>
+    <string name="custom_battery_percent_hidden">Hidden</string>
+    <string name="custom_battery_percent_inside">Inside the icon</string>
+    <string name="custom_battery_percent_next">Next to the icon</string>
+    <string name="custom_dbe_configure_events_title">Configure Dynamic Bar events</string>
+    <string name="custom_dbe_configure_events_summary">Choose which live activities and alerts appear</string>
 </resources>

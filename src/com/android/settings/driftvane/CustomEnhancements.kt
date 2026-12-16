@@ -1,0 +1,1210 @@
+/*
+ * SPDX-FileCopyrightText: 2026 CustomOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.settings.custom
+
+import android.app.settings.SettingsEnums
+import android.content.ComponentName
+import android.content.Context
+import android.content.Intent
+import android.content.om.IOverlayManager
+import android.content.om.OverlayInfo
+import android.os.Bundle
+import android.os.ServiceManager
+import android.os.UserHandle
+import android.provider.Settings
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Toast
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.ColorLens
+import androidx.compose.material.icons.rounded.DashboardCustomize
+import androidx.compose.material.icons.rounded.DynamicFeed
+import androidx.compose.material.icons.rounded.Fingerprint
+import androidx.compose.material.icons.rounded.FontDownload
+import androidx.compose.material.icons.rounded.Gesture
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.LockOpen
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PhoneAndroid
+import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WbSunny
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FilledTonalButton
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ComposeView
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringArrayResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import com.android.settings.R
+import com.android.settings.SettingsPreferenceFragment
+import com.android.settings.core.SubSettingLauncher
+import com.android.settingslib.spa.framework.theme.SettingsTheme
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.util.Locale
+
+class CustomEnhancements : SettingsPreferenceFragment() {
+
+    override fun onCreateView(
+        inflater: LayoutInflater,
+        container: ViewGroup?,
+        savedInstanceState: Bundle?
+    ): View {
+        return ComposeView(requireContext()).apply {
+            setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
+            setContent {
+                SettingsTheme {
+                    CustomEnhancementsScreen(
+                        onLaunchSubSetting = { dest, titleRes ->
+                            SubSettingLauncher(requireContext())
+                                .setDestination(dest)
+                                .setTitleRes(titleRes)
+                                .setSourceMetricsCategory(metricsCategory)
+                                .launch()
+                        },
+                        onLaunchLineagePart = { partKey ->
+                            launchLineagePart(requireContext(), partKey)
+                        }
+                    )
+                }
+            }
+        }
+    }
+
+    override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
+
+    private fun launchLineagePart(context: Context, key: String) {
+        val intent = Intent("org.lineageos.lineageparts.ACTION_SETTINGS").apply {
+            setPackage("org.lineageos.lineageparts")
+            putExtra(":settings:fragment_args_key", key)
+            putExtra("part_key", key)
+        }
+        try {
+            when (key) {
+                "status_bar_settings" -> intent.component = ComponentName(
+                    "org.lineageos.lineageparts",
+                    "org.lineageos.lineageparts.PartsActivity"
+                ).also {
+                    intent.action = "org.lineageos.lineageparts.parts.STATUS_BAR_SETTINGS"
+                }
+                "font_settings" -> intent.action = "org.lineageos.lineageparts.parts.FONT_SETTINGS"
+                "button_settings" -> intent.action = "org.lineageos.lineageparts.parts.BUTTON_SETTINGS"
+                "power_menu" -> intent.action = "org.lineageos.lineageparts.parts.POWER_MENU"
+                "touchscreen_gesture_settings" -> intent.action = "org.lineageos.lineageparts.parts.TOUCHSCREEN_GESTURES"
+                "charging_control" -> intent.action = "org.lineageos.lineageparts.parts.CHARGING_CONTROL"
+            }
+            context.startActivity(intent)
+        } catch (_: Exception) {
+            val fallback = Intent(Intent.ACTION_MAIN).apply {
+                component = ComponentName(
+                    "org.lineageos.lineageparts",
+                    "org.lineageos.lineageparts.PartsActivity"
+                )
+            }
+            runCatching { context.startActivity(fallback) }
+        }
+    }
+}
+
+private enum class ActiveDialog {
+    NONE,
+    SIGNAL_ICON,
+    WIFI_ICON,
+    BATTERY_STYLE,
+    BATTERY_PERCENT,
+    VOLUME_STYLE,
+    FP_ICON,
+    DYNAMIC_BAR_EVENTS
+}
+
+@Composable
+private fun CustomEnhancementsScreen(
+    onLaunchSubSetting: (String, Int) -> Unit,
+    onLaunchLineagePart: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
+
+    var activeDialog by remember { mutableStateOf(ActiveDialog.NONE) }
+    var overlayRefreshTick by remember { mutableIntStateOf(0) }
+
+    var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
+    var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
+    var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
+    var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
+
+    var dynamicBarEnabled by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_enabled", true)) }
+    var dynamicBarKeyguard by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_keyguard_enabled", false)) }
+
+    var batteryPercent by remember { mutableStateOf(getSystemInt(context, "status_bar_show_battery_percent", 0).toString()) }
+    var fpIcon by remember { mutableStateOf(getSystemString(context, "custom_fp_icon", "0")) }
+
+    var lockGlance by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_glance", true)) }
+    var lockSmartspace by remember { mutableStateOf(getSecureBool(context, "lockscreen_smartspace_enabled", true)) }
+    var lockWeather by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_enabled", false)) }
+    var lockWeatherLoc by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_location", false)) }
+    var lockWeatherText by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_text", true)) }
+    var lockWeatherWind by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_wind_info", false)) }
+    var lockWeatherHumidity by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_humidity_info", false)) }
+
+    var photosSpoof by remember { mutableStateOf(getSecureBool(context, "custom_photos_spoof", false)) }
+    var gamesSpoof by remember { mutableStateOf(getSecureBool(context, "custom_games_spoof", false)) }
+    var disableSecureWin by remember { mutableStateOf(getSecureBool(context, "disable_secure_windows", false)) }
+
+    val signalLabel = remember(overlayRefreshTick) {
+        getSelectedOverlayLabel(context, "android.theme.customization.signal_icon", R.string.custom_iconpack_default)
+    }
+    val wifiLabel = remember(overlayRefreshTick) {
+        getSelectedOverlayLabel(context, "android.theme.customization.wifi_icon", R.string.custom_iconpack_default)
+    }
+    val batteryStyleLabel = remember(overlayRefreshTick) {
+        getSelectedOverlayLabel(context, "android.theme.customization.battery_style", R.string.custom_battery_style_default)
+    }
+
+    val batteryPercentEntries = stringArrayResource(R.array.custom_battery_percent_entries)
+    val batteryPercentValues = stringArrayResource(R.array.custom_battery_percent_values)
+    val batteryPercentSummary = batteryPercentEntries.getOrNull(batteryPercentValues.indexOf(batteryPercent).coerceAtLeast(0)) ?: ""
+
+    val volumeEntries = stringArrayResource(R.array.custom_volume_style_entries)
+    val volumeValues = stringArrayResource(R.array.custom_volume_style_values)
+    val volumeSummary = volumeEntries.getOrNull(volumeValues.indexOf(volumeStyle).coerceAtLeast(0)) ?: ""
+
+    val fpEntries = stringArrayResource(R.array.custom_fp_icon_entries)
+    val fpValues = stringArrayResource(R.array.custom_fp_icon_values)
+    val fpSummary = fpEntries.getOrNull(fpValues.indexOf(fpIcon).coerceAtLeast(0)) ?: ""
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        item {
+            Card(
+                shape = RoundedCornerShape(28.dp),
+                colors = CardDefaults.cardColors(
+                    containerColor = MaterialTheme.colorScheme.primaryContainer
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(modifier = Modifier.padding(20.dp)) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = "CustomOS 17",
+                                style = MaterialTheme.typography.headlineSmall,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer
+                            )
+                            Text(
+                                text = if (isEs) "Centro de personalización y control del sistema"
+                                else "System customization & control center",
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
+                            )
+                        }
+                        FilledTonalButton(
+                            onClick = {
+                                Toast.makeText(context, R.string.custom_restart_systemui_toast, Toast.LENGTH_SHORT).show()
+                                context.sendBroadcastAsUser(
+                                    Intent("org.custom.action.RESTART_SYSTEMUI").setPackage("com.android.systemui"),
+                                    UserHandle.SYSTEM
+                                )
+                            },
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.primary,
+                                contentColor = MaterialTheme.colorScheme.onPrimary
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(18.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "SystemUI",
+                                style = MaterialTheme.typography.labelLarge
+                            )
+                        }
+                    }
+
+                    Spacer(modifier = Modifier.height(14.dp))
+
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        QuickShortcutChip(
+                            icon = Icons.Rounded.Palette,
+                            label = "Monet",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
+                            }
+                        )
+                        QuickShortcutChip(
+                            icon = Icons.Rounded.VerifiedUser,
+                            label = "Integrity",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                onLaunchSubSetting("com.android.settings.custom.PlayIntegritySettings", R.string.play_integrity_title)
+                            }
+                        )
+                        QuickShortcutChip(
+                            icon = Icons.Rounded.Lock,
+                            label = if (isEs) "Bloqueo" else "App Lock",
+                            modifier = Modifier.weight(1f),
+                            onClick = {
+                                onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_qs_category)) {
+                SwitchRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_qs_classic_title),
+                    summary = stringResource(R.string.custom_qs_classic_summary),
+                    checked = qsClassic,
+                    onCheckedChange = {
+                        qsClassic = it
+                        putSecureBool(context, "custom_qs_classic", it)
+                    }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_status_bar_settings_category)) {
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_status_bar_title),
+                    summary = stringResource(R.string.custom_status_bar_summary),
+                    onClick = { onLaunchLineagePart("status_bar_settings") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_battery_percent_title),
+                    summary = batteryPercentSummary,
+                    onClick = { activeDialog = ActiveDialog.BATTERY_PERCENT }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_battery_style_title),
+                    summary = batteryStyleLabel,
+                    onClick = { activeDialog = ActiveDialog.BATTERY_STYLE }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = stringResource(R.string.custom_signal_icons_title),
+                    summary = signalLabel,
+                    onClick = { activeDialog = ActiveDialog.SIGNAL_ICON }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = stringResource(R.string.custom_wifi_icons_title),
+                    summary = wifiLabel,
+                    onClick = { activeDialog = ActiveDialog.WIFI_ICON }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_volume_category)) {
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_axion_volume_title),
+                    summary = stringResource(R.string.custom_axion_volume_summary),
+                    checked = axionVolume,
+                    onCheckedChange = {
+                        axionVolume = it
+                        putSecureBool(context, "custom_axion_volume", it)
+                    }
+                )
+                if (!axionVolume) {
+                    SectionDivider()
+                    NavigationRow(
+                        icon = Icons.Rounded.ColorLens,
+                        title = stringResource(R.string.custom_volume_style_title),
+                        summary = volumeSummary,
+                        onClick = { activeDialog = ActiveDialog.VOLUME_STYLE }
+                    )
+                    SectionDivider()
+                    SwitchRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.custom_volume_top_title),
+                        summary = stringResource(R.string.custom_volume_top_summary),
+                        checked = volumeTop,
+                        onCheckedChange = {
+                            volumeTop = it
+                            putSystemBool(context, "custom_volume_panel_top", it)
+                        }
+                    )
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_dynamic_bar_title)) {
+                SwitchRow(
+                    icon = Icons.Rounded.DynamicFeed,
+                    title = stringResource(R.string.custom_dynamic_bar_title),
+                    summary = stringResource(R.string.custom_dynamic_bar_summary),
+                    checked = dynamicBarEnabled,
+                    onCheckedChange = {
+                        dynamicBarEnabled = it
+                        putSecureBool(context, "ax_dynamic_bar_enabled", it)
+                    }
+                )
+                if (dynamicBarEnabled) {
+                    SectionDivider()
+                    SwitchRow(
+                        icon = Icons.Rounded.LockOpen,
+                        title = stringResource(R.string.custom_dynamic_bar_keyguard_title),
+                        summary = stringResource(R.string.custom_dynamic_bar_keyguard_summary),
+                        checked = dynamicBarKeyguard,
+                        onCheckedChange = {
+                            dynamicBarKeyguard = it
+                            putSecureBool(context, "ax_dynamic_bar_keyguard_enabled", it)
+                        }
+                    )
+                    SectionDivider()
+                    NavigationRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.custom_dbe_configure_events_title),
+                        summary = stringResource(R.string.custom_dbe_configure_events_summary),
+                        onClick = { activeDialog = ActiveDialog.DYNAMIC_BAR_EVENTS }
+                    )
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_look_category)) {
+                NavigationRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.monet_engine_title),
+                    summary = stringResource(R.string.monet_engine_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.FontDownload,
+                    title = stringResource(R.string.font_category_title),
+                    summary = stringResource(R.string.font_category_summary),
+                    onClick = { onLaunchLineagePart("font_settings") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_fp_icon_title),
+                    summary = fpSummary,
+                    onClick = { activeDialog = ActiveDialog.FP_ICON }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_lockscreen_category)) {
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_glance_title),
+                    summary = stringResource(R.string.custom_glance_summary),
+                    checked = lockGlance,
+                    onCheckedChange = {
+                        lockGlance = it
+                        putSecureBool(context, "custom_lockscreen_glance", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_smartspace_title),
+                    summary = stringResource(R.string.custom_smartspace_summary),
+                    checked = lockSmartspace,
+                    onCheckedChange = {
+                        lockSmartspace = it
+                        putSecureBool(context, "lockscreen_smartspace_enabled", it)
+                    }
+                )
+                if (!lockSmartspace) {
+                    SectionDivider()
+                    SwitchRow(
+                        icon = Icons.Rounded.WbSunny,
+                        title = stringResource(R.string.custom_lockscreen_weather_title),
+                        summary = stringResource(R.string.custom_lockscreen_weather_summary),
+                        checked = lockWeather,
+                        onCheckedChange = {
+                            lockWeather = it
+                            putSystemBool(context, "lockscreen_weather_enabled", it)
+                        }
+                    )
+                    if (lockWeather) {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_lockscreen_weather_location_title),
+                            summary = stringResource(R.string.custom_lockscreen_weather_location_summary),
+                            checked = lockWeatherLoc,
+                            onCheckedChange = {
+                                lockWeatherLoc = it
+                                putSystemBool(context, "lockscreen_weather_location", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_lockscreen_weather_text_title),
+                            summary = stringResource(R.string.custom_lockscreen_weather_text_summary),
+                            checked = lockWeatherText,
+                            onCheckedChange = {
+                                lockWeatherText = it
+                                putSystemBool(context, "lockscreen_weather_text", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_lockscreen_weather_wind_title),
+                            summary = stringResource(R.string.custom_lockscreen_weather_wind_summary),
+                            checked = lockWeatherWind,
+                            onCheckedChange = {
+                                lockWeatherWind = it
+                                putSystemBool(context, "lockscreen_weather_wind_info", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_lockscreen_weather_humidity_title),
+                            summary = stringResource(R.string.custom_lockscreen_weather_humidity_summary),
+                            checked = lockWeatherHumidity,
+                            onCheckedChange = {
+                                lockWeatherHumidity = it
+                                putSystemBool(context, "lockscreen_weather_humidity_info", it)
+                            }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.WbSunny,
+                            title = stringResource(R.string.custom_omnijaws_settings_title),
+                            summary = stringResource(R.string.custom_omnijaws_settings_summary),
+                            onClick = {
+                                val intent = Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.omnirom.omnijaws",
+                                        "org.omnirom.omnijaws.SettingsActivity"
+                                    )
+                                }
+                                runCatching { context.startActivity(intent) }
+                            }
+                        )
+                    }
+                }
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.obscura_title)) {
+                NavigationRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.obscura_title),
+                    summary = stringResource(R.string.obscura_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.obscura.ObscuraAppSettings", R.string.obscura_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.VerifiedUser,
+                    title = stringResource(R.string.play_integrity_title),
+                    summary = stringResource(R.string.play_integrity_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.PlayIntegritySettings", R.string.play_integrity_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.custom_app_lock_title),
+                    summary = stringResource(R.string.custom_app_lock_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
+                    }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_buttons_category)) {
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_buttons_title),
+                    summary = stringResource(R.string.custom_buttons_summary),
+                    onClick = { onLaunchLineagePart("button_settings") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_power_menu_title),
+                    summary = stringResource(R.string.custom_power_menu_summary),
+                    onClick = { onLaunchLineagePart("power_menu") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_touchscreen_gestures_title),
+                    summary = stringResource(R.string.custom_touchscreen_gestures_summary),
+                    onClick = { onLaunchLineagePart("touchscreen_gesture_settings") }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_system_tweaks_category)) {
+                SwitchRow(
+                    icon = Icons.Rounded.PhotoLibrary,
+                    title = stringResource(R.string.custom_photos_spoof_title),
+                    summary = stringResource(R.string.custom_photos_spoof_summary),
+                    checked = photosSpoof,
+                    onCheckedChange = {
+                        photosSpoof = it
+                        putSecureBool(context, "custom_photos_spoof", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = stringResource(R.string.custom_games_spoof_title),
+                    summary = stringResource(R.string.custom_games_spoof_summary),
+                    checked = gamesSpoof,
+                    onCheckedChange = {
+                        gamesSpoof = it
+                        putSecureBool(context, "custom_games_spoof", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_disable_secure_windows_title),
+                    summary = stringResource(R.string.custom_disable_secure_windows_summary),
+                    checked = disableSecureWin,
+                    onCheckedChange = {
+                        disableSecureWin = it
+                        putSecureBool(context, "disable_secure_windows", it)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_charging_control_title),
+                    summary = stringResource(R.string.custom_charging_control_summary),
+                    onClick = { onLaunchLineagePart("charging_control") }
+                )
+            }
+        }
+
+        item {
+            SectionCard(title = stringResource(R.string.custom_about_category)) {
+                Column(modifier = Modifier.padding(16.dp)) {
+                    Text(
+                        text = stringResource(R.string.custom_credits_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                    Spacer(modifier = Modifier.height(4.dp))
+                    Text(
+                        text = stringResource(R.string.custom_credits_summary),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+        }
+    }
+
+    when (activeDialog) {
+        ActiveDialog.BATTERY_PERCENT -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_battery_percent_title),
+                entries = batteryPercentEntries,
+                values = batteryPercentValues,
+                selectedValue = batteryPercent,
+                onSelect = {
+                    batteryPercent = it
+                    putSystemInt(context, "status_bar_show_battery_percent", it.toIntOrNull() ?: 0)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.VOLUME_STYLE -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_volume_style_title),
+                entries = volumeEntries,
+                values = volumeValues,
+                selectedValue = volumeStyle,
+                onSelect = {
+                    volumeStyle = it
+                    putSystemString(context, "custom_volume_styles", it)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.FP_ICON -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_fp_icon_title),
+                entries = fpEntries,
+                values = fpValues,
+                selectedValue = fpIcon,
+                onSelect = {
+                    fpIcon = it
+                    putSystemString(context, "custom_fp_icon", it)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.SIGNAL_ICON -> {
+            OverlayChoiceDialog(
+                context = context,
+                category = "android.theme.customization.signal_icon",
+                title = stringResource(R.string.custom_signal_icons_title),
+                defaultLabelRes = R.string.custom_iconpack_default,
+                onDismiss = { activeDialog = ActiveDialog.NONE },
+                onApplied = {
+                    overlayRefreshTick++
+                    activeDialog = ActiveDialog.NONE
+                }
+            )
+        }
+        ActiveDialog.WIFI_ICON -> {
+            OverlayChoiceDialog(
+                context = context,
+                category = "android.theme.customization.wifi_icon",
+                title = stringResource(R.string.custom_wifi_icons_title),
+                defaultLabelRes = R.string.custom_iconpack_default,
+                onDismiss = { activeDialog = ActiveDialog.NONE },
+                onApplied = {
+                    overlayRefreshTick++
+                    activeDialog = ActiveDialog.NONE
+                }
+            )
+        }
+        ActiveDialog.BATTERY_STYLE -> {
+            OverlayChoiceDialog(
+                context = context,
+                category = "android.theme.customization.battery_style",
+                title = stringResource(R.string.custom_battery_style_title),
+                defaultLabelRes = R.string.custom_battery_style_default,
+                onDismiss = { activeDialog = ActiveDialog.NONE },
+                onApplied = {
+                    overlayRefreshTick++
+                    activeDialog = ActiveDialog.NONE
+                }
+            )
+        }
+        ActiveDialog.DYNAMIC_BAR_EVENTS -> {
+            DynamicBarEventsDialog(
+                context = context,
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.NONE -> Unit
+    }
+}
+
+@Composable
+private fun QuickShortcutChip(
+    icon: ImageVector,
+    label: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.Center,
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .background(MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.10f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = 10.dp, vertical = 10.dp)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onPrimaryContainer,
+            modifier = Modifier.size(16.dp)
+        )
+        Spacer(modifier = Modifier.width(6.dp))
+        Text(
+            text = label,
+            style = MaterialTheme.typography.labelMedium,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.onPrimaryContainer,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis
+        )
+    }
+}
+
+@Composable
+private fun SectionCard(
+    title: String,
+    content: @Composable ColumnScope.() -> Unit
+) {
+    Column(modifier = Modifier.fillMaxWidth()) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            fontWeight = FontWeight.SemiBold,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(start = 8.dp, bottom = 6.dp)
+        )
+        Card(
+            shape = RoundedCornerShape(24.dp),
+            colors = CardDefaults.cardColors(
+                containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+            ),
+            modifier = Modifier.fillMaxWidth()
+        ) {
+            Column(modifier = Modifier.fillMaxWidth(), content = content)
+        }
+    }
+}
+
+@Composable
+private fun SectionDivider() {
+    HorizontalDivider(
+        modifier = Modifier.padding(horizontal = 16.dp),
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+    )
+}
+
+@Composable
+private fun SwitchRow(
+    icon: ImageVector,
+    title: String,
+    summary: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium
+            )
+            Text(
+                text = summary,
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+        Spacer(modifier = Modifier.width(12.dp))
+        Switch(
+            checked = checked,
+            onCheckedChange = onCheckedChange
+        )
+    }
+}
+
+@Composable
+private fun NavigationRow(
+    icon: ImageVector,
+    title: String,
+    summary: String,
+    onClick: () -> Unit
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 16.dp, vertical = 14.dp)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(38.dp)
+                .clip(CircleShape)
+                .background(MaterialTheme.colorScheme.secondaryContainer)
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                modifier = Modifier.size(20.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(14.dp))
+        Column(modifier = Modifier.weight(1f)) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium
+            )
+            if (summary.isNotEmpty()) {
+                Text(
+                    text = summary,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SingleChoiceListDialog(
+    title: String,
+    entries: Array<String>,
+    values: Array<String>,
+    selectedValue: String,
+    onSelect: (String) -> Unit,
+    onDismiss: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = title) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                entries.forEachIndexed { index, label ->
+                    val value = values.getOrNull(index) ?: return@forEachIndexed
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { onSelect(value) }
+                            .padding(vertical = 8.dp)
+                    ) {
+                        RadioButton(
+                            selected = value == selectedValue,
+                            onClick = { onSelect(value) }
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun OverlayChoiceDialog(
+    context: Context,
+    category: String,
+    title: String,
+    defaultLabelRes: Int,
+    onDismiss: () -> Unit,
+    onApplied: () -> Unit
+) {
+    val scope = rememberCoroutineScope()
+    val items = remember(category) { getOverlayItems(context, category, defaultLabelRes) }
+    val currentSelected = remember(category) { getSelectedOverlayPkg(context, category) }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = title) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                items.forEach { (label, pkg) ->
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                scope.launch {
+                                    val ok = withContext(Dispatchers.IO) {
+                                        applyOverlayPkg(category, pkg)
+                                    }
+                                    if (!ok) {
+                                        Toast.makeText(
+                                            context,
+                                            R.string.overlay_toast_failed_to_apply,
+                                            Toast.LENGTH_LONG
+                                        ).show()
+                                    }
+                                    onApplied()
+                                }
+                            }
+                            .padding(vertical = 8.dp)
+                    ) {
+                        RadioButton(
+                            selected = pkg == currentSelected,
+                            onClick = null
+                        )
+                        Spacer(modifier = Modifier.width(8.dp))
+                        Text(text = label, style = MaterialTheme.typography.bodyLarge)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.cancel))
+            }
+        }
+    )
+}
+
+@Composable
+private fun DynamicBarEventsDialog(
+    context: Context,
+    onDismiss: () -> Unit
+) {
+    val events = listOf(
+        Triple("ax_dynamic_bar_event_media", R.string.custom_dbe_media_title, true),
+        Triple("ax_dynamic_bar_event_call", R.string.custom_dbe_call_title, true),
+        Triple("ax_dynamic_bar_event_promoted_ongoing", R.string.custom_dbe_promoted_ongoing_title, true),
+        Triple("ax_dynamic_bar_event_timer", R.string.custom_dbe_timer_title, true),
+        Triple("ax_dynamic_bar_event_stopwatch", R.string.custom_dbe_stopwatch_title, true),
+        Triple("ax_dynamic_bar_event_audio_recording", R.string.custom_dbe_audio_recording_title, true),
+        Triple("ax_dynamic_bar_event_aosp_chip", R.string.custom_dbe_aosp_chip_title, true),
+        Triple("ax_dynamic_bar_event_notification", R.string.custom_dbe_notification_title, false),
+        Triple("ax_dynamic_bar_event_charging", R.string.custom_dbe_charging_title, false),
+        Triple("ax_dynamic_bar_event_bluetooth", R.string.custom_dbe_bluetooth_title, false),
+        Triple("ax_dynamic_bar_event_alarm", R.string.custom_dbe_alarm_title, false),
+        Triple("ax_dynamic_bar_event_ringer", R.string.custom_dbe_ringer_title, false),
+        Triple("ax_dynamic_bar_event_torch", R.string.custom_dbe_torch_title, false),
+        Triple("ax_dynamic_bar_event_vpn", R.string.custom_dbe_vpn_title, false),
+        Triple("ax_dynamic_bar_event_hotspot", R.string.custom_dbe_hotspot_title, false),
+        Triple("ax_dynamic_bar_event_clipboard", R.string.custom_dbe_clipboard_title, false),
+        Triple("ax_dynamic_bar_event_app_switch", R.string.custom_dbe_app_switch_title, false),
+        Triple("ax_dynamic_bar_event_biometric_unlock", R.string.custom_dbe_biometric_unlock_title, false),
+        Triple("ax_dynamic_bar_event_sports", R.string.custom_dbe_sports_title, false)
+    )
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.custom_dynamic_bar_events_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                events.forEach { (key, titleRes, defVal) ->
+                    var checked by remember { mutableStateOf(getSecureBool(context, key, defVal)) }
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable {
+                                checked = !checked
+                                putSecureBool(context, key, checked)
+                            }
+                            .padding(vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = stringResource(titleRes),
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = checked,
+                            onCheckedChange = {
+                                checked = it
+                                putSecureBool(context, key, it)
+                            }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        }
+    )
+}
+
+private fun getSecureBool(context: Context, key: String, default: Boolean): Boolean =
+    Settings.Secure.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
+
+private fun putSecureBool(context: Context, key: String, value: Boolean) {
+    Settings.Secure.putIntForUser(context.contentResolver, key, if (value) 1 else 0, UserHandle.USER_CURRENT)
+}
+
+private fun getSystemBool(context: Context, key: String, default: Boolean): Boolean =
+    Settings.System.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
+
+private fun putSystemBool(context: Context, key: String, value: Boolean) {
+    Settings.System.putIntForUser(context.contentResolver, key, if (value) 1 else 0, UserHandle.USER_CURRENT)
+}
+
+private fun getSystemInt(context: Context, key: String, default: Int): Int =
+    Settings.System.getIntForUser(context.contentResolver, key, default, UserHandle.USER_CURRENT)
+
+private fun putSystemInt(context: Context, key: String, value: Int) {
+    Settings.System.putIntForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
+}
+
+private fun getSystemString(context: Context, key: String, default: String): String =
+    Settings.System.getStringForUser(context.contentResolver, key, UserHandle.USER_CURRENT) ?: default
+
+private fun putSystemString(context: Context, key: String, value: String) {
+    Settings.System.putStringForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
+}
+
+private fun getOverlayManager(): IOverlayManager? =
+    IOverlayManager.Stub.asInterface(ServiceManager.getService(Context.OVERLAY_SERVICE))
+
+private fun listCategoryOverlays(om: IOverlayManager?, category: String, target: String): List<OverlayInfo> {
+    if (om == null) return emptyList()
+    return runCatching {
+        om.getOverlayInfosForTarget(target, UserHandle.USER_SYSTEM)
+            .filter { category == it.category }
+    }.getOrDefault(emptyList())
+}
+
+private fun getOverlayItems(context: Context, category: String, defaultLabelRes: Int): List<Pair<String, String>> {
+    val om = getOverlayManager()
+    val pm = context.packageManager
+    var list = listCategoryOverlays(om, category, "android")
+    if (list.isEmpty()) list = listCategoryOverlays(om, category, "com.android.systemui")
+
+    val mapped = list.map { info ->
+        val label = runCatching {
+            pm.getApplicationInfo(info.packageName, 0).loadLabel(pm).toString()
+        }.getOrDefault(info.packageName)
+        label to info.packageName
+    }.sortedBy { it.first.lowercase() }
+
+    return listOf(context.getString(defaultLabelRes) to "default") + mapped
+}
+
+private fun getSelectedOverlayPkg(context: Context, category: String): String {
+    val om = getOverlayManager()
+    var list = listCategoryOverlays(om, category, "android")
+    if (list.isEmpty()) list = listCategoryOverlays(om, category, "com.android.systemui")
+    return list.firstOrNull { it.isEnabled }?.packageName ?: "default"
+}
+
+private fun getSelectedOverlayLabel(context: Context, category: String, defaultLabelRes: Int): String {
+    val selected = getSelectedOverlayPkg(context, category)
+    return getOverlayItems(context, category, defaultLabelRes)
+        .firstOrNull { it.second == selected }?.first ?: context.getString(defaultLabelRes)
+}
+
+private fun applyOverlayPkg(category: String, pkg: String): Boolean {
+    val om = getOverlayManager() ?: return false
+    return runCatching {
+        if (pkg == "default") {
+            for (target in listOf("android", "com.android.systemui")) {
+                for (info in listCategoryOverlays(om, category, target)) {
+                    if (info.isEnabled) {
+                        om.setEnabled(info.packageName, false, UserHandle.USER_SYSTEM)
+                    }
+                }
+            }
+            true
+        } else {
+            val ok = om.setEnabledExclusiveInCategory(pkg, UserHandle.USER_SYSTEM)
+            if (om.getOverlayInfo("$pkg.systemui", UserHandle.USER_SYSTEM) != null) {
+                om.setEnabledExclusiveInCategory("$pkg.systemui", UserHandle.USER_SYSTEM)
+            }
+            ok
+        }
+    }.getOrDefault(false)
+}
