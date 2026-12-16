@@ -306,6 +306,17 @@
             android:summary="@string/custom_lockscreen_weather_humidity_summary"
             android:dependency="lockscreen_weather_enabled"
             android:defaultValue="false" />
+
+        <Preference
+            android:key="omnijaws_service_settings"
+            android:title="@string/custom_omnijaws_settings_title"
+            android:summary="@string/custom_omnijaws_settings_summary"
+            android:dependency="lockscreen_weather_enabled">
+            <intent
+                android:action="android.intent.action.MAIN"
+                android:targetPackage="org.omnirom.omnijaws"
+                android:targetClass="org.omnirom.omnijaws.SettingsActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <PreferenceCategory

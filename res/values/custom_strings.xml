@@ -206,4 +206,6 @@
     <string name="custom_power_menu_summary">Configure advanced restart options, screenshot and power menu actions</string>
     <string name="custom_touchscreen_gestures_title">Touchscreen gestures</string>
     <string name="custom_touchscreen_gestures_summary">Configure screen-off and touchscreen gesture shortcuts</string>
+    <string name="custom_omnijaws_settings_title">OmniJaws weather settings</string>
+    <string name="custom_omnijaws_settings_summary">Configure weather provider, units, update interval, and location</string>
 </resources>
