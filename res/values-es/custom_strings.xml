@@ -171,4 +171,64 @@
     <string name="custom_power_menu_summary">Configura el reinicio avanzado, captura de pantalla y opciones de apagado</string>
     <string name="custom_touchscreen_gestures_title">Gestos táctiles</string>
     <string name="custom_touchscreen_gestures_summary">Configura gestos en la pantalla táctil y con pantalla apagada</string>
+
+    <!-- Motor Monet -->
+    <string name="monet_engine_title">Motor Monet</string>
+    <string name="monet_engine_summary">Personaliza el estilo de paleta Material You, color de acento, croma y luminancia</string>
+    <string name="monet_palette_category">Estilo de paleta</string>
+    <string name="monet_style_title">Estilo del tema</string>
+    <string name="monet_accent_category">Color base personalizado</string>
+    <string name="monet_accent_enabled_title">Usar color de acento personalizado</string>
+    <string name="monet_accent_enabled_summary">Anular el color extraído del fondo de pantalla</string>
+    <string name="monet_accent_preset_title">Preajuste de color</string>
+    <string name="monet_accent_hex_title">Código hexadecimal personalizado</string>
+    <string name="monet_invalid_hex">Color hexadecimal no válido (ej. #1B6EF3)</string>
+    <string name="monet_tuning_category">Ajuste de color HCT</string>
+    <string name="monet_chroma_title">Croma (saturación %)</string>
+    <string name="monet_chroma_summary">Ajusta la intensidad de los colores en las paletas del sistema</string>
+    <string name="monet_luminance_title">Luminancia (%)</string>
+    <string name="monet_luminance_summary">Ajusta el brillo de los tonos en las paletas del sistema</string>
+    <string name="monet_tint_background_title">Teñir fondos</string>
+    <string name="monet_tint_background_summary">Aplicar un sutil tinte del color de acento a superficies neutras y fondos</string>
+    <string name="monet_reset_title">Restablecer ajustes de Monet</string>
+    <string name="monet_reset_summary">Restaurar los valores predeterminados del motor Monet</string>
+    <string name="monet_reset_done">Ajustes de Monet restaurados a los valores predeterminados</string>
+
+    <string-array name="monet_style_entries">
+        <item>Automático (Fondo de pantalla y estilo)</item>
+        <item>Punto tonal</item>
+        <item>Vibrante</item>
+        <item>Expresivo</item>
+        <item>Spritz (Neutro)</item>
+        <item>Arcoíris</item>
+        <item>Macedonia</item>
+        <item>Monocromo</item>
+        <item>CMF</item>
+    </string-array>
+
+    <string-array name="monet_accent_preset_entries">
+        <item>Azul Google (#1B6EF3)</item>
+        <item>Esmeralda (#00897B)</item>
+        <item>Índigo (#3949AB)</item>
+        <item>Carmesí (#D32F2F)</item>
+        <item>Ámbar (#F57C00)</item>
+        <item>Violeta (#7B1FA2)</item>
+        <item>Cian (#0097A7)</item>
+        <item>Rosa (#C2185B)</item>
+        <item>Lima (#689F38)</item>
+    </string-array>
+
+    <!-- Play Integrity -->
+    <string name="play_integrity_title">Play Integrity Fix</string>
+    <string name="play_integrity_summary">Simular huella de dispositivo certificado para Google Play y apps bancarias</string>
+    <string name="pif_enabled_title">Activar simulación de Play Integrity</string>
+    <string name="pif_enabled_summary">Inyectar propiedades válidas en DroidGuard y bloquear atestación por hardware</string>
+    <string name="pif_json_title">Pegar pif.json</string>
+    <string name="pif_json_summary">Pegar una carga útil JSON válida con la huella del dispositivo</string>
+    <string name="pif_invalid_json">JSON no válido o falta el campo FINGERPRINT</string>
+    <string name="pif_status_title">Huella activa</string>
+    <string name="pif_status_empty">Aún no se ha cargado ningún pif.json personalizado</string>
+    <string name="pif_restart_gms_title">Reiniciar Google Play y GMS</string>
+    <string name="pif_restart_gms_summary">Forzar detención de Servicios de Google Play y Play Store para actualizar la certificación</string>
+    <string name="pif_gms_restarted">Servicios de Google Play y Play Store reiniciados</string>
 </resources>

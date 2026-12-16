@@ -5,7 +5,7 @@
 -->
 <resources>
     <!-- Display settings: CustomOS section -->
-    <string name="custom_category_title" translatable="false">CustomOS</string>
+    <string name="custom_category_title">CustomOS</string>
     <string name="custom_dynamic_bar_title">Dynamic bar</string>
     <string name="custom_dynamic_bar_summary">Show music, calls and ongoing activities in a live pill on the status bar</string>
     <string name="custom_dynamic_bar_keyguard_title">Dynamic bar on lock screen</string>
@@ -63,12 +63,12 @@
         <item>Outline</item>
         <item>Shaded layer</item>
     </string-array>
-    <string-array name="custom_volume_style_values" translatable="false">
+    <string-array name="custom_volume_style_values">
         <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item><item>6</item>
     </string-array>
     <!-- Custom Enhancements -->
     <string name="custom_about_category">About CustomOS</string>
-    <string name="custom_enhancements_title" translatable="false">Custom Enhancements</string>
+    <string name="custom_enhancements_title">Custom Enhancements</string>
     <string name="custom_enhancements_summary">Dynamic bar, volume panel, shade and more</string>
     <string name="custom_shade_category">Notification shade</string>
     <string name="custom_split_shade_title">Separate Quick Settings</string>
@@ -77,7 +77,7 @@
     <string name="custom_volume_top_summary">Show a wide volume bar across the top of the screen</string>
     <string name="custom_look_category">Look and feel</string>
     <string name="custom_credits_title">Credits</string>
-    <string name="custom_credits_summary" translatable="false">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
+    <string name="custom_credits_summary">Built on LineageOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
     <string name="custom_fp_icon_title">Fingerprint icon</string>
     <string-array name="custom_fp_icon_entries">
         <item>Stock</item>
@@ -87,7 +87,7 @@
         <item>Vane</item>
         <item>Scan</item>
     </string-array>
-    <string-array name="custom_fp_icon_values" translatable="false">
+    <string-array name="custom_fp_icon_values">
         <item>0</item><item>1</item><item>2</item><item>3</item><item>4</item><item>5</item>
     </string-array>
     <!-- Lock screen glance stack -->
@@ -111,28 +111,28 @@
     <string name="custom_restart_systemui_toast">Restarting SystemUI…</string>
 
     <!-- Monet Engine -->
-    <string name="monet_engine_title" translatable="false">Monet Engine</string>
-    <string name="monet_engine_summary" translatable="false">Customize Material You palette style, accent color, chroma, and luminance</string>
-    <string name="monet_palette_category" translatable="false">Palette style</string>
-    <string name="monet_style_title" translatable="false">Theme style</string>
-    <string name="monet_accent_category" translatable="false">Custom seed color</string>
-    <string name="monet_accent_enabled_title" translatable="false">Use custom accent color</string>
-    <string name="monet_accent_enabled_summary" translatable="false">Override wallpaper-extracted seed color</string>
-    <string name="monet_accent_preset_title" translatable="false">Color preset</string>
-    <string name="monet_accent_hex_title" translatable="false">Custom Hex code</string>
-    <string name="monet_invalid_hex" translatable="false">Invalid hex color (e.g. #1B6EF3)</string>
-    <string name="monet_tuning_category" translatable="false">HCT color tuning</string>
-    <string name="monet_chroma_title" translatable="false">Chroma (saturation %)</string>
-    <string name="monet_chroma_summary" translatable="false">Adjust color vibrancy across system palettes</string>
-    <string name="monet_luminance_title" translatable="false">Luminance (%)</string>
-    <string name="monet_luminance_summary" translatable="false">Adjust tone brightness across system palettes</string>
-    <string name="monet_tint_background_title" translatable="false">Tint backgrounds</string>
-    <string name="monet_tint_background_summary" translatable="false">Apply subtle accent tint to neutral surfaces and backgrounds</string>
-    <string name="monet_reset_title" translatable="false">Reset Monet settings</string>
-    <string name="monet_reset_summary" translatable="false">Restore default Monet engine values</string>
-    <string name="monet_reset_done" translatable="false">Monet settings restored to defaults</string>
+    <string name="monet_engine_title">Monet Engine</string>
+    <string name="monet_engine_summary">Customize Material You palette style, accent color, chroma, and luminance</string>
+    <string name="monet_palette_category">Palette style</string>
+    <string name="monet_style_title">Theme style</string>
+    <string name="monet_accent_category">Custom seed color</string>
+    <string name="monet_accent_enabled_title">Use custom accent color</string>
+    <string name="monet_accent_enabled_summary">Override wallpaper-extracted seed color</string>
+    <string name="monet_accent_preset_title">Color preset</string>
+    <string name="monet_accent_hex_title">Custom Hex code</string>
+    <string name="monet_invalid_hex">Invalid hex color (e.g. #1B6EF3)</string>
+    <string name="monet_tuning_category">HCT color tuning</string>
+    <string name="monet_chroma_title">Chroma (saturation %)</string>
+    <string name="monet_chroma_summary">Adjust color vibrancy across system palettes</string>
+    <string name="monet_luminance_title">Luminance (%)</string>
+    <string name="monet_luminance_summary">Adjust tone brightness across system palettes</string>
+    <string name="monet_tint_background_title">Tint backgrounds</string>
+    <string name="monet_tint_background_summary">Apply subtle accent tint to neutral surfaces and backgrounds</string>
+    <string name="monet_reset_title">Reset Monet settings</string>
+    <string name="monet_reset_summary">Restore default Monet engine values</string>
+    <string name="monet_reset_done">Monet settings restored to defaults</string>
 
-    <string-array name="monet_style_entries" translatable="false">
+    <string-array name="monet_style_entries">
         <item>Automatic (Wallpaper &amp; style)</item>
         <item>Tonal Spot</item>
         <item>Vibrant</item>
@@ -156,7 +156,7 @@
         <item>CMF</item>
     </string-array>
 
-    <string-array name="monet_accent_preset_entries" translatable="false">
+    <string-array name="monet_accent_preset_entries">
         <item>Google Blue (#1B6EF3)</item>
         <item>Emerald (#00897B)</item>
         <item>Indigo (#3949AB)</item>
@@ -181,16 +181,16 @@
     </string-array>
 
     <!-- Play Integrity -->
-    <string name="play_integrity_title" translatable="false">Play Integrity Fix</string>
-    <string name="play_integrity_summary" translatable="false">Spoof certified device fingerprint for Google Play and banking apps</string>
-    <string name="pif_enabled_title" translatable="false">Enable Play Integrity spoofing</string>
-    <string name="pif_enabled_summary" translatable="false">Inject valid device props into DroidGuard and block hardware attestation</string>
-    <string name="pif_json_title" translatable="false">Paste pif.json</string>
-    <string name="pif_json_summary" translatable="false">Paste a valid JSON fingerprint payload</string>
-    <string name="pif_invalid_json" translatable="false">Invalid JSON or missing FINGERPRINT field</string>
-    <string name="pif_status_title" translatable="false">Active fingerprint</string>
-    <string name="pif_status_empty" translatable="false">No custom pif.json loaded yet</string>
-    <string name="pif_restart_gms_title" translatable="false">Restart Google Play &amp; GMS</string>
-    <string name="pif_restart_gms_summary" translatable="false">Force-stop Play Services and Play Store to refresh certification</string>
-    <string name="pif_gms_restarted" translatable="false">Play Services and Play Store restarted</string>
+    <string name="play_integrity_title">Play Integrity Fix</string>
+    <string name="play_integrity_summary">Spoof certified device fingerprint for Google Play and banking apps</string>
+    <string name="pif_enabled_title">Enable Play Integrity spoofing</string>
+    <string name="pif_enabled_summary">Inject valid device props into DroidGuard and block hardware attestation</string>
+    <string name="pif_json_title">Paste pif.json</string>
+    <string name="pif_json_summary">Paste a valid JSON fingerprint payload</string>
+    <string name="pif_invalid_json">Invalid JSON or missing FINGERPRINT field</string>
+    <string name="pif_status_title">Active fingerprint</string>
+    <string name="pif_status_empty">No custom pif.json loaded yet</string>
+    <string name="pif_restart_gms_title">Restart Google Play &amp; GMS</string>
+    <string name="pif_restart_gms_summary">Force-stop Play Services and Play Store to refresh certification</string>
+    <string name="pif_gms_restarted">Play Services and Play Store restarted</string>
 </resources>
