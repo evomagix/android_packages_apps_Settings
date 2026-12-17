@@ -68,7 +68,7 @@
     </string-array>
     <!-- Custom Enhancements -->
     <string name="custom_about_category">About CustomOS</string>
-    <string name="custom_enhancements_title">Custom Enhancements</string>
+    <string name="custom_enhancements_title">Custom Settings</string>
     <string name="custom_enhancements_summary">Dynamic bar, volume panel, shade and more</string>
     <string name="custom_shade_category">Notification shade</string>
     <string name="custom_split_shade_title">Separate Quick Settings</string>
