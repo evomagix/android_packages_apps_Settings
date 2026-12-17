@@ -100,6 +100,95 @@
     <string name="custom_qs_classic_summary">Big tiles, two per row, filled with your accent color when on</string>
     <string name="custom_qs_show_blur_slider_title">Blur intensity slider</string>
     <string name="custom_qs_show_blur_slider_summary">Show a slider in expanded Quick Settings to adjust background blur in real time</string>
+    <string name="custom_qs_tile_haptic_title">Tile haptic feedback</string>
+    <string name="custom_qs_tile_haptic_summary">Vibrate when tapping or long-pressing Quick Settings tiles</string>
+    <string name="custom_qs_tile_anim_style_title">Tile tap animation</string>
+    <string name="custom_qs_tile_anim_none">None</string>
+    <string name="custom_qs_tile_anim_flip_y">Flip horizontally</string>
+    <string name="custom_qs_tile_anim_flip_x">Flip vertically</string>
+    <string name="custom_qs_tile_anim_rotate">Rotate</string>
+    <string-array name="custom_qs_tile_anim_entries">
+        <item>@string/custom_qs_tile_anim_none</item>
+        <item>@string/custom_qs_tile_anim_flip_y</item>
+        <item>@string/custom_qs_tile_anim_flip_x</item>
+        <item>@string/custom_qs_tile_anim_rotate</item>
+    </string-array>
+    <string-array name="custom_qs_tile_anim_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
+    <string name="custom_qs_media_squiggly_title">Squiggly media progress bar</string>
+    <string name="custom_qs_media_squiggly_summary">Animate the media player progress bar as a wave during playback</string>
+    <string name="custom_qs_show_brightness_title">Brightness slider</string>
+    <string name="custom_qs_brightness_hidden">Hidden</string>
+    <string name="custom_qs_brightness_expanded">Expanded panel only</string>
+    <string name="custom_qs_brightness_always">Always visible (QQS &amp; QS)</string>
+    <string-array name="custom_qs_show_brightness_entries">
+        <item>@string/custom_qs_brightness_hidden</item>
+        <item>@string/custom_qs_brightness_expanded</item>
+        <item>@string/custom_qs_brightness_always</item>
+    </string-array>
+    <string-array name="custom_qs_show_brightness_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+    </string-array>
+    <string name="custom_qs_brightness_position_title">Brightness slider position</string>
+    <string name="custom_qs_brightness_top">Top</string>
+    <string name="custom_qs_brightness_bottom">Bottom</string>
+    <string-array name="custom_qs_brightness_position_entries">
+        <item>@string/custom_qs_brightness_top</item>
+        <item>@string/custom_qs_brightness_bottom</item>
+    </string-array>
+    <string-array name="custom_qs_brightness_position_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+    </string-array>
+    <string name="custom_qs_auto_brightness_title">Auto-brightness icon</string>
+    <string name="custom_qs_auto_brightness_summary">Show the adaptive brightness toggle next to the slider</string>
+    <string name="custom_qs_columns_title">Tile columns</string>
+    <string name="custom_qs_columns_auto">Automatic</string>
+    <string name="custom_qs_columns_2">2 columns</string>
+    <string name="custom_qs_columns_3">3 columns</string>
+    <string name="custom_qs_columns_4">4 columns</string>
+    <string-array name="custom_qs_columns_entries">
+        <item>@string/custom_qs_columns_auto</item>
+        <item>@string/custom_qs_columns_2</item>
+        <item>@string/custom_qs_columns_3</item>
+        <item>@string/custom_qs_columns_4</item>
+    </string-array>
+    <string-array name="custom_qs_columns_values" translatable="false">
+        <item>0</item>
+        <item>2</item>
+        <item>3</item>
+        <item>4</item>
+    </string-array>
+    <string name="custom_qs_tile_shape_title">Tile shape</string>
+    <string name="custom_qs_tile_shape_default">Default</string>
+    <string name="custom_qs_tile_shape_pill">Pill / Circle</string>
+    <string name="custom_qs_tile_shape_rounded">Rounded square</string>
+    <string name="custom_qs_tile_shape_square">Square</string>
+    <string name="custom_qs_panel_opacity_title">Panel background opacity</string>
+    <string name="custom_qs_header_carrier_title">Header carrier label</string>
+    <string name="custom_qs_header_carrier_summary">Show mobile carrier name in the Quick Settings header</string>
+    <string name="custom_qs_header_battery_title">Header battery indicator</string>
+    <string name="custom_qs_header_battery_summary">Show battery icon and percentage in the Quick Settings header</string>
+    <string name="custom_qs_header_date_title">Header date</string>
+    <string name="custom_qs_header_date_summary">Show the date next to the clock in the Quick Settings header</string>
+    <string-array name="custom_qs_tile_shape_entries">
+        <item>@string/custom_qs_tile_shape_default</item>
+        <item>@string/custom_qs_tile_shape_pill</item>
+        <item>@string/custom_qs_tile_shape_rounded</item>
+        <item>@string/custom_qs_tile_shape_square</item>
+    </string-array>
+    <string-array name="custom_qs_tile_shape_values" translatable="false">
+        <item>0</item>
+        <item>1</item>
+        <item>2</item>
+        <item>3</item>
+    </string-array>
     <!-- Status bar icon styles -->
     <string name="custom_icons_category">Status bar icons</string>
     <string name="custom_signal_icons_title">Signal icon style</string>

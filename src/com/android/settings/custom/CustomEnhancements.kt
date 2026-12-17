@@ -15,6 +15,7 @@ import android.os.Bundle
 import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
+import lineageos.providers.LineageSettings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -74,6 +75,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
+import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -133,6 +135,11 @@ class CustomEnhancements : SettingsPreferenceFragment() {
         }
     }
 
+    override fun onResume() {
+        super.onResume()
+        requireActivity().setTitle(R.string.custom_enhancements_title)
+    }
+
     override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
 
     private fun launchLineagePart(context: Context, key: String) {
@@ -155,7 +162,12 @@ private enum class ActiveDialog {
     BATTERY_PERCENT,
     VOLUME_STYLE,
     FP_ICON,
-    DYNAMIC_BAR_EVENTS
+    DYNAMIC_BAR_EVENTS,
+    QS_TILE_ANIM,
+    QS_BRIGHTNESS_SHOW,
+    QS_BRIGHTNESS_POS,
+    QS_COLUMNS,
+    QS_TILE_SHAPE
 }
 
 @Composable
@@ -171,6 +183,18 @@ private fun CustomEnhancementsScreen(
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
     var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
+    var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
+    var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
+    var qsMediaSquiggly by remember { mutableStateOf(getSecureBool(context, "custom_qs_media_squiggly", true)) }
+    var qsShowBrightness by remember { mutableStateOf(getLineageSecureInt(context, LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, 1).toString()) }
+    var qsBrightnessPos by remember { mutableStateOf(getLineageSecureInt(context, LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION, 0).toString()) }
+    var qsAutoBrightness by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, true)) }
+    var qsColumns by remember { mutableStateOf(getSecureInt(context, "custom_qs_columns", 0).toString()) }
+    var qsTileShape by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_shape", 0).toString()) }
+    var qsPanelOpacity by remember { mutableIntStateOf(getSecureInt(context, "custom_qs_panel_opacity", 100).coerceIn(0, 100)) }
+    var qsHeaderCarrier by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_carrier", true)) }
+    var qsHeaderBattery by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_battery", true)) }
+    var qsHeaderDate by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_date", true)) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
@@ -215,6 +239,26 @@ private fun CustomEnhancementsScreen(
     val fpValues = stringArrayResource(R.array.custom_fp_icon_values)
     val fpSummary = fpEntries.getOrNull(fpValues.indexOf(fpIcon).coerceAtLeast(0)) ?: ""
 
+    val qsTileAnimEntries = stringArrayResource(R.array.custom_qs_tile_anim_entries)
+    val qsTileAnimValues = stringArrayResource(R.array.custom_qs_tile_anim_values)
+    val qsTileAnimSummary = qsTileAnimEntries.getOrNull(qsTileAnimValues.indexOf(qsTileAnimStyle).coerceAtLeast(0)) ?: ""
+
+    val qsBrightnessShowEntries = stringArrayResource(R.array.custom_qs_show_brightness_entries)
+    val qsBrightnessShowValues = stringArrayResource(R.array.custom_qs_show_brightness_values)
+    val qsBrightnessShowSummary = qsBrightnessShowEntries.getOrNull(qsBrightnessShowValues.indexOf(qsShowBrightness).coerceAtLeast(0)) ?: ""
+
+    val qsBrightnessPosEntries = stringArrayResource(R.array.custom_qs_brightness_position_entries)
+    val qsBrightnessPosValues = stringArrayResource(R.array.custom_qs_brightness_position_values)
+    val qsBrightnessPosSummary = qsBrightnessPosEntries.getOrNull(qsBrightnessPosValues.indexOf(qsBrightnessPos).coerceAtLeast(0)) ?: ""
+
+    val qsColumnsEntries = stringArrayResource(R.array.custom_qs_columns_entries)
+    val qsColumnsValues = stringArrayResource(R.array.custom_qs_columns_values)
+    val qsColumnsSummary = qsColumnsEntries.getOrNull(qsColumnsValues.indexOf(qsColumns).coerceAtLeast(0)) ?: ""
+
+    val qsTileShapeEntries = stringArrayResource(R.array.custom_qs_tile_shape_entries)
+    val qsTileShapeValues = stringArrayResource(R.array.custom_qs_tile_shape_values)
+    val qsTileShapeSummary = qsTileShapeEntries.getOrNull(qsTileShapeValues.indexOf(qsTileShape).coerceAtLeast(0)) ?: ""
+
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -235,7 +279,7 @@ private fun CustomEnhancementsScreen(
                     ) {
                         Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "CustomOS 17",
+                                text = "Custom",
                                 style = MaterialTheme.typography.headlineSmall,
                                 fontWeight = FontWeight.Bold,
                                 color = MaterialTheme.colorScheme.onPrimaryContainer
@@ -329,6 +373,123 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         qsShowBlurSlider = it
                         putSystemBool(context, "custom_qs_show_blur_slider", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_qs_tile_haptic_title),
+                    summary = stringResource(R.string.custom_qs_tile_haptic_summary),
+                    checked = qsTileHaptic,
+                    onCheckedChange = {
+                        qsTileHaptic = it
+                        putSecureBool(context, "custom_qs_tile_haptic", it)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = stringResource(R.string.custom_qs_tile_anim_style_title),
+                    summary = qsTileAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_TILE_ANIM }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_qs_media_squiggly_title),
+                    summary = stringResource(R.string.custom_qs_media_squiggly_summary),
+                    checked = qsMediaSquiggly,
+                    onCheckedChange = {
+                        qsMediaSquiggly = it
+                        putSecureBool(context, "custom_qs_media_squiggly", it)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_qs_show_brightness_title),
+                    summary = qsBrightnessShowSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_BRIGHTNESS_SHOW }
+                )
+                if (qsShowBrightness != "0") {
+                    SectionDivider()
+                    NavigationRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.custom_qs_brightness_position_title),
+                        summary = qsBrightnessPosSummary,
+                        onClick = { activeDialog = ActiveDialog.QS_BRIGHTNESS_POS }
+                    )
+                    SectionDivider()
+                    SwitchRow(
+                        icon = Icons.Rounded.Tune,
+                        title = stringResource(R.string.custom_qs_auto_brightness_title),
+                        summary = stringResource(R.string.custom_qs_auto_brightness_summary),
+                        checked = qsAutoBrightness,
+                        onCheckedChange = {
+                            qsAutoBrightness = it
+                            putLineageSecureBool(context, LineageSettings.Secure.QS_SHOW_AUTO_BRIGHTNESS, it)
+                        }
+                    )
+                }
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_qs_columns_title),
+                    summary = qsColumnsSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_COLUMNS }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_qs_tile_shape_title),
+                    summary = qsTileShapeSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_TILE_SHAPE }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_qs_panel_opacity_title),
+                    value = qsPanelOpacity.toFloat(),
+                    valueRange = 0f..100f,
+                    step = 5,
+                    valueLabel = "$qsPanelOpacity%",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(0, 100)
+                        qsPanelOpacity = v
+                        putSecureInt(context, "custom_qs_panel_opacity", v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = stringResource(R.string.custom_qs_header_carrier_title),
+                    summary = stringResource(R.string.custom_qs_header_carrier_summary),
+                    checked = qsHeaderCarrier,
+                    onCheckedChange = {
+                        qsHeaderCarrier = it
+                        putSecureBool(context, "custom_qs_header_carrier", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_qs_header_battery_title),
+                    summary = stringResource(R.string.custom_qs_header_battery_summary),
+                    checked = qsHeaderBattery,
+                    onCheckedChange = {
+                        qsHeaderBattery = it
+                        putSecureBool(context, "custom_qs_header_battery", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_qs_header_date_title),
+                    summary = stringResource(R.string.custom_qs_header_date_summary),
+                    checked = qsHeaderDate,
+                    onCheckedChange = {
+                        qsHeaderDate = it
+                        putSecureBool(context, "custom_qs_header_date", it)
                     }
                 )
             }
@@ -777,6 +938,76 @@ private fun CustomEnhancementsScreen(
                 onDismiss = { activeDialog = ActiveDialog.NONE }
             )
         }
+        ActiveDialog.QS_TILE_ANIM -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_tile_anim_style_title),
+                entries = qsTileAnimEntries,
+                values = qsTileAnimValues,
+                selectedValue = qsTileAnimStyle,
+                onSelect = {
+                    qsTileAnimStyle = it
+                    putSecureInt(context, "custom_qs_tile_anim_style", it.toIntOrNull() ?: 0)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.QS_BRIGHTNESS_SHOW -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_show_brightness_title),
+                entries = qsBrightnessShowEntries,
+                values = qsBrightnessShowValues,
+                selectedValue = qsShowBrightness,
+                onSelect = {
+                    qsShowBrightness = it
+                    putLineageSecureInt(context, LineageSettings.Secure.QS_SHOW_BRIGHTNESS_SLIDER, it.toIntOrNull() ?: 1)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.QS_BRIGHTNESS_POS -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_brightness_position_title),
+                entries = qsBrightnessPosEntries,
+                values = qsBrightnessPosValues,
+                selectedValue = qsBrightnessPos,
+                onSelect = {
+                    qsBrightnessPos = it
+                    putLineageSecureInt(context, LineageSettings.Secure.QS_BRIGHTNESS_SLIDER_POSITION, it.toIntOrNull() ?: 0)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.QS_COLUMNS -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_columns_title),
+                entries = qsColumnsEntries,
+                values = qsColumnsValues,
+                selectedValue = qsColumns,
+                onSelect = {
+                    qsColumns = it
+                    putSecureInt(context, "custom_qs_columns", it.toIntOrNull() ?: 0)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.QS_TILE_SHAPE -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_tile_shape_title),
+                entries = qsTileShapeEntries,
+                values = qsTileShapeValues,
+                selectedValue = qsTileShape,
+                onSelect = {
+                    qsTileShape = it
+                    putSecureInt(context, "custom_qs_tile_shape", it.toIntOrNull() ?: 0)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
         ActiveDialog.NONE -> Unit
     }
 }
@@ -894,6 +1125,66 @@ private fun SwitchRow(
         Switch(
             checked = checked,
             onCheckedChange = onCheckedChange
+        )
+    }
+}
+
+@Composable
+private fun SliderRow(
+    icon: ImageVector,
+    title: String,
+    value: Float,
+    valueRange: ClosedFloatingPointRange<Float>,
+    step: Int,
+    valueLabel: String,
+    onValueChange: (Float) -> Unit
+) {
+    val steps = if (step > 0) {
+        (((valueRange.endInclusive - valueRange.start) / step).toInt() - 1).coerceAtLeast(0)
+    } else {
+        0
+    }
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 12.dp)
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Box(
+                contentAlignment = Alignment.Center,
+                modifier = Modifier
+                    .size(38.dp)
+                    .clip(CircleShape)
+                    .background(MaterialTheme.colorScheme.secondaryContainer)
+            ) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSecondaryContainer,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+            Spacer(modifier = Modifier.width(14.dp))
+            Text(
+                text = title,
+                style = MaterialTheme.typography.bodyLarge,
+                fontWeight = FontWeight.Medium,
+                modifier = Modifier.weight(1f)
+            )
+            Text(
+                text = valueLabel,
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.primary
+            )
+        }
+        Slider(
+            value = value,
+            onValueChange = onValueChange,
+            valueRange = valueRange,
+            steps = steps,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 52.dp, top = 4.dp)
         )
     }
 }
@@ -1116,6 +1407,27 @@ private fun getSecureBool(context: Context, key: String, default: Boolean): Bool
 
 private fun putSecureBool(context: Context, key: String, value: Boolean) {
     Settings.Secure.putIntForUser(context.contentResolver, key, if (value) 1 else 0, UserHandle.USER_CURRENT)
+}
+
+private fun getSecureInt(context: Context, key: String, default: Int): Int =
+    Settings.Secure.getIntForUser(context.contentResolver, key, default, UserHandle.USER_CURRENT)
+
+private fun putSecureInt(context: Context, key: String, value: Int) {
+    Settings.Secure.putIntForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
+}
+
+private fun getLineageSecureBool(context: Context, key: String, default: Boolean): Boolean =
+    LineageSettings.Secure.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
+
+private fun putLineageSecureBool(context: Context, key: String, value: Boolean) {
+    LineageSettings.Secure.putIntForUser(context.contentResolver, key, if (value) 1 else 0, UserHandle.USER_CURRENT)
+}
+
+private fun getLineageSecureInt(context: Context, key: String, default: Int): Int =
+    LineageSettings.Secure.getIntForUser(context.contentResolver, key, default, UserHandle.USER_CURRENT)
+
+private fun putLineageSecureInt(context: Context, key: String, value: Int) {
+    LineageSettings.Secure.putIntForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
 }
 
 private fun getSystemBool(context: Context, key: String, default: Boolean): Boolean =
