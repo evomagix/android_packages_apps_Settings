@@ -41,6 +41,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DashboardCustomize
@@ -190,6 +191,7 @@ private fun CustomEnhancementsScreen(
     var overlayRefreshTick by remember { mutableIntStateOf(0) }
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
+    var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
@@ -337,6 +339,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         qsClassic = it
                         putSecureBool(context, "custom_qs_classic", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_qs_show_blur_slider_title),
+                    summary = stringResource(R.string.custom_qs_show_blur_slider_summary),
+                    checked = qsShowBlurSlider,
+                    onCheckedChange = {
+                        qsShowBlurSlider = it
+                        putSystemBool(context, "custom_qs_show_blur_slider", it)
                     }
                 )
             }

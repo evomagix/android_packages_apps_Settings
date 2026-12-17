@@ -98,6 +98,8 @@
     <string name="custom_qs_category">Quick Settings</string>
     <string name="custom_qs_classic_title">Classic Quick Settings</string>
     <string name="custom_qs_classic_summary">Big tiles, two per row, filled with your accent color when on</string>
+    <string name="custom_qs_show_blur_slider_title">Blur intensity slider</string>
+    <string name="custom_qs_show_blur_slider_summary">Show a slider in expanded Quick Settings to adjust background blur in real time</string>
     <!-- Status bar icon styles -->
     <string name="custom_icons_category">Status bar icons</string>
     <string name="custom_signal_icons_title">Signal icon style</string>

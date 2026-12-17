@@ -26,6 +26,12 @@
             android:summary="@string/custom_qs_classic_summary"
             android:defaultValue="true"
             android:icon="@drawable/ic_ce_ic_settings_display" />
+
+        <lineageos.preference.SystemSettingSwitchPreference
+            android:key="custom_qs_show_blur_slider"
+            android:title="@string/custom_qs_show_blur_slider_title"
+            android:summary="@string/custom_qs_show_blur_slider_summary"
+            android:defaultValue="true" />
     </PreferenceCategory>
 
     <!-- CustomOS: status bar & icon styles -->

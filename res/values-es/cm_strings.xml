@@ -209,6 +209,8 @@
     <string name="custom_qs_category">Ajustes rápidos</string>
     <string name="custom_qs_classic_title">Ajustes rápidos clásicos</string>
     <string name="custom_qs_classic_summary">Iconos grandes, dos por fila, rellenos con tu color de énfasis al activarse</string>
+    <string name="custom_qs_show_blur_slider_title">Deslizador de intensidad de desenfoque</string>
+    <string name="custom_qs_show_blur_slider_summary">Muestra un deslizador en los Ajustes rápidos expandidos para ajustar el desenfoque del fondo en tiempo real</string>
 
     <!-- Status bar icon styles -->
     <string name="custom_icons_category">Iconos de la barra de estado</string>
