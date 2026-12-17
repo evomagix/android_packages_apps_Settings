@@ -20,6 +20,9 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.compose.rememberLauncherForActivityResult
+import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -258,6 +261,30 @@ private fun CustomEnhancementsScreen(
     val qsTileShapeEntries = stringArrayResource(R.array.custom_qs_tile_shape_entries)
     val qsTileShapeValues = stringArrayResource(R.array.custom_qs_tile_shape_values)
     val qsTileShapeSummary = qsTileShapeEntries.getOrNull(qsTileShapeValues.indexOf(qsTileShape).coerceAtLeast(0)) ?: ""
+
+    var hasKeybox by remember {
+        mutableStateOf(!Settings.Secure.getStringForUser(
+            context.contentResolver, "custom_keybox_xml", UserHandle.USER_CURRENT
+        ).isNullOrBlank())
+    }
+    val keyboxLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val xml = runCatching {
+                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
+            }.getOrNull()
+            if (!xml.isNullOrBlank() && xml.contains("<AndroidAttestation>")) {
+                Settings.Secure.putStringForUser(
+                    context.contentResolver, "custom_keybox_xml", xml.trim(), UserHandle.USER_CURRENT
+                )
+                hasKeybox = true
+                Toast.makeText(context, "Keybox importado", Toast.LENGTH_SHORT).show()
+            } else {
+                Toast.makeText(context, "Archivo keybox.xml no válido", Toast.LENGTH_SHORT).show()
+            }
+        }
+    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -750,6 +777,34 @@ private fun CustomEnhancementsScreen(
                         onLaunchSubSetting("com.android.settings.custom.PlayIntegritySettings", R.string.play_integrity_title)
                     }
                 )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.VerifiedUser,
+                    title = if (isEs) "Importar Keybox (XML)" else "Import Keybox (XML)",
+                    summary = if (hasKeybox) {
+                        if (isEs) "Activo (pulsa para reemplazar)" else "Active (tap to replace)"
+                    } else {
+                        if (isEs) "Sin keybox (usando fallback PIF)" else "No keybox (using PIF fallback)"
+                    },
+                    onClick = {
+                        keyboxLauncher.launch(arrayOf("text/xml", "application/xml", "*/*"))
+                    }
+                )
+                if (hasKeybox) {
+                    SectionDivider()
+                    NavigationRow(
+                        icon = Icons.Rounded.Security,
+                        title = if (isEs) "Eliminar Keybox" else "Remove Keybox",
+                        summary = if (isEs) "Volver al modo fallback PIF" else "Revert to PIF fallback mode",
+                        onClick = {
+                            Settings.Secure.putStringForUser(
+                                context.contentResolver, "custom_keybox_xml", null, UserHandle.USER_CURRENT
+                            )
+                            hasKeybox = false
+                            Toast.makeText(context, "Keybox eliminado", Toast.LENGTH_SHORT).show()
+                        }
+                    )
+                }
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Lock,
