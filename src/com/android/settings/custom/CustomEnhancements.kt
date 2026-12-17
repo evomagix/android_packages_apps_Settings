@@ -136,35 +136,14 @@ class CustomEnhancements : SettingsPreferenceFragment() {
     override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
 
     private fun launchLineagePart(context: Context, key: String) {
-        val intent = Intent("org.lineageos.lineageparts.ACTION_SETTINGS").apply {
-            setPackage("org.lineageos.lineageparts")
+        val intent = Intent("org.lineageos.lineageparts.parts.$key").apply {
+            component = ComponentName(
+                "org.lineageos.lineageparts",
+                "org.lineageos.lineageparts.PartsActivity"
+            )
             putExtra(":settings:fragment_args_key", key)
-            putExtra("part_key", key)
         }
-        try {
-            when (key) {
-                "status_bar_settings" -> intent.component = ComponentName(
-                    "org.lineageos.lineageparts",
-                    "org.lineageos.lineageparts.PartsActivity"
-                ).also {
-                    intent.action = "org.lineageos.lineageparts.parts.STATUS_BAR_SETTINGS"
-                }
-                "font_settings" -> intent.action = "org.lineageos.lineageparts.parts.FONT_SETTINGS"
-                "button_settings" -> intent.action = "org.lineageos.lineageparts.parts.BUTTON_SETTINGS"
-                "power_menu" -> intent.action = "org.lineageos.lineageparts.parts.POWER_MENU"
-                "touchscreen_gesture_settings" -> intent.action = "org.lineageos.lineageparts.parts.TOUCHSCREEN_GESTURES"
-                "charging_control" -> intent.action = "org.lineageos.lineageparts.parts.CHARGING_CONTROL"
-            }
-            context.startActivity(intent)
-        } catch (_: Exception) {
-            val fallback = Intent(Intent.ACTION_MAIN).apply {
-                component = ComponentName(
-                    "org.lineageos.lineageparts",
-                    "org.lineageos.lineageparts.PartsActivity"
-                )
-            }
-            runCatching { context.startActivity(fallback) }
-        }
+        runCatching { context.startActivity(intent) }
     }
 }
 
