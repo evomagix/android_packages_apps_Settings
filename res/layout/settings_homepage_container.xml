@@ -35,8 +35,55 @@
             android:layout_marginTop="-8dp"
             android:orientation="vertical">
 
+            <LinearLayout
+                android:id="@+id/custom_hero_card"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="?android:attr/listPreferredItemPaddingStart"
+                android:layout_marginEnd="?android:attr/listPreferredItemPaddingEnd"
+                android:layout_marginTop="8dp"
+                android:layout_marginBottom="12dp"
+                android:padding="20dp"
+                android:orientation="horizontal"
+                android:gravity="center_vertical"
+                android:background="@drawable/bg_expressive_hero_card"
+                android:clickable="true"
+                android:focusable="true">
+
+                <ImageView
+                    android:layout_width="48dp"
+                    android:layout_height="48dp"
+                    android:src="@drawable/ic_homepage_custom"
+                    android:contentDescription="@null" />
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="16dp"
+                    android:orientation="vertical">
+
+                    <TextView
+                        android:id="@+id/custom_hero_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/custom_enhancements_title"
+                        android:textAppearance="@style/TextAppearance.SettingsLib.TitleMedium"
+                        android:textColor="@color/settingslib_materialColorOnSecondaryContainer" />
+
+                    <TextView
+                        android:id="@+id/custom_hero_subtitle"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="2dp"
+                        android:textAppearance="?android:attr/textAppearanceSmall"
+                        android:textColor="@color/settingslib_materialColorOnSecondaryContainer"
+                        android:alpha="0.85" />
+                </LinearLayout>
+            </LinearLayout>
+
             <FrameLayout
-                android:id="@+id/suggestion_content"
+                android:id="@+id/suggestion_content" 
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginStart="?android:attr/listPreferredItemPaddingStart"

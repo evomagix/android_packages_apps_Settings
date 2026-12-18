@@ -24,19 +24,6 @@
         android:order="-140"
         android:key="top_level_account_category"/>
 
-    <!-- CustomOS: Enhancements first -->
-    <com.android.settingslib.widget.UntitledPreferenceCategory
-        android:order="-135"
-        android:key="top_level_custom_category">
-        <com.android.settings.widget.HomepagePreference
-            android:fragment="com.android.settings.custom.CustomEnhancements"
-            android:icon="@drawable/ic_homepage_custom"
-            android:key="top_level_custom"
-            android:order="-10"
-            android:title="@string/custom_enhancements_title"
-            android:summary="@string/custom_enhancements_summary" />
-    </com.android.settingslib.widget.UntitledPreferenceCategory>
-
     <com.android.settingslib.widget.UntitledPreferenceCategory
         android:order="-130"
         android:key="top_level_connectivity_category">

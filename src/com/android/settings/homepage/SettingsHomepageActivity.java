@@ -35,6 +35,10 @@ import android.content.pm.UserInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
+import com.android.settings.custom.CustomEnhancements;
+import com.android.settings.core.SubSettingLauncher;
+import android.widget.TextView;
+import android.os.Build;
 import android.os.Process;
 import android.os.UserHandle;
 import android.os.UserManager;
@@ -178,6 +182,19 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         return mMainFragment;
     }
 
+    private void initCustomHeroCard() {
+        View heroCard = findViewById(R.id.custom_hero_card);
+        if (heroCard == null) return;
+        TextView subtitle = findViewById(R.id.custom_hero_subtitle);
+        if (subtitle != null) {
+            subtitle.setText(Build.MODEL + " • Android " + Build.VERSION.RELEASE);
+        }
+        heroCard.setOnClickListener(v -> new SubSettingLauncher(this)
+                .setDestination(CustomEnhancements.class.getName())
+                .setSourceMetricsCategory(0)
+                .launch());
+    }
+
     @Override
     public CategoryMixin getCategoryMixin() {
         return mCategoryMixin;
@@ -262,6 +279,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         mLoadedListeners = new ArraySet<>();
 
         initSearchBarView();
+        initCustomHeroCard();
 
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
         mCategoryMixin = new CategoryMixin(this);
