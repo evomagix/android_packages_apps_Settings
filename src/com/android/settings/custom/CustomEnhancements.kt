@@ -814,6 +814,15 @@ private fun CustomEnhancementsScreen(
                         onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
                     }
                 )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Security,
+                    title = "Cortafuegos por aplicación",
+                    summary = "Restringir Wi-Fi, datos móviles y VPN por app",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.data_usage_app_summary_title)
+                    }
+                )
             }
         }
 
@@ -882,6 +891,15 @@ private fun CustomEnhancementsScreen(
                     title = stringResource(R.string.custom_charging_control_title),
                     summary = stringResource(R.string.custom_charging_control_summary),
                     onClick = { onLaunchLineagePart("charging_control") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = "Perfiles térmicos por app",
+                    summary = "Asignar Ahorro, Equilibrado, Rendimiento o Juego por app",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.battery_saver)
+                    }
                 )
             }
         }
