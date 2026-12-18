@@ -252,7 +252,7 @@ private fun CustomEnhancementsScreen(
         val tempC = runCatching { File("/sys/class/power_supply/battery/temp").readText().trim().toFloat() / 10f }.getOrNull()
         val currentMa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.div(1000)
         val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        "Nivel: ${cap ?: "--"}% • Temp: ${tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "--"} • Corriente: ${currentMa ?: "--"} mA"
+        context.getString(R.string.custom_battery_telemetry_fmt, cap?.toString() ?: "--", tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "--", currentMa?.toString() ?: "--")
     }
     var backScaleLeft by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", 1.0f, UserHandle.USER_CURRENT)) }
     var backScaleRight by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", 1.0f, UserHandle.USER_CURRENT)) }
@@ -857,8 +857,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Security,
-                    title = "Cortafuegos por aplicación",
-                    summary = "Restringir Wi-Fi, datos móviles y VPN por app",
+                    title = stringResource(R.string.custom_firewall_row_title),
+                    summary = stringResource(R.string.custom_firewall_row_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.data_usage_app_summary_title)
                     }
@@ -935,8 +935,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Tune,
-                    title = "Perfiles térmicos por app",
-                    summary = "Asignar Ahorro, Equilibrado, Rendimiento o Juego por app",
+                    title = stringResource(R.string.custom_thermal_row_title),
+                    summary = stringResource(R.string.custom_thermal_row_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.battery_saver)
                     }
@@ -944,44 +944,44 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Refresh,
-                    title = "Automatización por app (Hz / Rotación / Lectura)",
-                    summary = "Forzar 60/120 Hz, giro automático y escala de grises por aplicación",
+                    title = stringResource(R.string.custom_app_auto_row_title),
+                    summary = stringResource(R.string.custom_app_auto_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.display_settings)
+                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.custom_app_auto_title)
                     }
                 )
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.PowerSettingsNew,
-                    title = "Control de inicio automático (Autostart)",
-                    summary = "Bloquear el arranque en segundo plano al encender el teléfono",
+                    title = stringResource(R.string.custom_autostart_row_title),
+                    summary = stringResource(R.string.custom_autostart_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.applications_settings)
+                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.custom_autostart_title)
                     }
                 )
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.SportsEsports,
-                    title = "Modo Juego",
-                    summary = "Rendimiento GPU/CPU, 120 Hz, bloqueo de brillo, notificaciones y gestos",
+                    title = stringResource(R.string.custom_gamemode_title),
+                    summary = stringResource(R.string.custom_gamemode_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_games_spoof_title)
+                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
                     }
                 )
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.VolumeUp,
-                    title = "Volumen independiente por aplicación",
-                    summary = "Controla el volumen multimedia de cada app por separado",
+                    title = stringResource(R.string.custom_appvol_row_title),
+                    summary = stringResource(R.string.custom_appvol_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.sound_settings)
+                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
                     }
                 )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Security,
-                    title = "Cortar todos los sensores (Sensor Off)",
-                    summary = "Desactiva cámara, micrófono y acelerómetro a nivel de sistema",
+                    title = stringResource(R.string.custom_sensor_off_title),
+                    summary = stringResource(R.string.custom_sensor_off_summary),
                     checked = allSensorsOff,
                     onCheckedChange = {
                         allSensorsOff = it
@@ -991,8 +991,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Shield,
-                    title = "Bloquear datos USB en pantalla bloqueada",
-                    summary = "Impide conexiones MTP/ADB mientras el dispositivo está bloqueado",
+                    title = stringResource(R.string.custom_usb_lock_title),
+                    summary = stringResource(R.string.custom_usb_lock_summary),
                     checked = usbBlockLocked,
                     onCheckedChange = {
                         usbBlockLocked = it
@@ -1002,8 +1002,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Lock,
-                    title = "Bloquear menú de encendido en pantalla bloqueada",
-                    summary = "Evita apagar o reiniciar el teléfono sin desbloquearlo antes",
+                    title = stringResource(R.string.custom_power_lock_title),
+                    summary = stringResource(R.string.custom_power_lock_summary),
                     checked = lockBlockPower,
                     onCheckedChange = {
                         lockBlockPower = it
@@ -1013,8 +1013,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Security,
-                    title = "Alertas de acceso al portapapeles",
-                    summary = "Avisa cuando una aplicación lee el contenido copiado",
+                    title = stringResource(R.string.custom_clip_notify_title),
+                    summary = stringResource(R.string.custom_clip_notify_summary),
                     checked = clipNotify,
                     onCheckedChange = {
                         clipNotify = it
@@ -1024,8 +1024,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.WbSunny,
-                    title = "Atenuación extra AMOLED (Extra Dim)",
-                    summary = "Reduce el brillo mínimo del panel OLED por debajo del límite estándar",
+                    title = stringResource(R.string.custom_extradim_title),
+                    summary = stringResource(R.string.custom_extradim_summary),
                     checked = extraDimOn,
                     onCheckedChange = {
                         extraDimOn = it
@@ -1035,8 +1035,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.WbSunny,
-                    title = "Brillo deslizando en barra de estado",
-                    summary = "Desliza horizontalmente en el borde superior para ajustar el brillo",
+                    title = stringResource(R.string.custom_sb_bright_title),
+                    summary = stringResource(R.string.custom_sb_bright_summary),
                     checked = sbBrightness,
                     onCheckedChange = {
                         sbBrightness = it
@@ -1046,8 +1046,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.VolumeUp,
-                    title = "Saltar pistas con botones de volumen",
-                    summary = "Mantén pulsado Subir/Bajar volumen con pantalla apagada para cambiar de canción",
+                    title = stringResource(R.string.custom_vol_skip_title),
+                    summary = stringResource(R.string.custom_vol_skip_summary),
                     checked = volMusicSkip,
                     onCheckedChange = {
                         volMusicSkip = it
@@ -1057,8 +1057,8 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Bolt,
-                    title = "Reposo profundo inmediato (Aggressive Doze)",
-                    summary = "Fuerza el estado Doze 15s después de apagar la pantalla",
+                    title = stringResource(R.string.custom_doze_title),
+                    summary = stringResource(R.string.custom_doze_summary),
                     checked = aggressiveDoze,
                     onCheckedChange = {
                         aggressiveDoze = it
@@ -1068,11 +1068,11 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Tune,
-                    title = "Autoapagado de Bluetooth sin conexión",
+                    title = stringResource(R.string.custom_bt_timeout_title),
                     value = btTimeout.toFloat(),
                     valueRange = 0f..30f,
                     step = 5,
-                    valueLabel = if (btTimeout == 0) "Nunca" else "$btTimeout min",
+                    valueLabel = if (btTimeout == 0) stringResource(R.string.custom_never) else "$btTimeout min",
                     onValueChange = {
                         btTimeout = it.toInt()
                         putSecureInt(context, "custom_bt_off_timeout_min", btTimeout)
@@ -1081,11 +1081,11 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Wifi,
-                    title = "Autoapagado de Zona Wi-Fi (Hotspot)",
+                    title = stringResource(R.string.custom_hotspot_timeout_title),
                     value = hotspotTimeout.toFloat(),
                     valueRange = 0f..30f,
                     step = 5,
-                    valueLabel = if (hotspotTimeout == 0) "Nunca" else "$hotspotTimeout min",
+                    valueLabel = if (hotspotTimeout == 0) stringResource(R.string.custom_never) else "$hotspotTimeout min",
                     onValueChange = {
                         hotspotTimeout = it.toInt()
                         putSecureInt(context, "custom_hotspot_off_timeout_min", hotspotTimeout)
@@ -1094,15 +1094,15 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.BatteryChargingFull,
-                    title = "Telemetría de batería en tiempo real",
+                    title = stringResource(R.string.custom_battery_telemetry_title),
                     summary = batteryStats,
                     onClick = { onLaunchLineagePart("charging_control") }
                 )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
-                    title = "Mostrar barra de navegación por gestos",
-                    summary = "Oculta la píldora inferior para aprovechar toda la pantalla",
+                    title = stringResource(R.string.custom_navbar_hint_title),
+                    summary = stringResource(R.string.custom_navbar_hint_summary),
                     checked = navBarHint,
                     onCheckedChange = {
                         navBarHint = it
@@ -1112,7 +1112,7 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Gesture,
-                    title = "Sensibilidad gesto atrás (Izquierda)",
+                    title = stringResource(R.string.custom_back_left_title),
                     value = backScaleLeft,
                     valueRange = 0.5f..2.0f,
                     step = 0,
@@ -1125,7 +1125,7 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Gesture,
-                    title = "Sensibilidad gesto atrás (Derecha)",
+                    title = stringResource(R.string.custom_back_right_title),
                     value = backScaleRight,
                     valueRange = 0.5f..2.0f,
                     step = 0,
@@ -1138,11 +1138,11 @@ private fun CustomEnhancementsScreen(
                 SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Vibration,
-                    title = "Intensidad de respuesta háptica",
+                    title = stringResource(R.string.custom_haptic_title),
                     value = hapticLevel.toFloat(),
                     valueRange = 0f..3f,
                     step = 1,
-                    valueLabel = listOf("Desactivada", "Suave", "Media", "Fuerte")[hapticLevel],
+                    valueLabel = listOf(stringResource(R.string.custom_off), stringResource(R.string.custom_haptic_light), stringResource(R.string.custom_haptic_medium), stringResource(R.string.custom_haptic_strong))[hapticLevel],
                     onValueChange = {
                         hapticLevel = it.toInt()
                         putSystemInt(context, "haptic_feedback_intensity", hapticLevel)

@@ -144,8 +144,8 @@ private fun GameModeScreen() {
                     Icon(Icons.Rounded.SportsEsports, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
-                        Text("Modo Juego", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                        Text("Optimización automática de GPU/CPU, pantalla y distracciones", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        Text(stringResource(R.string.custom_gamemode_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                        Text(stringResource(R.string.custom_gamemode_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Switch(checked = enabled, onCheckedChange = { enabled = it; putBool(context, "custom_game_mode_enabled", it) })
                 }
@@ -159,31 +159,31 @@ private fun GameModeScreen() {
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
             ) {
                 Column(Modifier.fillMaxWidth()) {
-                    GameSwitchRow("Detectar juegos automáticamente", "Activa Modo Juego en apps de categoría Juego", autoDetect) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_autodetect_title), stringResource(R.string.custom_gamemode_autodetect_summary), autoDetect) {
                         autoDetect = it; putBool(context, "custom_game_mode_auto_detect", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Rendimiento máximo + Game API", "Fuerza Mode.GAME y perfil de rendimiento en Tensor G5", perf) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_perf_title), stringResource(R.string.custom_gamemode_perf_summary), perf) {
                         perf = it; putBool(context, "custom_game_mode_perf", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Forzar 120 Hz constantes", "Evita caídas de tasa de refresco durante la partida", hz120) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_120hz_title), stringResource(R.string.custom_gamemode_120hz_summary), hz120) {
                         hz120 = it; putBool(context, "custom_game_mode_120hz", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Bloquear brillo automático", "Mantiene fijo el nivel de brillo actual al jugar", lockBright) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_bright_title), stringResource(R.string.custom_gamemode_bright_summary), lockBright) {
                         lockBright = it; putBool(context, "custom_game_mode_lock_brightness", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Ocultar notificaciones flotantes", "Bloquea banners emergentes (Heads-up)", blockHeadsup) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_headsup_title), stringResource(R.string.custom_gamemode_headsup_summary), blockHeadsup) {
                         blockHeadsup = it; putBool(context, "custom_game_mode_block_headsup", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Activar No Molestar", "Silencia llamadas y alertas mientras juegas", dnd) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_dnd_title), stringResource(R.string.custom_gamemode_dnd_summary), dnd) {
                         dnd = it; putBool(context, "custom_game_mode_dnd", it)
                     }
                     HorizontalDivider(Modifier.padding(horizontal = 16.dp))
-                    GameSwitchRow("Bloquear gestos laterales atrás", "Evita salidas accidentales deslizando desde los bordes", blockGestures) {
+                    GameSwitchRow(stringResource(R.string.custom_gamemode_gestures_title), stringResource(R.string.custom_gamemode_gestures_summary), blockGestures) {
                         blockGestures = it; putBool(context, "custom_game_mode_block_gestures", it)
                     }
                 }
@@ -231,7 +231,7 @@ private fun GameModeScreen() {
                         Column(Modifier.weight(1f)) {
                             Text(item.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             Text(
-                                text = if (item.isCategoryGame) "Juego detectado • ${item.packageName}" else item.packageName,
+                                text = if (item.isCategoryGame) stringResource(R.string.custom_gamemode_detected_pkg, item.packageName) else item.packageName,
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 maxLines = 1,

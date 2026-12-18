@@ -139,8 +139,8 @@ private fun AutostartScreen() {
                 Icon(Icons.Rounded.PowerSettingsNew, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Control de inicio automático", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Impide que las apps arranquen solas al encender el dispositivo", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.custom_autostart_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.custom_autostart_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -161,8 +161,8 @@ private fun AutostartScreen() {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !onlyBlocked, onClick = { onlyBlocked = false }, label = { Text("Todas (${apps.size})") })
-            FilterChip(selected = onlyBlocked, onClick = { onlyBlocked = true }, label = { Text("Bloqueadas (${apps.count { !it.allowed }})") })
+            FilterChip(selected = !onlyBlocked, onClick = { onlyBlocked = false }, label = { Text(stringResource(R.string.custom_filter_all, apps.size)) })
+            FilterChip(selected = onlyBlocked, onClick = { onlyBlocked = true }, label = { Text(stringResource(R.string.custom_filter_blocked, apps.count { !it.allowed })) })
         }
 
         if (isLoading) {

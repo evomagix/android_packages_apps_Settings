@@ -142,8 +142,8 @@ private fun AppAutomationScreen() {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
-                    Text("Automatización por aplicación", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text("Configura Hz, rotación automática y modo lectura (grises) por app", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(stringResource(R.string.custom_app_auto_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.custom_app_auto_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -164,8 +164,8 @@ private fun AppAutomationScreen() {
         )
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            FilterChip(selected = !onlyConfigured, onClick = { onlyConfigured = false }, label = { Text("Todas (${apps.size})") })
-            FilterChip(selected = onlyConfigured, onClick = { onlyConfigured = true }, label = { Text("Activas (${apps.count { it.hasRule }})") })
+            FilterChip(selected = !onlyConfigured, onClick = { onlyConfigured = false }, label = { Text(stringResource(R.string.custom_filter_all, apps.size)) })
+            FilterChip(selected = onlyConfigured, onClick = { onlyConfigured = true }, label = { Text(stringResource(R.string.custom_filter_active, apps.count { it.hasRule })) })
         }
 
         if (isLoading) {
@@ -177,8 +177,8 @@ private fun AppAutomationScreen() {
                 verticalArrangement = Arrangement.spacedBy(8.dp)
             ) {
                 items(filtered, key = { it.packageName }) { item ->
-                    val hzLabel = when (item.hz) { 60 -> "60Hz"; 120 -> "120Hz"; else -> "Hz Auto" }
-                    val rotLabel = when (item.rotation) { 1 -> "Girar"; 2 -> "Vertical"; else -> "Rot. Sist." }
+                    val hzLabel = when (item.hz) { 60 -> "60Hz"; 120 -> "120Hz"; else -> stringResource(R.string.custom_hz_auto) }
+                    val rotLabel = when (item.rotation) { 1 -> stringResource(R.string.custom_rot_rotate); 2 -> stringResource(R.string.custom_rot_portrait); else -> stringResource(R.string.custom_rot_system) }
                     Card(
                         modifier = Modifier.fillMaxWidth(),
                         shape = RoundedCornerShape(16.dp),
@@ -217,7 +217,7 @@ private fun AppAutomationScreen() {
                                     onClick = {
                                         updateApp(item.packageName) { it.copy(grayscale = !it.grayscale) }
                                     },
-                                    label = { Text(if (item.grayscale) "Grises ON" else "Lectura") }
+                                    label = { Text(if (item.grayscale) stringResource(R.string.custom_gray_on) else stringResource(R.string.custom_gray_read)) }
                                 )
                             }
                         }
