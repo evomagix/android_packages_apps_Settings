@@ -93,4 +93,7 @@
     <string name="custom_firewall_row_summary">Restrict Wi-Fi, mobile data, and VPN per app</string>
     <string name="custom_thermal_row_title">Per-app thermal profiles</string>
     <string name="custom_thermal_row_summary">Assign Power Saver, Balanced, Performance, or Gaming per app</string>
+    <string name="custom_monet_chroma_title">Monet color vibrancy (Chroma)</string>
+    <string name="custom_force_themed_icons_title">Force Monet themed icons</string>
+    <string name="custom_force_themed_icons_summary">Generate monochrome Material You icons for unsupported apps</string>
 </resources>

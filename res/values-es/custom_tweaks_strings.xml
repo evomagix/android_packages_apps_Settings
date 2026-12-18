@@ -93,4 +93,7 @@
     <string name="custom_firewall_row_summary">Restringir Wi-Fi, datos móviles y VPN por app</string>
     <string name="custom_thermal_row_title">Perfiles térmicos por app</string>
     <string name="custom_thermal_row_summary">Asignar Ahorro, Equilibrado, Rendimiento o Juego por app</string>
+    <string name="custom_monet_chroma_title">Intensidad de color Monet (Croma)</string>
+    <string name="custom_force_themed_icons_title">Forzar iconos temáticos Monet</string>
+    <string name="custom_force_themed_icons_summary">Genera iconos monocromos Material You en apps sin soporte nativo</string>
 </resources>

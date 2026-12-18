@@ -236,6 +236,12 @@ private fun CustomEnhancementsScreen(
     var volMusicSkip by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
     var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, false)) }
     var amoledBlack by remember { mutableStateOf(getSecureBool(context, "custom_amoled_black", false)) }
+    var monetChroma by remember {
+        mutableStateOf(
+            Settings.Secure.getFloatForUser(context.contentResolver, "custom_monet_chroma_factor", 1.0f, UserHandle.USER_CURRENT)
+        )
+    }
+    var forceThemedIcons by remember { mutableStateOf(getSecureBool(context, "custom_force_themed_icons", false)) }
     var batteryBar by remember { mutableStateOf(getSystemBool(context, "custom_battery_bar", false)) }
     var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
     var netTrafficMode by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
@@ -1147,6 +1153,30 @@ private fun CustomEnhancementsScreen(
                         hapticLevel = it.toInt()
                         putSystemInt(context, "haptic_feedback_intensity", hapticLevel)
                         putSystemInt(context, "hardware_haptic_feedback_intensity", hapticLevel)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_monet_chroma_title),
+                    value = monetChroma,
+                    valueRange = 0.5f..2.0f,
+                    step = 5,
+                    valueLabel = String.format(Locale.US, "%.2fx", monetChroma),
+                    onValueChange = {
+                        monetChroma = it
+                        Settings.Secure.putFloatForUser(context.contentResolver, "custom_monet_chroma_factor", it, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_force_themed_icons_title),
+                    summary = stringResource(R.string.custom_force_themed_icons_summary),
+                    checked = forceThemedIcons,
+                    onCheckedChange = {
+                        forceThemedIcons = it
+                        putSecureBool(context, "custom_force_themed_icons", it)
                     }
                 )
             }
