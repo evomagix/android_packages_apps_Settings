@@ -66,6 +66,7 @@ import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material.icons.rounded.Wifi
@@ -218,6 +219,10 @@ private fun CustomEnhancementsScreen(
 
     var photosSpoof by remember { mutableStateOf(getSecureBool(context, "custom_photos_spoof", false)) }
     var gamesSpoof by remember { mutableStateOf(getSecureBool(context, "custom_games_spoof", false)) }
+    var backScaleLeft by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", 1.0f, UserHandle.USER_CURRENT)) }
+    var backScaleRight by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", 1.0f, UserHandle.USER_CURRENT)) }
+    var navBarHint by remember { mutableStateOf(getSystemBool(context, "navigation_bar_hint", true)) }
+    var hapticLevel by remember { mutableIntStateOf(getSystemInt(context, "haptic_feedback_intensity", 2).coerceIn(0, 3)) }
     var disableSecureWin by remember { mutableStateOf(getSecureBool(context, "disable_secure_windows", false)) }
 
     val signalLabel = remember(overlayRefreshTick) {
@@ -899,6 +904,75 @@ private fun CustomEnhancementsScreen(
                     summary = "Asignar Ahorro, Equilibrado, Rendimiento o Juego por app",
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.battery_saver)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = "Automatización por app (Hz / Rotación / Lectura)",
+                    summary = "Forzar 60/120 Hz, giro automático y escala de grises por aplicación",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.display_settings)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = "Control de inicio automático (Autostart)",
+                    summary = "Bloquear el arranque en segundo plano al encender el teléfono",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.applications_settings)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = "Mostrar barra de navegación por gestos",
+                    summary = "Oculta la píldora inferior para aprovechar toda la pantalla",
+                    checked = navBarHint,
+                    onCheckedChange = {
+                        navBarHint = it
+                        putSystemBool(context, "navigation_bar_hint", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = "Sensibilidad gesto atrás (Izquierda)",
+                    value = backScaleLeft,
+                    valueRange = 0.5f..2.0f,
+                    step = 0,
+                    valueLabel = String.format(Locale.US, "%.1fx", backScaleLeft),
+                    onValueChange = {
+                        backScaleLeft = it
+                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", it, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = "Sensibilidad gesto atrás (Derecha)",
+                    value = backScaleRight,
+                    valueRange = 0.5f..2.0f,
+                    step = 0,
+                    valueLabel = String.format(Locale.US, "%.1fx", backScaleRight),
+                    onValueChange = {
+                        backScaleRight = it
+                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", it, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = "Intensidad de respuesta háptica",
+                    value = hapticLevel.toFloat(),
+                    valueRange = 0f..3f,
+                    step = 1,
+                    valueLabel = listOf("Desactivada", "Suave", "Media", "Fuerte")[hapticLevel],
+                    onValueChange = {
+                        hapticLevel = it.toInt()
+                        putSystemInt(context, "haptic_feedback_intensity", hapticLevel)
+                        putSystemInt(context, "hardware_haptic_feedback_intensity", hapticLevel)
                     }
                 )
             }
