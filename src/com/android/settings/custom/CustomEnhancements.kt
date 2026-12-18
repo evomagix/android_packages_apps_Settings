@@ -235,6 +235,18 @@ private fun CustomEnhancementsScreen(
     var hotspotTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_hotspot_off_timeout_min", 0)) }
     var volMusicSkip by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
     var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, false)) }
+    var amoledBlack by remember { mutableStateOf(getSecureBool(context, "custom_amoled_black", false)) }
+    var batteryBar by remember { mutableStateOf(getSystemBool(context, "custom_battery_bar", false)) }
+    var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
+    var netTrafficMode by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
+    var netTrafficAutoHide by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.NETWORK_TRAFFIC_AUTOHIDE, true)) }
+    var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
+    var udfpsRing by remember { mutableIntStateOf(getSecureInt(context, "custom_udfps_ring", 0).coerceIn(0, 2)) }
+    var animScale by remember {
+        mutableStateOf(
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, 1.0f)
+        )
+    }
     val batteryStats = remember {
         val bm = context.getSystemService(BatteryManager::class.java)
         val tempC = runCatching { File("/sys/class/power_supply/battery/temp").readText().trim().toFloat() / 10f }.getOrNull()
