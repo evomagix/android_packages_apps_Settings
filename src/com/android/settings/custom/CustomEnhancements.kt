@@ -11,7 +11,11 @@ import android.content.Context
 import android.content.Intent
 import android.content.om.IOverlayManager
 import android.content.om.OverlayInfo
+import android.hardware.SensorPrivacyManager
+import android.hardware.display.ColorDisplayManager
+import android.os.BatteryManager
 import android.os.Bundle
+import java.io.File
 import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
@@ -219,6 +223,25 @@ private fun CustomEnhancementsScreen(
 
     var photosSpoof by remember { mutableStateOf(getSecureBool(context, "custom_photos_spoof", false)) }
     var gamesSpoof by remember { mutableStateOf(getSecureBool(context, "custom_games_spoof", false)) }
+    val sensorPrivacy = remember { context.getSystemService(SensorPrivacyManager::class.java) }
+    val colorDisplay = remember { context.getSystemService(ColorDisplayManager::class.java) }
+    var allSensorsOff by remember { mutableStateOf(sensorPrivacy?.isAllSensorPrivacyEnabled ?: false) }
+    var extraDimOn by remember { mutableStateOf(colorDisplay?.isReduceBrightColorsActivated ?: false) }
+    var clipNotify by remember { mutableStateOf(getSecureBool(context, "clipboard_show_access_notifications", true)) }
+    var usbBlockLocked by remember { mutableStateOf(getSecureBool(context, "custom_usb_block_locked", false)) }
+    var lockBlockPower by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_power", false)) }
+    var aggressiveDoze by remember { mutableStateOf(getSecureBool(context, "custom_aggressive_doze", false)) }
+    var btTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_bt_off_timeout_min", 0)) }
+    var hotspotTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_hotspot_off_timeout_min", 0)) }
+    var volMusicSkip by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
+    var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, false)) }
+    val batteryStats = remember {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        val tempC = runCatching { File("/sys/class/power_supply/battery/temp").readText().trim().toFloat() / 10f }.getOrNull()
+        val currentMa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.div(1000)
+        val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        "Nivel: ${cap ?: "--"}% • Temp: ${tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "--"} • Corriente: ${currentMa ?: "--"} mA"
+    }
     var backScaleLeft by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", 1.0f, UserHandle.USER_CURRENT)) }
     var backScaleRight by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", 1.0f, UserHandle.USER_CURRENT)) }
     var navBarHint by remember { mutableStateOf(getSystemBool(context, "navigation_bar_hint", true)) }
@@ -932,6 +955,136 @@ private fun CustomEnhancementsScreen(
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_games_spoof_title)
                     }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = "Volumen independiente por aplicación",
+                    summary = "Controla el volumen multimedia de cada app por separado",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.sound_settings)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = "Cortar todos los sensores (Sensor Off)",
+                    summary = "Desactiva cámara, micrófono y acelerómetro a nivel de sistema",
+                    checked = allSensorsOff,
+                    onCheckedChange = {
+                        allSensorsOff = it
+                        sensorPrivacy?.setAllSensorPrivacy(it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = "Bloquear datos USB en pantalla bloqueada",
+                    summary = "Impide conexiones MTP/ADB mientras el dispositivo está bloqueado",
+                    checked = usbBlockLocked,
+                    onCheckedChange = {
+                        usbBlockLocked = it
+                        putSecureBool(context, "custom_usb_block_locked", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Lock,
+                    title = "Bloquear menú de encendido en pantalla bloqueada",
+                    summary = "Evita apagar o reiniciar el teléfono sin desbloquearlo antes",
+                    checked = lockBlockPower,
+                    onCheckedChange = {
+                        lockBlockPower = it
+                        putSecureBool(context, "custom_lockscreen_block_power", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = "Alertas de acceso al portapapeles",
+                    summary = "Avisa cuando una aplicación lee el contenido copiado",
+                    checked = clipNotify,
+                    onCheckedChange = {
+                        clipNotify = it
+                        putSecureBool(context, "clipboard_show_access_notifications", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = "Atenuación extra AMOLED (Extra Dim)",
+                    summary = "Reduce el brillo mínimo del panel OLED por debajo del límite estándar",
+                    checked = extraDimOn,
+                    onCheckedChange = {
+                        extraDimOn = it
+                        colorDisplay?.setReduceBrightColorsActivated(it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = "Brillo deslizando en barra de estado",
+                    summary = "Desliza horizontalmente en el borde superior para ajustar el brillo",
+                    checked = sbBrightness,
+                    onCheckedChange = {
+                        sbBrightness = it
+                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = "Saltar pistas con botones de volumen",
+                    summary = "Mantén pulsado Subir/Bajar volumen con pantalla apagada para cambiar de canción",
+                    checked = volMusicSkip,
+                    onCheckedChange = {
+                        volMusicSkip = it
+                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = "Reposo profundo inmediato (Aggressive Doze)",
+                    summary = "Fuerza el estado Doze 15s después de apagar la pantalla",
+                    checked = aggressiveDoze,
+                    onCheckedChange = {
+                        aggressiveDoze = it
+                        putSecureBool(context, "custom_aggressive_doze", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Tune,
+                    title = "Autoapagado de Bluetooth sin conexión",
+                    value = btTimeout.toFloat(),
+                    valueRange = 0f..30f,
+                    step = 5,
+                    valueLabel = if (btTimeout == 0) "Nunca" else "$btTimeout min",
+                    onValueChange = {
+                        btTimeout = it.toInt()
+                        putSecureInt(context, "custom_bt_off_timeout_min", btTimeout)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = "Autoapagado de Zona Wi-Fi (Hotspot)",
+                    value = hotspotTimeout.toFloat(),
+                    valueRange = 0f..30f,
+                    step = 5,
+                    valueLabel = if (hotspotTimeout == 0) "Nunca" else "$hotspotTimeout min",
+                    onValueChange = {
+                        hotspotTimeout = it.toInt()
+                        putSecureInt(context, "custom_hotspot_off_timeout_min", hotspotTimeout)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = "Telemetría de batería en tiempo real",
+                    summary = batteryStats,
+                    onClick = { onLaunchLineagePart("charging_control") }
                 )
                 SectionDivider()
                 SwitchRow(
