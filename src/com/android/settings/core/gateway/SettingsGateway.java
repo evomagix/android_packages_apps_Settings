@@ -235,6 +235,7 @@ public class SettingsGateway {
             "com.android.settings.custom.thermal.ThermalProfilesSettings",
             "com.android.settings.custom.automation.AppAutomationSettings",
             "com.android.settings.custom.autostart.AutostartSettings",
+            "com.android.settings.custom.gamemode.GameModeSettings",
             "com.android.settings.custom.MonetSettings",
             "com.android.settings.custom.PlayIntegritySettings",
             AdvancedConnectedDeviceDashboardFragment.class.getName(),

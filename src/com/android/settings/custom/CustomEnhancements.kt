@@ -925,6 +925,15 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = "Modo Juego",
+                    summary = "Rendimiento GPU/CPU, 120 Hz, bloqueo de brillo, notificaciones y gestos",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_games_spoof_title)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
                     title = "Mostrar barra de navegación por gestos",
