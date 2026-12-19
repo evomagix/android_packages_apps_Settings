@@ -136,6 +136,7 @@ public class HomepagePreferenceLayoutHelper {
         int bgColorRes;
         int fgColorRes;
         switch (key) {
+            case "top_level_custom":
             case "top_level_network":
             case "top_level_connected_devices":
             case "top_level_system":
