@@ -212,6 +212,10 @@
     <string name="custom_udfps_ring_off">Desactivado</string>
     <string name="custom_udfps_ring_white">Blanco</string>
     <string name="custom_udfps_ring_monet">Monet</string>
+    <string name="custom_lockscreen_block_qs_title">Bloquear Ajustes rápidos en bloqueo</string>
+    <string name="custom_lockscreen_block_qs_summary">Impide desplegar los Ajustes rápidos mientras el dispositivo está bloqueado</string>
+    <string name="custom_lockscreen_charging_info_title">Información de carga avanzada</string>
+    <string name="custom_lockscreen_charging_info_summary">Muestra potencia (W), corriente (mA) y temperatura de batería al cargar</string>
 
     <!-- About Phone Hero -->
     <string name="custom_os_version_title">Versión de CustomOS</string>

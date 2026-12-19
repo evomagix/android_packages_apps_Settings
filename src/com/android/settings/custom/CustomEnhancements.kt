@@ -284,6 +284,8 @@ private fun CustomEnhancementsScreen(
 
     var lockGlance by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_glance", true)) }
     var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
+    var lockBlockQs by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_qs", false)) }
+    var lockChargingInfo by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_charging_info", true)) }
     var lockSmartspace by remember { mutableStateOf(getSecureBool(context, "lockscreen_smartspace_enabled", true)) }
     var lockWeather by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_enabled", false)) }
     var lockWeatherLoc by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_location", false)) }
@@ -1022,7 +1024,7 @@ private fun CustomEnhancementsScreen(
                 EnhancementCategory.LOCK,
                 "lock", "bloqueo", "glance", "capsule", "capsul", "wifi", "datos", "mobile",
                 "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws",
-                "fingerprint", "huella", "udfps", "anillo", "ring"
+                "fingerprint", "huella", "udfps", "anillo", "ring", "qs", "carga", "charging", "watts"
             )
         ) {
         item {
@@ -1061,6 +1063,28 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         edgeLighting = it
                         putSecureBool(context, "custom_edge_lighting", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.custom_lockscreen_block_qs_title),
+                    summary = stringResource(R.string.custom_lockscreen_block_qs_summary),
+                    checked = lockBlockQs,
+                    onCheckedChange = {
+                        lockBlockQs = it
+                        putSecureBool(context, "custom_lockscreen_block_qs", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_lockscreen_charging_info_title),
+                    summary = stringResource(R.string.custom_lockscreen_charging_info_summary),
+                    checked = lockChargingInfo,
+                    onCheckedChange = {
+                        lockChargingInfo = it
+                        putSecureBool(context, "custom_lockscreen_charging_info", it)
                     }
                 )
                 SectionDivider()

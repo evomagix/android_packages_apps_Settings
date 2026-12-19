@@ -102,6 +102,10 @@
     <string name="custom_udfps_ring_off">Off</string>
     <string name="custom_udfps_ring_white">White</string>
     <string name="custom_udfps_ring_monet">Monet</string>
+    <string name="custom_lockscreen_block_qs_title">Block Quick Settings on lock screen</string>
+    <string name="custom_lockscreen_block_qs_summary">Prevent pulling down Quick Settings while the device is locked</string>
+    <string name="custom_lockscreen_charging_info_title">Advanced charging info</string>
+    <string name="custom_lockscreen_charging_info_summary">Show live wattage (W), current (mA) and battery temperature on lock screen</string>
 
     <!-- About Phone Hero -->
     <string name="custom_os_version_title">CustomOS version</string>
