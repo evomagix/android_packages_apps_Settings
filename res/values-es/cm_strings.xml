@@ -213,6 +213,17 @@
     <string name="custom_udfps_ring_white">Blanco</string>
     <string name="custom_udfps_ring_monet">Monet</string>
 
+    <!-- About Phone Hero -->
+    <string name="custom_os_version_title">Versión de CustomOS</string>
+    <string name="about_hero_processor">Procesador</string>
+    <string name="about_hero_ram">Memoria RAM</string>
+    <string name="about_hero_ram_format">%1$s libres / %2$s</string>
+    <string name="about_hero_storage">Almacenamiento</string>
+    <string name="about_hero_battery">Batería</string>
+    <string name="about_hero_battery_charging">%1$d%% · Cargando</string>
+    <string name="about_hero_display">Pantalla</string>
+    <string name="about_hero_kernel">Kernel y seguridad</string>
+
     <!-- Classic Quick Settings -->
     <string name="custom_qs_category">Ajustes rápidos</string>
     <string name="custom_qs_classic_title">Ajustes rápidos clásicos</string>

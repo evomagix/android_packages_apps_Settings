@@ -102,6 +102,17 @@
     <string name="custom_udfps_ring_off">Off</string>
     <string name="custom_udfps_ring_white">White</string>
     <string name="custom_udfps_ring_monet">Monet</string>
+
+    <!-- About Phone Hero -->
+    <string name="custom_os_version_title">CustomOS version</string>
+    <string name="about_hero_processor">Processor</string>
+    <string name="about_hero_ram">Memory (RAM)</string>
+    <string name="about_hero_ram_format">%1$s free / %2$s</string>
+    <string name="about_hero_storage">Storage</string>
+    <string name="about_hero_battery">Battery</string>
+    <string name="about_hero_battery_charging">%1$d%% · Charging</string>
+    <string name="about_hero_display">Display</string>
+    <string name="about_hero_kernel">Kernel &amp; Security</string>
     <!-- Classic Quick Settings -->
     <string name="custom_qs_category">Quick Settings</string>
     <string name="custom_qs_classic_title">Classic Quick Settings</string>

@@ -36,6 +36,7 @@
         <com.android.settings.widget.ValidatedEditTextPreference
             android:key="device_name"
             android:order="1"
+            android:icon="@drawable/ic_custom_about_display"
             android:title="@string/my_device_info_device_name_preference_title"
             android:summary="@string/summary_placeholder"
             settings:controller="com.android.settings.deviceinfo.DeviceNamePreferenceController"
@@ -45,6 +46,7 @@
         <Preference
             android:key="branded_account"
             android:order="2"
+            android:icon="@drawable/ic_custom_lock_add_user"
             android:title="@string/my_device_info_account_preference_title"
             android:summary="@string/summary_placeholder"
             settings:enableCopying="true"
@@ -54,6 +56,7 @@
         <Preference
             android:key="phone_number"
             android:order="3"
+            android:icon="@drawable/ic_custom_about_call"
             android:title="@string/status_number"
             android:summary="@string/summary_placeholder"
             settings:isPreferenceVisible="@bool/config_show_sim_info"
@@ -69,6 +72,7 @@
         <Preference
             android:key="legal_container"
             android:order="15"
+            android:icon="@drawable/ic_custom_about_legal"
             android:title="@string/legal_information"
             android:fragment="com.android.settings.LegalSettings"/>
 
@@ -76,6 +80,7 @@
         <Preference
             android:key="regulatory_info"
             android:order="16"
+            android:icon="@drawable/ic_custom_about_legal"
             android:title="@string/regulatory_labels">
             <intent android:action="android.settings.SHOW_REGULATORY_INFO"
                     android:targetPackage="${applicationId}"/>
@@ -85,6 +90,7 @@
         <Preference
             android:key="safety_info"
             android:order="18"
+            android:icon="@drawable/ic_custom_about_shield"
             android:title="@string/safety_and_regulatory_info"/>
     </PreferenceCategory>
 
@@ -97,6 +103,7 @@
         <Preference
             android:key="sim_status"
             android:order="19"
+            android:icon="@drawable/ic_custom_about_sim"
             android:title="@string/sim_status_title"
             settings:keywords="@string/keywords_sim_status"
             android:summary="@string/summary_placeholder"
@@ -107,6 +114,7 @@
         <Preference
             android:key="device_model"
             android:order="30"
+            android:icon="@drawable/ic_custom_about_cpu"
             android:title="@string/model_info"
             android:summary="@string/summary_placeholder"
             android:fragment="com.android.settings.deviceinfo.hardwareinfo.HardwareInfoFragment"
@@ -118,6 +126,7 @@
         <com.android.settings.deviceinfo.simstatus.SimEidInfoPreference
             android:key="eid_info"
             android:order="31"
+            android:icon="@drawable/ic_custom_about_sim"
             android:title="@string/status_eid"
             android:positiveButtonText="@string/dlg_ok"
             android:dialogLayout="@layout/dialog_eid_status"
@@ -129,6 +138,7 @@
         <Preference
             android:key="imei_info"
             android:order="32"
+            android:icon="@drawable/ic_custom_about_sim"
             android:title="@string/status_imei"
             android:summary="@string/summary_placeholder"
             settings:keywords="@string/keywords_imei_info"
@@ -140,16 +150,18 @@
         <Preference
             android:key="firmware_version"
             android:order="42"
+            android:icon="@drawable/ic_custom_about_android"
             android:title="@string/firmware_version"
             android:summary="@string/summary_placeholder"
             android:fragment="com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings"
             settings:controller="com.android.settings.deviceinfo.firmwareversion.FirmwareVersionPreferenceController"/>
 
-        <!-- Lineage version -->
+        <!-- CustomOS version -->
         <Preference
             android:key="lineage_os_version"
             android:order="43"
-            android:title="@*lineageos.platform:string/lineage_version"
+            android:icon="@drawable/ic_homepage_custom"
+            android:title="@string/custom_os_version_title"
             android:summary="@string/summary_placeholder"
             settings:enableCopying="true"
             settings:controller="com.android.settings.deviceinfo.firmwareversion.LineageVersionDetailPreferenceController"/>
@@ -163,6 +175,7 @@
         <Preference
             android:key="wifi_ip_address"
             android:order="44"
+            android:icon="@drawable/ic_custom_about_wifi"
             android:title="@string/wifi_ip_address"
             android:summary="@string/summary_placeholder"
             android:selectable="false"
@@ -172,6 +185,7 @@
         <Preference
             android:key="saved_accesspoints_wifi_mac_address"
             android:order="45"
+            android:icon="@drawable/ic_custom_about_wifi"
             android:title="@string/status_wifi_mac_address"
             android:summary="@string/view_saved_network"
             android:fragment="com.android.settings.wifi.savedaccesspoints2.SavedAccessPointsWifiSettings2"
@@ -181,6 +195,7 @@
         <Preference
             android:key="wifi_mac_address"
             android:order="46"
+            android:icon="@drawable/ic_custom_about_wifi"
             android:title="@string/status_device_wifi_mac_address"
             android:summary="@string/summary_placeholder"
             android:selectable="false"
@@ -190,6 +205,7 @@
         <Preference
             android:key="bt_address"
             android:order="47"
+            android:icon="@drawable/ic_custom_about_bt"
             android:title="@string/status_bt_address"
             android:summary="@string/summary_placeholder"
             android:selectable="false"
@@ -199,6 +215,7 @@
         <Preference
             android:key="up_time"
             android:order="48"
+            android:icon="@drawable/ic_custom_lock_clock"
             android:title="@string/status_up_time"
             android:summary="@string/summary_placeholder"
             android:selectable="false"/>
@@ -207,6 +224,7 @@
         <Preference
             android:key="manual"
             android:order="50"
+            android:icon="@drawable/ic_custom_about_legal"
             android:title="@string/manual">
             <intent android:action="android.settings.SHOW_MANUAL"
                     android:targetPackage="${applicationId}"/>
@@ -216,6 +234,7 @@
         <Preference
             android:key="device_feedback"
             android:order="51"
+            android:icon="@drawable/ic_custom_lock_text"
             android:title="@string/device_feedback"
             settings:keywords="@string/keywords_device_feedback"/>
 
@@ -223,6 +242,7 @@
         <Preference
             android:key="fcc_equipment_id"
             android:order="52"
+            android:icon="@drawable/ic_custom_about_legal"
             android:title="@string/fcc_equipment_id"
             android:summary="@string/summary_placeholder"/>
 
@@ -230,6 +250,7 @@
         <Preference
             android:key="build_number"
             android:order="53"
+            android:icon="@drawable/ic_custom_about_kernel"
             android:title="@string/build_number"
             android:summary="@string/summary_placeholder"
             settings:enableCopying="true"

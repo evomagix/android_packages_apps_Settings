@@ -24,6 +24,7 @@
     <!-- Android version -->
     <Preference
         android:key="os_firmware_version"
+        android:icon="@drawable/ic_custom_about_android"
         android:title="@string/firmware_version"
         android:summary="@string/summary_placeholder"
         settings:enableCopying="true"
@@ -33,6 +34,7 @@
     <!-- Security patch -->
     <Preference
         android:key="security_key"
+        android:icon="@drawable/ic_custom_about_shield"
         android:title="@string/security_patch"
         settings:enableCopying="true"
         settings:controller="com.android.settings.deviceinfo.firmwareversion.SecurityPatchLevelPreferenceController"/>
@@ -40,6 +42,7 @@
     <!-- Mainline module version -->
     <Preference
         android:key="module_version"
+        android:icon="@drawable/ic_custom_lock_widgets"
         android:title="@string/module_version"
         android:summary="@string/summary_placeholder"
         settings:enableCopying="true"
@@ -48,6 +51,7 @@
     <!-- Baseband -->
     <Preference
         android:key="base_band"
+        android:icon="@drawable/ic_custom_about_sim"
         android:title="@string/baseband_version"
         android:summary="@string/summary_placeholder"
         android:selectable="false"
@@ -57,6 +61,7 @@
     <!-- Kernel -->
     <Preference
         android:key="kernel_version"
+        android:icon="@drawable/ic_custom_about_kernel"
         android:title="@string/kernel_version"
         android:summary="@string/summary_placeholder"
         android:selectable="false"
@@ -66,6 +71,7 @@
     <!-- Build -->
     <Preference
         android:key="os_build_number"
+        android:icon="@drawable/ic_custom_about_cpu"
         android:title="@string/build_number"
         android:summary="@string/summary_placeholder"
         android:selectable="false"

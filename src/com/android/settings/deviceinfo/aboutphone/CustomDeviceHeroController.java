@@ -2,6 +2,7 @@ package com.android.settings.deviceinfo.aboutphone;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.hardware.display.DisplayManager;
 import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Environment;
@@ -11,7 +12,9 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.text.format.Formatter;
+import android.view.Display;
 import android.view.View;
+import android.widget.ProgressBar;
 import android.widget.TextView;
 
 import androidx.fragment.app.Fragment;
@@ -36,17 +39,33 @@ public final class CustomDeviceHeroController {
         headerPreference.setVisible(true);
 
         TextView titleView = headerPreference.findViewById(R.id.hero_os_title);
+        TextView androidPillView = headerPreference.findViewById(R.id.hero_android_pill);
         TextView codenameView = headerPreference.findViewById(R.id.hero_device_codename);
         TextView versionView = headerPreference.findViewById(R.id.hero_build_version);
+
         TextView hwView = headerPreference.findViewById(R.id.hero_chip_hw);
         TextView ramView = headerPreference.findViewById(R.id.hero_chip_ram);
+        ProgressBar ramProgress = headerPreference.findViewById(R.id.hero_ram_progress);
         TextView storageView = headerPreference.findViewById(R.id.hero_chip_storage);
+        ProgressBar storageProgress = headerPreference.findViewById(R.id.hero_storage_progress);
         TextView batteryView = headerPreference.findViewById(R.id.hero_chip_battery);
+        ProgressBar batteryProgress = headerPreference.findViewById(R.id.hero_battery_progress);
+        TextView displayView = headerPreference.findViewById(R.id.hero_chip_display);
+        TextView kernelView = headerPreference.findViewById(R.id.hero_chip_kernel);
         TextView pifStatusView = headerPreference.findViewById(R.id.hero_pif_status);
+
+        View hwTile = headerPreference.findViewById(R.id.hero_tile_hw);
+        View storageTile = headerPreference.findViewById(R.id.hero_tile_storage);
+        View batteryTile = headerPreference.findViewById(R.id.hero_tile_battery);
+        View displayTile = headerPreference.findViewById(R.id.hero_tile_display);
+        View kernelTile = headerPreference.findViewById(R.id.hero_tile_kernel);
         View pifBanner = headerPreference.findViewById(R.id.hero_pif_banner);
 
         if (titleView != null) {
-            titleView.setText("CustomOS " + Build.VERSION.RELEASE);
+            titleView.setText("CustomOS");
+        }
+        if (androidPillView != null) {
+            androidPillView.setText("Android " + Build.VERSION.RELEASE);
         }
         if (codenameView != null) {
             codenameView.setText(Build.MODEL + " (" + Build.DEVICE + ")");
@@ -56,17 +75,16 @@ public final class CustomDeviceHeroController {
             versionView.setText(displayVer);
         }
         if (hwView != null) {
-            String soc = !TextUtils.isEmpty(Build.SOC_MODEL) ? Build.SOC_MODEL : Build.HARDWARE;
-            hwView.setText(soc);
+            hwView.setText(getSocDisplayName());
         }
-        if (ramView != null) {
-            ramView.setText(getRamSummary(context));
+        bindRam(context, ramView, ramProgress);
+        bindStorage(context, storageView, storageProgress);
+        bindBattery(context, batteryView, batteryProgress);
+        if (displayView != null) {
+            displayView.setText(getDisplaySummary(context));
         }
-        if (storageView != null) {
-            storageView.setText(getStorageSummary(context));
-        }
-        if (batteryView != null) {
-            batteryView.setText(getBatterySummary(context));
+        if (kernelView != null) {
+            kernelView.setText(getKernelSummary());
         }
         if (pifStatusView != null) {
             boolean pifEnabled = Settings.Secure.getIntForUser(
@@ -93,39 +111,147 @@ public final class CustomDeviceHeroController {
                         : "Play Integrity Fix: Active (Default)");
             }
         }
+
+        if (hwTile != null) {
+            hwTile.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.deviceinfo.hardwareinfo.HardwareInfoFragment",
+                    R.string.model_info));
+        }
+        if (storageTile != null) {
+            storageTile.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.deviceinfo.StorageDashboardFragment",
+                    R.string.storage_settings));
+        }
+        if (batteryTile != null) {
+            batteryTile.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.fuelgauge.batteryusage.PowerUsageSummary",
+                    R.string.power_usage_summary_title));
+        }
+        if (displayTile != null) {
+            displayTile.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.DisplaySettings",
+                    R.string.display_settings));
+        }
+        if (kernelTile != null) {
+            kernelTile.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings",
+                    R.string.firmware_version));
+        }
         if (pifBanner != null) {
-            pifBanner.setOnClickListener(v -> new SubSettingLauncher(context)
-                    .setDestination("com.android.settings.custom.PlayIntegritySettings")
-                    .setTitleRes(R.string.play_integrity_title)
-                    .setSourceMetricsCategory(0)
-                    .launch());
+            pifBanner.setOnClickListener(v -> launchFragment(
+                    context,
+                    "com.android.settings.custom.PlayIntegritySettings",
+                    R.string.play_integrity_title));
         }
     }
 
-    private static String getRamSummary(Context context) {
-        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
-        if (am == null) return "—";
-        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        am.getMemoryInfo(mi);
-        String avail = Formatter.formatShortFileSize(context, mi.availMem);
-        String total = Formatter.formatShortFileSize(context, mi.totalMem);
-        return avail + " / " + total;
+    private static void launchFragment(Context context, String destination, int titleRes) {
+        new SubSettingLauncher(context)
+                .setDestination(destination)
+                .setTitleRes(titleRes)
+                .setSourceMetricsCategory(0)
+                .launch();
     }
 
-    private static String getStorageSummary(Context context) {
+    private static String getSocDisplayName() {
+        String soc = Build.SOC_MODEL;
+        if (TextUtils.isEmpty(soc) || "unknown".equalsIgnoreCase(soc)) {
+            soc = Build.HARDWARE;
+        }
+        if ("laguna".equalsIgnoreCase(soc) || "blazer".equalsIgnoreCase(soc)
+                || "muzel".equalsIgnoreCase(soc)) {
+            return "Google Tensor G5";
+        }
+        return soc;
+    }
+
+    private static void bindRam(Context context, TextView ramView, ProgressBar progressBar) {
+        ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) {
+            if (ramView != null) ramView.setText("—");
+            return;
+        }
+        ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+        am.getMemoryInfo(mi);
+        long used = Math.max(0L, mi.totalMem - mi.availMem);
+        int pct = mi.totalMem > 0 ? (int) Math.min(100L, (used * 100L) / mi.totalMem) : 0;
+        if (ramView != null) {
+            String avail = Formatter.formatShortFileSize(context, mi.availMem);
+            String total = Formatter.formatShortFileSize(context, mi.totalMem);
+            ramView.setText(context.getString(R.string.about_hero_ram_format, avail, total));
+        }
+        if (progressBar != null) {
+            progressBar.setProgress(pct);
+        }
+    }
+
+    private static void bindStorage(Context context, TextView storageView, ProgressBar progressBar) {
         StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
         long totalBytes = stat.getBlockCountLong() * stat.getBlockSizeLong();
         long availBytes = stat.getAvailableBlocksLong() * stat.getBlockSizeLong();
         long usedBytes = Math.max(0L, totalBytes - availBytes);
-        String used = Formatter.formatShortFileSize(context, usedBytes);
-        String total = Formatter.formatShortFileSize(context, totalBytes);
-        return used + " / " + total;
+        int pct = totalBytes > 0 ? (int) Math.min(100L, (usedBytes * 100L) / totalBytes) : 0;
+        if (storageView != null) {
+            String used = Formatter.formatShortFileSize(context, usedBytes);
+            String total = Formatter.formatShortFileSize(context, totalBytes);
+            storageView.setText(used + " / " + total);
+        }
+        if (progressBar != null) {
+            progressBar.setProgress(pct);
+        }
     }
 
-    private static String getBatterySummary(Context context) {
+    private static void bindBattery(Context context, TextView batteryView, ProgressBar progressBar) {
         BatteryManager bm = context.getSystemService(BatteryManager.class);
-        if (bm == null) return "—";
+        if (bm == null) {
+            if (batteryView != null) batteryView.setText("—");
+            return;
+        }
         int pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
-        return pct >= 0 ? (pct + "%") : "—";
+        int clamped = Math.max(0, Math.min(100, pct));
+        boolean charging = bm.isCharging();
+        if (batteryView != null) {
+            if (pct >= 0) {
+                batteryView.setText(charging
+                        ? context.getString(R.string.about_hero_battery_charging, clamped)
+                        : (clamped + "%"));
+            } else {
+                batteryView.setText("—");
+            }
+        }
+        if (progressBar != null) {
+            progressBar.setProgress(clamped);
+        }
+    }
+
+    private static String getDisplaySummary(Context context) {
+        DisplayManager dm = context.getSystemService(DisplayManager.class);
+        Display display = dm != null ? dm.getDisplay(Display.DEFAULT_DISPLAY) : null;
+        if (display == null) return "—";
+        Display.Mode mode = display.getMode();
+        int w = Math.min(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+        int h = Math.max(mode.getPhysicalWidth(), mode.getPhysicalHeight());
+        int hz = Math.round(mode.getRefreshRate());
+        return w + "×" + h + " · " + hz + " Hz";
+    }
+
+    private static String getKernelSummary() {
+        String ver = System.getProperty("os.version", "");
+        if (ver != null) {
+            int dash = ver.indexOf('-');
+            if (dash > 0) {
+                ver = ver.substring(0, dash);
+            }
+        }
+        String patch = Build.VERSION.SECURITY_PATCH;
+        if (!TextUtils.isEmpty(ver) && !TextUtils.isEmpty(patch)) {
+            return ver + " · " + patch;
+        }
+        return !TextUtils.isEmpty(ver) ? ver : (!TextUtils.isEmpty(patch) ? patch : "—");
     }
 }
