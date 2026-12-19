@@ -240,4 +240,7 @@
     <string name="custom_battery_percent_next">Junto al icono</string>
     <string name="custom_dbe_configure_events_title">Configurar eventos de la barra dinámica</string>
     <string name="custom_dbe_configure_events_summary">Elige qué actividades en vivo y alertas se muestran</string>
+    <string name="custom_credits_summary">Basado en CustomOS. Barra dinámica de crDroid / AxionAOSP. Estilos de volumen inspirados en RisingOS (minaripenguin). Paquetes de iconos de la barra de estado por DrDisagree, Advaith Bhat, rdx420 y F5LAYD, estilos de batería de Iconify, todo vía crDroid / AxionOS.</string>
+    <string name="font_category_title">Fuente</string>
+    <string name="font_category_summary">Seleccionar una fuente</string>
 </resources>

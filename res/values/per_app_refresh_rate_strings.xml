@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="per_app_refresh_rate_title">Tasa de refresco por aplicación</string>
-    <string name="per_app_refresh_rate_summary">Fijar frecuencia de actualización específica para cada app</string>
-    <string name="per_app_refresh_rate_default">Por defecto</string>
-    <string name="per_app_refresh_rate_filter_all">Todas</string>
-    <string name="per_app_refresh_rate_filter_custom">Personalizadas</string>
+    <string name="per_app_refresh_rate_title">Per-app refresh rate</string>
+    <string name="per_app_refresh_rate_summary">Set a specific refresh rate for each app</string>
+    <string name="per_app_refresh_rate_default">Default</string>
+    <string name="per_app_refresh_rate_filter_all">All</string>
+    <string name="per_app_refresh_rate_filter_custom">Custom</string>
 </resources>

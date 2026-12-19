@@ -315,5 +315,6 @@
     <string name="custom_restart_systemui_toast">Reiniciando SystemUI…</string>  
     <string name="custom_omnijaws_settings_title">Ajustes del servicio OmniJaws</string>
     <string name="custom_omnijaws_settings_summary">Configurar proveedor meteorológico, unidades, frecuencia y ubicación</string>
-    <string name="custom_enhancements_title">Custom Settings</string>
+    <string name="custom_enhancements_title">Ajustes personalizados</string>
+    <string name="maintainer_title">Mantenido por</string>
 </resources>
