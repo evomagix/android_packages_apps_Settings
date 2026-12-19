@@ -340,4 +340,13 @@
     <string name="custom_omnijaws_settings_summary">Configurar proveedor meteorológico, unidades, frecuencia y ubicación</string>
     <string name="custom_enhancements_title">Ajustes personalizados</string>
     <string name="maintainer_title">Mantenido por</string>
+
+    <!-- Pocket Mode, Gestures & Smart Heads-Up -->
+    <string name="custom_pocket_mode_title">Modo bolsillo</string>
+    <string name="custom_pocket_mode_summary">Apagar la pantalla al instante si se enciende por accidente dentro del bolsillo o bolso</string>
+    <string name="custom_dt2s_title">Doble toque para suspender</string>
+    <string name="custom_dt2s_summary">Toca dos veces la barra de estado o la pantalla de bloqueo para apagar la pantalla</string>
+    <string name="custom_headsup_cooldown_title">Pausa entre notificaciones flotantes</string>
+    <string name="custom_headsup_landscape_title">Bloquear flotantes en horizontal</string>
+    <string name="custom_headsup_landscape_summary">Ocultar avisos flotantes no urgentes al ver vídeos o jugar en pantalla horizontal</string>
 </resources>

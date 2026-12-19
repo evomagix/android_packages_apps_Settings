@@ -286,6 +286,11 @@ private fun CustomEnhancementsScreen(
     var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
     var lockBlockQs by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_qs", false)) }
     var lockChargingInfo by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_charging_info", true)) }
+    var pocketMode by remember { mutableStateOf(getSecureBool(context, "custom_pocket_mode", false)) }
+    var threeFingerScreenshot by remember { mutableStateOf(getSystemBool(context, Settings.System.THREE_FINGER_GESTURE, false)) }
+    var doubleTapSleep by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, false)) }
+    var headsUpCooldownSec by remember { mutableIntStateOf(getSecureInt(context, "custom_headsup_cooldown_sec", 0)) }
+    var headsUpBlockLandscape by remember { mutableStateOf(getSecureBool(context, "custom_headsup_block_landscape", false)) }
     var lockSmartspace by remember { mutableStateOf(getSecureBool(context, "lockscreen_smartspace_enabled", true)) }
     var lockWeather by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_enabled", false)) }
     var lockWeatherLoc by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_location", false)) }
@@ -1088,6 +1093,17 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_pocket_mode_title),
+                    summary = stringResource(R.string.custom_pocket_mode_summary),
+                    checked = pocketMode,
+                    onCheckedChange = {
+                        pocketMode = it
+                        putSecureBool(context, "custom_pocket_mode", it)
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Fingerprint,
                     title = stringResource(R.string.custom_fp_icon_title),
@@ -1515,6 +1531,58 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         volMusicSkip = it
                         LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.three_finger_gesture),
+                    summary = stringResource(R.string.three_finger_gesture_summary),
+                    checked = threeFingerScreenshot,
+                    onCheckedChange = {
+                        threeFingerScreenshot = it
+                        putSystemBool(context, Settings.System.THREE_FINGER_GESTURE, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_dt2s_title),
+                    summary = stringResource(R.string.custom_dt2s_summary),
+                    checked = doubleTapSleep,
+                    onCheckedChange = {
+                        doubleTapSleep = it
+                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                val headsUpCooldownOptions = listOf(0, 10, 30, 60)
+                val headsUpCooldownIndex = headsUpCooldownOptions.indexOf(headsUpCooldownSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.DynamicFeed,
+                    title = stringResource(R.string.custom_headsup_cooldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "10 s",
+                        "30 s",
+                        "60 s",
+                    ),
+                    selectedIndex = headsUpCooldownIndex,
+                    onSelect = { idx ->
+                        val sec = headsUpCooldownOptions[idx]
+                        headsUpCooldownSec = sec
+                        putSecureInt(context, "custom_headsup_cooldown_sec", sec)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_headsup_landscape_title),
+                    summary = stringResource(R.string.custom_headsup_landscape_summary),
+                    checked = headsUpBlockLandscape,
+                    onCheckedChange = {
+                        headsUpBlockLandscape = it
+                        putSecureBool(context, "custom_headsup_block_landscape", it)
                     }
                 )
                 SectionDivider()
