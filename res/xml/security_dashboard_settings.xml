@@ -39,24 +39,28 @@
 
         <com.android.settingslib.RestrictedPreference
             android:key="unlock_set_or_change"
+            android:icon="@drawable/ic_custom_lock_screen"
             android:title="@string/unlock_set_unlock_launch_picker_title"
             android:summary="@string/summary_placeholder"
             settings:keywords="@string/keywords_lockscreen" />
 
         <com.android.settingslib.RestrictedPreference
             android:key="fingerprint_settings"
+            android:icon="@drawable/ic_fingerprint_24dp"
             android:title="@string/security_settings_fingerprint_preference_title"
             android:summary="@string/summary_placeholder"
             settings:keywords="@string/keywords_fingerprint_settings" />
 
         <com.android.settingslib.RestrictedPreference
             android:key="face_settings"
+            android:icon="@drawable/ic_face_24dp"
             android:title="@string/security_settings_face_preference_title"
             android:summary="@string/summary_placeholder"
             settings:keywords="@string/keywords_face_settings" />
 
         <com.android.settingslib.RestrictedPreference
             android:key="biometric_settings"
+            android:icon="@drawable/ic_fingerprint_24dp"
             android:title="@string/security_settings_biometric_preference_title"
             android:summary="@string/summary_placeholder"
             settings:keywords="@string/keywords_biometric_settings" />
@@ -65,6 +69,7 @@
     <Preference
         android:order="100"
         android:key="security_advanced_settings"
+        android:icon="@drawable/ic_settings_security"
         android:title="@string/security_advanced_settings"
         android:summary="@string/summary_placeholder"
         android:fragment="com.android.settings.security.SecurityAdvancedSettings"

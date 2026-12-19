@@ -99,6 +99,7 @@
       <!-- Lineage Accessories -->
       <lineageos.preference.LineagePartsPreference
           android:key="accessories"
+          android:icon="@drawable/ic_devices_other"
           settings:allowDividerAbove="true"
           settings:requiresService="lineageaccessories" />
 

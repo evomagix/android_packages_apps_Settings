@@ -23,6 +23,7 @@
 
     <Preference
         android:key="all_app_infos"
+        android:icon="@drawable/ic_apps"
         android:title="@string/all_apps"
         android:summary="@string/summary_placeholder"
         android:order="-999"
@@ -56,12 +57,14 @@
 
     <Preference
         android:key="default_apps"
+        android:icon="@drawable/ic_apps"
         android:title="@string/app_default_dashboard_title"
         android:order="-996"
         settings:controller="com.android.settings.applications.DefaultAppsPreferenceController"/>
 
     <Preference
         android:key="cloned_apps"
+        android:icon="@drawable/ic_custom_apps_clone"
         android:title="@string/cloned_apps_dashboard_title"
         android:summary="@string/summary_placeholder"
         android:order="-995"
@@ -81,6 +84,7 @@
 
     <Preference
         android:key="contacts_storage"
+        android:icon="@drawable/ic_custom_apps_contacts"
         android:title="@string/contacts_storage_settings_title"
         android:summary="@string/summary_placeholder"
         android:order="13"
@@ -91,6 +95,7 @@
 
     <Preference
         android:key="hibernated_apps"
+        android:icon="@drawable/ic_custom_apps_unused"
         android:title="@string/unused_apps"
         android:summary="@string/summary_placeholder"
         android:order="15"
@@ -99,6 +104,7 @@
 
     <Preference
         android:key="app_battery_usage"
+        android:icon="@drawable/ic_battery_full"
         android:order="17"
         android:title="@string/app_battery_usage_title"
         android:summary="@string/app_battery_usage_summary"
@@ -111,6 +117,7 @@
 
     <Preference
         android:key="special_access"
+        android:icon="@drawable/ic_settings_security"
         android:fragment="com.android.settings.applications.specialaccess.SpecialAccessSettings"
         android:title="@string/special_access"
         android:order="20"/>
@@ -123,6 +130,7 @@
 
         <Preference
             android:key="aspect_ratio_apps"
+            android:icon="@drawable/ic_custom_apps_aspect"
             android:title="@string/aspect_ratio_title"
             android:summary="@string/summary_placeholder"
             android:order="22"
