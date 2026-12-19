@@ -88,7 +88,7 @@ class AppLockSettings : SettingsPreferenceFragment() {
     private val authLauncher = registerForActivityResult(
         ActivityResultContracts.StartIntentSenderForResult()
     ) {
-        reloadTrigger.value += 1
+        // Reload is triggered cleanly by onResume() upon returning from auth
     }
 
     override fun onCreateView(
@@ -103,14 +103,14 @@ class AppLockSettings : SettingsPreferenceFragment() {
                     AppLockScreen(
                         reloadKey = reloadTrigger.value,
                         onTogglePackage = { packageName, enable ->
-                            val pendingIntent = runCatching {
-                                requireContext().packageManager
+                            runCatching {
+                                val pendingIntent = requireContext().packageManager
                                     .getEnableAppLockIntentForPackage(packageName, enable)
-                            }.getOrNull()
-                            if (pendingIntent != null) {
-                                authLauncher.launch(
-                                    IntentSenderRequest.Builder(pendingIntent.intentSender).build()
-                                )
+                                if (pendingIntent != null) {
+                                    authLauncher.launch(
+                                        IntentSenderRequest.Builder(pendingIntent.intentSender).build()
+                                    )
+                                }
                             }
                         }
                     )
@@ -300,7 +300,7 @@ private fun AppLockScreen(
 private fun loadLockableApps(context: Context): List<AppLockItem> {
     val pm = context.packageManager
     val flags = PackageManager.ApplicationInfoFlags.of(PackageManager.GET_APP_LOCK_INFO)
-    return pm.getInstalledApplications(flags)
+    return runCatching { pm.getInstalledApplications(flags) }.getOrDefault(emptyList())
         .filter { it.isAppLockSupported }
         .map { info ->
             AppLockItem(

@@ -334,9 +334,23 @@ private fun loadThermalApps(context: Context): List<ThermalAppItem> {
 }
 
 private fun saveProfiles(context: Context, items: List<ThermalAppItem>) {
-    val serialized = items
-        .filter { it.profile != 0 }
-        .joinToString("|") { "${it.packageName}:${it.profile}" }
+    val existingRaw = Settings.Secure.getStringForUser(
+        context.contentResolver, KEY_THERMAL_PROFILES, UserHandle.USER_CURRENT
+    ) ?: ""
+    val merged = LinkedHashMap<String, Int>()
+    existingRaw.split("|").forEach { entry ->
+        val sep = entry.lastIndexOf(':')
+        if (sep > 0) {
+            val pkg = entry.substring(0, sep)
+            val mode = entry.substring(sep + 1).toIntOrNull()
+            if (mode != null && mode != 0) merged[pkg] = mode
+        }
+    }
+    items.forEach { item ->
+        if (item.profile != 0) merged[item.packageName] = item.profile
+        else merged.remove(item.packageName)
+    }
+    val serialized = merged.entries.joinToString("|") { "${it.key}:${it.value}" }
     Settings.Secure.putStringForUser(
         context.contentResolver, KEY_THERMAL_PROFILES, serialized, UserHandle.USER_CURRENT
     )

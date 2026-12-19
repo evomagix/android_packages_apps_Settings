@@ -1316,7 +1316,7 @@ private fun CustomEnhancementsScreen(
                     title = stringResource(R.string.custom_firewall_row_title),
                     summary = stringResource(R.string.custom_firewall_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.data_usage_app_summary_title)
+                        onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.custom_firewall_row_title)
                     }
                 )
             }
@@ -1417,7 +1417,7 @@ private fun CustomEnhancementsScreen(
                     title = stringResource(R.string.custom_thermal_row_title),
                     summary = stringResource(R.string.custom_thermal_row_summary),
                     onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.battery_saver)
+                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.custom_thermal_row_title)
                     }
                 )
                 SectionDivider()

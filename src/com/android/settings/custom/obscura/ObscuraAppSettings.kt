@@ -438,8 +438,8 @@ class ObscuraAppSettings : SettingsPreferenceFragment() {
         }
     }
 
-    private fun readTextFromUri(uri: Uri): String {
-        val input = requireContext().contentResolver.openInputStream(uri)
+    private fun readTextFromUri(context: Context, uri: Uri): String {
+        val input = context.contentResolver.openInputStream(uri)
             ?: error("Unable to open backup")
         return input.bufferedReader(Charsets.UTF_8).use { reader ->
             val text = StringBuilder()
@@ -484,7 +484,7 @@ class ObscuraAppSettings : SettingsPreferenceFragment() {
                     runCatching {
                         val manager = context.getSystemService(ObscuraManager::class.java)
                             ?: error("Obscura is unavailable")
-                        manager.importConfig(readTextFromUri(uri))
+                        manager.importConfig(readTextFromUri(context, uri))
                     }.isSuccess
                 }
             }
@@ -957,6 +957,7 @@ private fun ObscuraAppListItem(
                 if (isProtected) {
                     Spacer(modifier = Modifier.height(6.dp))
                     Row(
+                        modifier = Modifier.horizontalScroll(rememberScrollState()),
                         horizontalArrangement = Arrangement.spacedBy(6.dp),
                         verticalAlignment = Alignment.CenterVertically
                     ) {
@@ -1342,7 +1343,18 @@ private fun ObscuraAppDetailScreen(
                         title = "Enable Master Isolation",
                         subtitle = "Activate isolation sandbox for this app",
                         checked = app.isIsolated,
-                        onCheckedChange = { onUpdate(app.copy(isIsolated = it)) }
+                        onCheckedChange = { enabled ->
+                            onUpdate(
+                                if (enabled) app.copy(isIsolated = true)
+                                else app.copy(
+                                    isIsolated = false,
+                                    restrictInternet = false,
+                                    restrictStorage = false,
+                                    forceDataIsolation = false,
+                                    extraRestrictedGids = emptySet(),
+                                )
+                            )
+                        }
                     )
                     AnimatedVisibility(visible = app.isIsolated) {
                         Column {

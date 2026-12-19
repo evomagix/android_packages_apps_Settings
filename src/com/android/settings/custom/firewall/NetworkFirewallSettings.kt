@@ -17,6 +17,7 @@ import android.net.NetworkPolicyManager.POLICY_REJECT_CELLULAR
 import android.net.NetworkPolicyManager.POLICY_REJECT_VPN
 import android.net.NetworkPolicyManager.POLICY_REJECT_WIFI
 import android.os.Bundle
+import android.os.UserHandle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -124,8 +125,12 @@ private fun NetworkFirewallScreen() {
     }
 
     fun togglePolicy(uid: Int, policy: Int, restrict: Boolean) {
-        if (restrict) policyManager.addUidPolicy(uid, policy)
-        else policyManager.removeUidPolicy(uid, policy)
+        val ok = runCatching {
+            if (restrict) policyManager.addUidPolicy(uid, policy)
+            else policyManager.removeUidPolicy(uid, policy)
+            true
+        }.getOrDefault(false)
+        if (!ok) return
 
         apps = apps.map { item ->
             if (item.uid != uid) item else item.copy(
@@ -325,12 +330,12 @@ private fun loadInternetApps(
     val flags = PackageManager.ApplicationInfoFlags.of(0)
     return pm.getInstalledApplications(flags)
         .filter { app ->
-            app.uid >= 10000 &&
+            UserHandle.isApp(app.uid) &&
                 pm.checkPermission(Manifest.permission.INTERNET, app.packageName) ==
                 PackageManager.PERMISSION_GRANTED
         }
         .map { app ->
-            val policy = policyManager.getUidPolicy(app.uid)
+            val policy = runCatching { policyManager.getUidPolicy(app.uid) }.getOrDefault(0)
             FirewallAppItem(
                 uid = app.uid,
                 packageName = app.packageName,

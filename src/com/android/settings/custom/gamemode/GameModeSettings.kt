@@ -211,9 +211,11 @@ private fun GameModeScreen() {
             item { Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
         } else {
             items(filtered, key = { it.packageName }) { item ->
-                val activeForApp = item.isManual || (autoDetect && item.isCategoryGame)
+                val isAutoGame = autoDetect && item.isCategoryGame
+                val activeForApp = item.isManual || isAutoGame
                 Card(
-                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp)).clickable { toggleManualPkg(item.packageName, !item.isManual) },
+                    modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
+                        .clickable(enabled = !isAutoGame) { toggleManualPkg(item.packageName, !item.isManual) },
                     shape = RoundedCornerShape(16.dp),
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
                 ) {
@@ -238,7 +240,11 @@ private fun GameModeScreen() {
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Switch(checked = activeForApp, onCheckedChange = { toggleManualPkg(item.packageName, it) })
+                        Switch(
+                            checked = activeForApp,
+                            enabled = !isAutoGame,
+                            onCheckedChange = { toggleManualPkg(item.packageName, it) }
+                        )
                     }
                 }
             }
