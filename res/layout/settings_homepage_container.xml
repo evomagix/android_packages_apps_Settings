@@ -66,7 +66,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/custom_enhancements_title"
                             android:textAppearance="@style/TextAppearance.SettingsLib.TitleMedium"
-                            android:textColor="@color/settingslib_materialColorOnSecondaryContainer" />
+                            android:textColor="@color/settingslib_materialColorOnPrimaryContainer" />
 
                         <TextView
                             android:id="@+id/custom_hero_subtitle"
@@ -74,9 +74,18 @@
                             android:layout_height="wrap_content"
                             android:layout_marginTop="2dp"
                             android:textAppearance="?android:attr/textAppearanceSmall"
-                            android:textColor="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
                             android:alpha="0.85" />
                     </LinearLayout>
+
+                    <ImageView
+                        android:layout_width="22dp"
+                        android:layout_height="22dp"
+                        android:layout_marginStart="8dp"
+                        android:src="@drawable/ic_chevron_right_24dp"
+                        android:tint="@color/settingslib_materialColorOnPrimaryContainer"
+                        android:alpha="0.8"
+                        android:contentDescription="@null" />
                 </LinearLayout>
 
                 <LinearLayout

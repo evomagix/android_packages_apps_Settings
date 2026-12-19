@@ -16,7 +16,10 @@
 
 package com.android.settings.widget;
 
+import android.content.Context;
+import android.content.res.ColorStateList;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.preference.Preference;
@@ -29,6 +32,7 @@ import com.android.settingslib.widget.SettingsThemeHelper;
 /** Helper for homepage preference to manage layout. */
 public class HomepagePreferenceLayoutHelper {
 
+    private final Preference mPreference;
     private View mIcon;
     private View mText;
     private View mAlertFrame;
@@ -47,6 +51,7 @@ public class HomepagePreferenceLayoutHelper {
     }
 
     public HomepagePreferenceLayoutHelper(Preference preference) {
+        mPreference = preference;
         preference.setLayoutResource(
                 SettingsThemeHelper.isExpressiveTheme(preference.getContext())
                         ? R.layout.homepage_preference_expressive
@@ -115,5 +120,54 @@ public class HomepagePreferenceLayoutHelper {
         setIconPaddingStart(mIconPaddingStart);
         setTextPaddingStart(mTextPaddingStart);
         setAlert(mAlertValue);
+        applyExpressiveIconTint(holder);
+    }
+
+    private void applyExpressiveIconTint(PreferenceViewHolder holder) {
+        View container = holder.findViewById(R.id.homepage_icon_container);
+        if (container == null || mPreference == null) {
+            return;
+        }
+        String key = mPreference.getKey();
+        if (key == null) {
+            return;
+        }
+        Context ctx = container.getContext();
+        int bgColorRes;
+        int fgColorRes;
+        switch (key) {
+            case "top_level_network":
+            case "top_level_connected_devices":
+            case "top_level_system":
+            case "top_level_about_device":
+                bgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorPrimaryContainer;
+                fgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorOnPrimaryContainer;
+                break;
+            case "top_level_apps":
+            case "top_level_notifications":
+            case "top_level_sound":
+            case "top_level_priority_modes":
+            case "top_level_communal":
+            case "top_level_display":
+            case "top_level_wallpaper":
+                bgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorTertiaryContainer;
+                fgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorOnTertiaryContainer;
+                break;
+            default:
+                bgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorSecondaryContainer;
+                fgColorRes = com.android.settingslib.widget.theme.R.color
+                        .settingslib_materialColorOnSecondaryContainer;
+                break;
+        }
+        container.setBackgroundTintList(ColorStateList.valueOf(ctx.getColor(bgColorRes)));
+        View iconView = holder.findViewById(android.R.id.icon);
+        if (iconView instanceof ImageView imageView) {
+            imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
+        }
     }
 }

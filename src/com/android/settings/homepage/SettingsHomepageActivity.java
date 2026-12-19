@@ -478,9 +478,14 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         boolean isNight = (getResources().getConfiguration().uiMode
                 & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
                 == android.content.res.Configuration.UI_MODE_NIGHT_YES;
-        return isNight && android.provider.Settings.Secure.getIntForUser(
-                getContentResolver(), ", false)) }
-    var amoledBlack by remember { mutableStateOf(getSecureBool(context, ", 1,
+        if (!isNight) {
+            return false;
+        }
+        return android.provider.Settings.Secure.getIntForUser(
+                getContentResolver(), "custom_monet_amoled_black", 0,
+                android.os.UserHandle.USER_CURRENT) == 1
+                || android.provider.Settings.Secure.getIntForUser(
+                getContentResolver(), "custom_amoled_black", 0,
                 android.os.UserHandle.USER_CURRENT) == 1;
     }
 

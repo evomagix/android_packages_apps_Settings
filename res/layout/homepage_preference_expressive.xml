@@ -36,6 +36,7 @@
         android:paddingStart="12dp">
 
         <FrameLayout
+            android:id="@+id/homepage_icon_container"
             android:layout_width="42dp"
             android:layout_height="42dp"
             android:background="@drawable/bg_homepage_icon_container">
