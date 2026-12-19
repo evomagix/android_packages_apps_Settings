@@ -19,6 +19,11 @@ import java.io.File
 import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
+import android.security.trickystore.KeyBoxManager
+import java.nio.ByteBuffer
+import java.nio.charset.CharacterCodingException
+import java.nio.charset.CodingErrorAction
+import java.nio.charset.StandardCharsets
 import lineageos.providers.LineageSettings
 import android.view.LayoutInflater
 import android.view.View
@@ -82,6 +87,7 @@ import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
@@ -313,17 +319,52 @@ private fun CustomEnhancementsScreen(
             context.contentResolver, "spoof_trickystore_keybox", UserHandle.USER_CURRENT
         ).isNullOrBlank())
     }
+    var showTargetDialog by remember { mutableStateOf(false) }
+    var targetText by remember {
+        mutableStateOf(
+            Settings.Secure.getStringForUser(
+                context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
+            ) ?: "com.google.android.gms\ncom.android.vending"
+        )
+    }
     val keyboxLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
         if (uri != null) {
-            val xml = runCatching {
-                context.contentResolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() }
-            }.getOrNull()
-            if (!xml.isNullOrBlank() && xml.contains("<AndroidAttestation>")) {
-                Settings.Secure.putStringForUser(
-                    context.contentResolver, "spoof_trickystore_keybox", xml.trim(), UserHandle.USER_CURRENT
+            val maxKeyboxBytes = 1024 * 1024
+            val xml = try {
+                val bytes = context.contentResolver.openInputStream(uri)?.use {
+                    it.readNBytes(maxKeyboxBytes + 1)
+                } ?: ByteArray(0)
+                if (bytes.size > maxKeyboxBytes) {
+                    Toast.makeText(context, "Archivo demasiado grande (máx. 1 MiB)", Toast.LENGTH_SHORT).show()
+                    return@rememberLauncherForActivityResult
+                }
+                val decoder = StandardCharsets.UTF_8.newDecoder()
+                    .onMalformedInput(CodingErrorAction.REPORT)
+                    .onUnmappableCharacter(CodingErrorAction.REPORT)
+                decoder.decode(ByteBuffer.wrap(bytes)).toString().trim()
+            } catch (_: CharacterCodingException) {
+                Toast.makeText(context, "Codificación UTF-8 no válida", Toast.LENGTH_SHORT).show()
+                return@rememberLauncherForActivityResult
+            } catch (_: Exception) {
+                null
+            }
+
+            val validationError = if (xml.isNullOrBlank()) {
+                "Keybox vacío o ilegible"
+            } else {
+                KeyBoxManager.validate(xml)
+            }
+
+            if (validationError == null && xml != null) {
+                val saved = Settings.Secure.putStringForUser(
+                    context.contentResolver, "spoof_trickystore_keybox", xml, UserHandle.USER_CURRENT
                 )
+                if (!saved) {
+                    Toast.makeText(context, "Error al guardar el keybox", Toast.LENGTH_SHORT).show()
+                    return@rememberLauncherForActivityResult
+                }
                 if (Settings.Secure.getStringForUser(
                         context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
                     ).isNullOrBlank()
@@ -338,7 +379,7 @@ private fun CustomEnhancementsScreen(
                 hasKeybox = true
                 Toast.makeText(context, "Keybox importado", Toast.LENGTH_SHORT).show()
             } else {
-                Toast.makeText(context, "Archivo keybox.xml no válido", Toast.LENGTH_SHORT).show()
+                Toast.makeText(context, "Keybox no válido: $validationError", Toast.LENGTH_LONG).show()
             }
         }
     }
@@ -862,6 +903,18 @@ private fun CustomEnhancementsScreen(
                         }
                     )
                 }
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps",
+                    summary = if (isEs) "Paquetes con atestación (uno por línea)" else "Attested packages (one per line)",
+                    onClick = {
+                        targetText = Settings.Secure.getStringForUser(
+                            context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
+                        ) ?: "com.google.android.gms\ncom.android.vending"
+                        showTargetDialog = true
+                    }
+                )
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Lock,
@@ -1811,6 +1864,62 @@ private fun getSystemString(context: Context, key: String, default: String): Str
 
 private fun putSystemString(context: Context, key: String, value: String) {
     Settings.System.putStringForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
+    if (showTargetDialog) {
+        AlertDialog(
+            onDismissRequest = { showTargetDialog = false },
+            title = {
+                Text(if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = if (isEs) {
+                            "Un paquete por línea. Usa ! al final para modo generate o ? para leaf hack."
+                        } else {
+                            "One package per line. Append ! for generate mode or ? for leaf hack."
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = targetText,
+                        onValueChange = { targetText = it },
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        singleLine = false
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val cleaned = targetText.lines()
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .joinToString("\n")
+                        Settings.Secure.putStringForUser(
+                            context.contentResolver,
+                            "spoof_trickystore_target",
+                            cleaned.ifEmpty { null },
+                            UserHandle.USER_CURRENT
+                        )
+                        targetText = cleaned
+                        showTargetDialog = false
+                        Toast.makeText(
+                            context,
+                            if (isEs) "Lista de objetivos guardada" else "Target list saved",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                ) {
+                    Text(if (isEs) "Guardar" else "Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTargetDialog = false }) {
+                    Text(if (isEs) "Cancelar" else "Cancel")
+                }
+            }
+        )
+    }
 }
 
 private fun getOverlayManager(): IOverlayManager? =
