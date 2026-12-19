@@ -181,7 +181,8 @@ private enum class ActiveDialog {
     QS_BRIGHTNESS_SHOW,
     QS_BRIGHTNESS_POS,
     QS_COLUMNS,
-    QS_TILE_SHAPE
+    QS_TILE_SHAPE,
+    SCREEN_OFF_ANIM
 }
 
 @Composable
@@ -197,6 +198,9 @@ private fun CustomEnhancementsScreen(
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
     var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
+    var qsBrightnessPill by remember { mutableStateOf(getSystemBool(context, "qs_brightness_pill", true)) }
+    var edgeLighting by remember { mutableStateOf(getSecureBool(context, "custom_edge_lighting", true)) }
+    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 2)) }
     var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
     var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
     var qsMediaSquiggly by remember { mutableStateOf(getSecureBool(context, "custom_qs_media_squiggly", true)) }
@@ -239,12 +243,11 @@ private fun CustomEnhancementsScreen(
     var aggressiveDoze by remember { mutableStateOf(getSecureBool(context, "custom_aggressive_doze", false)) }
     var btTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_bt_off_timeout_min", 0)) }
     var hotspotTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_hotspot_off_timeout_min", 0)) }
-    var volMusicSkip by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
+    var volMusicSkip by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
     var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, "status_bar_brightness_control", false)) }
-    var amoledBlack by remember { mutableStateOf(getSecureBool(context, "custom_amoled_black", false)) }
     var monetChroma by remember {
-        mutableStateOf(
-            Settings.Secure.getFloatForUser(context.contentResolver, "custom_monet_chroma_factor", 1.0f, UserHandle.USER_CURRENT)
+        mutableIntStateOf(
+            getSecureInt(context, "custom_monet_chroma_factor", 100).coerceIn(50, 200)
         )
     }
     var forceThemedIcons by remember { mutableStateOf(getSecureBool(context, "custom_force_themed_icons", false)) }
@@ -252,7 +255,7 @@ private fun CustomEnhancementsScreen(
     var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
     var netTrafficMode by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
     var netTrafficAutoHide by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.NETWORK_TRAFFIC_AUTOHIDE, true)) }
-    var clockPosition by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
+    var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
     var udfpsRing by remember { mutableIntStateOf(getSecureInt(context, "custom_udfps_ring", 0).coerceIn(0, 2)) }
     var animScale by remember {
         mutableStateOf(
@@ -313,6 +316,13 @@ private fun CustomEnhancementsScreen(
     val qsTileShapeEntries = stringArrayResource(R.array.custom_qs_tile_shape_entries)
     val qsTileShapeValues = stringArrayResource(R.array.custom_qs_tile_shape_values)
     val qsTileShapeSummary = qsTileShapeEntries.getOrNull(qsTileShapeValues.indexOf(qsTileShape).coerceAtLeast(0)) ?: ""
+
+    val screenOffAnimEntries = remember(isEs) {
+        if (isEs) arrayOf("Predeterminada", "CRT", "Escala")
+        else arrayOf("Default", "CRT", "Scale")
+    }
+    val screenOffAnimValues = remember { arrayOf("0", "1", "2") }
+    val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
 
     var hasKeybox by remember {
         mutableStateOf(!Settings.Secure.getStringForUser(
@@ -498,6 +508,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         qsShowBlurSlider = it
                         putSystemBool(context, "custom_qs_show_blur_slider", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Slider de brillo en píldora" else "Pill brightness slider",
+                    summary = if (isEs) "Cápsula redondeada y háptica en extremos" else "Capsule track with edge haptics",
+                    checked = qsBrightnessPill,
+                    onCheckedChange = {
+                        qsBrightnessPill = it
+                        putSystemBool(context, "qs_brightness_pill", it)
                     }
                 )
                 SectionDivider()
@@ -766,6 +787,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         lockGlance = it
                         putSecureBool(context, "custom_lockscreen_glance", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = if (isEs) "Iluminación de bordes" else "Edge lighting",
+                    summary = if (isEs) "Pulso luminoso al recibir notificaciones en AOD" else "Pulse screen edges on AOD notifications",
+                    checked = edgeLighting,
+                    onCheckedChange = {
+                        edgeLighting = it
+                        putSecureBool(context, "custom_edge_lighting", it)
                     }
                 )
                 SectionDivider()
@@ -1223,14 +1255,22 @@ private fun CustomEnhancementsScreen(
                 SliderRow(
                     icon = Icons.Rounded.Palette,
                     title = stringResource(R.string.custom_monet_chroma_title),
-                    value = monetChroma,
-                    valueRange = 0.5f..2.0f,
+                    value = monetChroma.toFloat(),
+                    valueRange = 50f..200f,
                     step = 5,
-                    valueLabel = String.format(Locale.US, "%.2fx", monetChroma),
+                    valueLabel = "$monetChroma%",
                     onValueChange = {
-                        monetChroma = it
-                        Settings.Secure.putFloatForUser(context.contentResolver, "custom_monet_chroma_factor", it, UserHandle.USER_CURRENT)
+                        val v = it.toInt().coerceIn(50, 200)
+                        monetChroma = v
+                        putSecureInt(context, "custom_monet_chroma_factor", v)
                     }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
+                    summary = screenOffAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.SCREEN_OFF_ANIM }
                 )
                 SectionDivider()
                 SwitchRow(
@@ -1423,7 +1463,79 @@ private fun CustomEnhancementsScreen(
                 onDismiss = { activeDialog = ActiveDialog.NONE }
             )
         }
+        ActiveDialog.SCREEN_OFF_ANIM -> {
+            SingleChoiceListDialog(
+                title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
+                entries = screenOffAnimEntries,
+                values = screenOffAnimValues,
+                selectedValue = screenOffAnim.toString(),
+                onSelect = {
+                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 2)
+                    screenOffAnim = v
+                    putSystemInt(context, "screen_off_animation", v)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
         ActiveDialog.NONE -> Unit
+    }
+
+    if (showTargetDialog) {
+        AlertDialog(
+            onDismissRequest = { showTargetDialog = false },
+            title = {
+                Text(if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps")
+            },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = if (isEs) {
+                            "Un paquete por línea. Usa ! al final para modo generate o ? para leaf hack."
+                        } else {
+                            "One package per line. Append ! for generate mode or ? for leaf hack."
+                        },
+                        style = MaterialTheme.typography.bodySmall
+                    )
+                    OutlinedTextField(
+                        value = targetText,
+                        onValueChange = { targetText = it },
+                        modifier = Modifier.fillMaxWidth().height(180.dp),
+                        singleLine = false
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        val cleaned = targetText.lines()
+                            .map { it.trim() }
+                            .filter { it.isNotEmpty() }
+                            .joinToString("\n")
+                        Settings.Secure.putStringForUser(
+                            context.contentResolver,
+                            "spoof_trickystore_target",
+                            cleaned.ifEmpty { null },
+                            UserHandle.USER_CURRENT
+                        )
+                        targetText = cleaned
+                        showTargetDialog = false
+                        Toast.makeText(
+                            context,
+                            if (isEs) "Lista de objetivos guardada" else "Target list saved",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                    }
+                ) {
+                    Text(if (isEs) "Guardar" else "Save")
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showTargetDialog = false }) {
+                    Text(if (isEs) "Cancelar" else "Cancel")
+                }
+            }
+        )
     }
 }
 
@@ -1845,6 +1957,12 @@ private fun putLineageSecureInt(context: Context, key: String, value: Int) {
     LineageSettings.Secure.putIntForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
 }
 
+private fun getLineageSystemBool(context: Context, key: String, default: Boolean): Boolean =
+    LineageSettings.System.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
+
+private fun getLineageSystemInt(context: Context, key: String, default: Int): Int =
+    LineageSettings.System.getIntForUser(context.contentResolver, key, default, UserHandle.USER_CURRENT)
+
 private fun getSystemBool(context: Context, key: String, default: Boolean): Boolean =
     Settings.System.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
 
@@ -1864,62 +1982,6 @@ private fun getSystemString(context: Context, key: String, default: String): Str
 
 private fun putSystemString(context: Context, key: String, value: String) {
     Settings.System.putStringForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
-    if (showTargetDialog) {
-        AlertDialog(
-            onDismissRequest = { showTargetDialog = false },
-            title = {
-                Text(if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps")
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = if (isEs) {
-                            "Un paquete por línea. Usa ! al final para modo generate o ? para leaf hack."
-                        } else {
-                            "One package per line. Append ! for generate mode or ? for leaf hack."
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedTextField(
-                        value = targetText,
-                        onValueChange = { targetText = it },
-                        modifier = Modifier.fillMaxWidth().height(180.dp),
-                        singleLine = false
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val cleaned = targetText.lines()
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .joinToString("\n")
-                        Settings.Secure.putStringForUser(
-                            context.contentResolver,
-                            "spoof_trickystore_target",
-                            cleaned.ifEmpty { null },
-                            UserHandle.USER_CURRENT
-                        )
-                        targetText = cleaned
-                        showTargetDialog = false
-                        Toast.makeText(
-                            context,
-                            if (isEs) "Lista de objetivos guardada" else "Target list saved",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                ) {
-                    Text(if (isEs) "Guardar" else "Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTargetDialog = false }) {
-                    Text(if (isEs) "Cancelar" else "Cancel")
-                }
-            }
-        )
-    }
 }
 
 private fun getOverlayManager(): IOverlayManager? =
