@@ -189,6 +189,36 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         if (subtitle != null) {
             subtitle.setText(Build.MODEL + " • Android " + Build.VERSION.RELEASE);
         }
+        TextView ramPill = findViewById(R.id.custom_hero_ram_pill);
+        if (ramPill != null) {
+            ActivityManager am = getSystemService(ActivityManager.class);
+            if (am != null) {
+                ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
+                am.getMemoryInfo(mi);
+                String avail = android.text.format.Formatter.formatShortFileSize(this, mi.availMem);
+                String total = android.text.format.Formatter.formatShortFileSize(this, mi.totalMem);
+                ramPill.setText("RAM: " + avail + " / " + total);
+            }
+        }
+        TextView batPill = findViewById(R.id.custom_hero_battery_pill);
+        if (batPill != null) {
+            android.os.BatteryManager bm = getSystemService(android.os.BatteryManager.class);
+            int pct = bm != null
+                    ? bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
+                    : -1;
+            if (pct >= 0) {
+                batPill.setText("Batería: " + pct + "%");
+            } else {
+                batPill.setVisibility(View.GONE);
+            }
+        }
+        View avatarBtn = findViewById(R.id.search_bar_avatar_container);
+        if (avatarBtn != null) {
+            avatarBtn.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.users.UserSettings")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
+        }
         heroCard.setOnClickListener(v -> new SubSettingLauncher(this)
                 .setDestination(CustomEnhancements.class.getName())
                 .setSourceMetricsCategory(0)
@@ -444,12 +474,29 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         updateSplitLayout();
     }
 
+    private boolean isAmoledBlackEnabled() {
+        boolean isNight = (getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+        return isNight && android.provider.Settings.Secure.getIntForUser(
+                getContentResolver(), ", false)) }
+    var amoledBlack by remember { mutableStateOf(getSecureBool(context, ", 1,
+                android.os.UserHandle.USER_CURRENT) == 1;
+    }
+
     private void updateHomepageBackground() {
+        final Window window = getWindow();
+        if (isAmoledBlackEnabled()) {
+            window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+            findViewById(android.R.id.content).setBackgroundColor(android.graphics.Color.BLACK);
+            View appBar = findViewById(R.id.app_bar_container);
+            if (appBar != null) appBar.setBackgroundColor(android.graphics.Color.BLACK);
+            return;
+        }
         if (!mIsEmbeddingActivityEnabled) {
             return;
         }
 
-        final Window window = getWindow();
         final int color = mIsTwoPane
                 ? getColor(R.color.settings_two_pane_background_color)
                 : Utils.getColorAttrDefaultColor(this, android.R.attr.colorBackground);

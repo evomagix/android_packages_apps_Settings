@@ -2,6 +2,7 @@ package com.android.settings.deviceinfo.aboutphone;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.Environment;
 import android.os.StatFs;
@@ -9,6 +10,7 @@ import android.os.SystemProperties;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.text.TextUtils;
+import android.text.format.Formatter;
 import android.view.View;
 import android.widget.TextView;
 
@@ -38,6 +40,8 @@ public final class CustomDeviceHeroController {
         TextView versionView = headerPreference.findViewById(R.id.hero_build_version);
         TextView hwView = headerPreference.findViewById(R.id.hero_chip_hw);
         TextView ramView = headerPreference.findViewById(R.id.hero_chip_ram);
+        TextView storageView = headerPreference.findViewById(R.id.hero_chip_storage);
+        TextView batteryView = headerPreference.findViewById(R.id.hero_chip_battery);
         TextView pifStatusView = headerPreference.findViewById(R.id.hero_pif_status);
         View pifBanner = headerPreference.findViewById(R.id.hero_pif_banner);
 
@@ -53,10 +57,16 @@ public final class CustomDeviceHeroController {
         }
         if (hwView != null) {
             String soc = !TextUtils.isEmpty(Build.SOC_MODEL) ? Build.SOC_MODEL : Build.HARDWARE;
-            hwView.setText("SoC: " + soc);
+            hwView.setText(soc);
         }
         if (ramView != null) {
-            ramView.setText(getMemoryAndStorageSummary(context));
+            ramView.setText(getRamSummary(context));
+        }
+        if (storageView != null) {
+            storageView.setText(getStorageSummary(context));
+        }
+        if (batteryView != null) {
+            batteryView.setText(getBatterySummary(context));
         }
         if (pifStatusView != null) {
             boolean pifEnabled = Settings.Secure.getIntForUser(
@@ -92,17 +102,30 @@ public final class CustomDeviceHeroController {
         }
     }
 
-    private static String getMemoryAndStorageSummary(Context context) {
+    private static String getRamSummary(Context context) {
         ActivityManager am = (ActivityManager) context.getSystemService(Context.ACTIVITY_SERVICE);
+        if (am == null) return "—";
         ActivityManager.MemoryInfo mi = new ActivityManager.MemoryInfo();
-        long ramGb = 0;
-        if (am != null) {
-            am.getMemoryInfo(mi);
-            ramGb = Math.round(mi.totalMem / (1024.0 * 1024.0 * 1024.0));
-        }
+        am.getMemoryInfo(mi);
+        String avail = Formatter.formatShortFileSize(context, mi.availMem);
+        String total = Formatter.formatShortFileSize(context, mi.totalMem);
+        return avail + " / " + total;
+    }
+
+    private static String getStorageSummary(Context context) {
         StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
         long totalBytes = stat.getBlockCountLong() * stat.getBlockSizeLong();
-        long storageGb = Math.round(totalBytes / (1000.0 * 1000.0 * 1000.0));
-        return ramGb + " GB RAM · " + storageGb + " GB";
+        long availBytes = stat.getAvailableBlocksLong() * stat.getBlockSizeLong();
+        long usedBytes = Math.max(0L, totalBytes - availBytes);
+        String used = Formatter.formatShortFileSize(context, usedBytes);
+        String total = Formatter.formatShortFileSize(context, totalBytes);
+        return used + " / " + total;
+    }
+
+    private static String getBatterySummary(Context context) {
+        BatteryManager bm = context.getSystemService(BatteryManager.class);
+        if (bm == null) return "—";
+        int pct = bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY);
+        return pct >= 0 ? (pct + "%") : "—";
     }
 }

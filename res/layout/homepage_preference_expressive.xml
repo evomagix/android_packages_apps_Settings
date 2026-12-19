@@ -27,21 +27,27 @@
     android:clipToPadding="false"
     android:baselineAligned="false">
 
-    <LinearLayout
+        <LinearLayout
         android:id="@+id/icon_frame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:minWidth="40dp"
-        android:minHeight="40dp"
         android:gravity="center"
         android:orientation="horizontal"
-        android:paddingStart="16dp">
+        android:paddingStart="12dp">
 
-        <androidx.preference.internal.PreferenceImageView
-            android:id="@android:id/icon"
-            android:layout_width="40dp"
-            android:layout_height="40dp"
-            android:scaleType="centerInside"/>
+        <FrameLayout
+            android:layout_width="42dp"
+            android:layout_height="42dp"
+            android:background="@drawable/bg_homepage_icon_container">
+
+            <androidx.preference.internal.PreferenceImageView
+                android:id="@android:id/icon"
+                android:layout_width="22dp"
+                android:layout_height="22dp"
+                android:layout_gravity="center"
+                android:scaleType="fitCenter"
+                android:tint="@color/settingslib_materialColorOnSecondaryContainer" />
+        </FrameLayout>
 
     </LinearLayout>
 

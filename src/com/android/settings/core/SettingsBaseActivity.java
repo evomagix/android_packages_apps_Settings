@@ -118,6 +118,15 @@ public class SettingsBaseActivity extends FragmentActivity implements CategoryHa
         if (!isAnySetupWizard) {
             Utils.setupEdgeToEdge(this);
             hideInternalActionBar();
+            boolean isNight = (getResources().getConfiguration().uiMode
+                    & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                    == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+            if (isNight && android.provider.Settings.Secure.getIntForUser(
+                    getContentResolver(), ", false)) }
+    var amoledBlack by remember { mutableStateOf(getSecureBool(context, ", 1,
+                    android.os.UserHandle.USER_CURRENT) == 1) {
+                getWindow().getDecorView().setBackgroundColor(android.graphics.Color.BLACK);
+            }
         }
         getLifecycle().addObserver(new HideNonSystemOverlayMixin(this));
         TextAppearanceConfig.setShouldLoadFontSynchronously(true);

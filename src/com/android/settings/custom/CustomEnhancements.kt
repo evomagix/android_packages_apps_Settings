@@ -234,7 +234,7 @@ private fun CustomEnhancementsScreen(
     var btTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_bt_off_timeout_min", 0)) }
     var hotspotTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_hotspot_off_timeout_min", 0)) }
     var volMusicSkip by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, true)) }
-    var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, false)) }
+    var sbBrightness by remember { mutableStateOf(getLineageSecureBool(context, "status_bar_brightness_control", false)) }
     var amoledBlack by remember { mutableStateOf(getSecureBool(context, "custom_amoled_black", false)) }
     var monetChroma by remember {
         mutableStateOf(
@@ -244,9 +244,9 @@ private fun CustomEnhancementsScreen(
     var forceThemedIcons by remember { mutableStateOf(getSecureBool(context, "custom_force_themed_icons", false)) }
     var batteryBar by remember { mutableStateOf(getSystemBool(context, "custom_battery_bar", false)) }
     var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
-    var netTrafficMode by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
-    var netTrafficAutoHide by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.NETWORK_TRAFFIC_AUTOHIDE, true)) }
-    var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
+    var netTrafficMode by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
+    var netTrafficAutoHide by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.NETWORK_TRAFFIC_AUTOHIDE, true)) }
+    var clockPosition by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
     var udfpsRing by remember { mutableIntStateOf(getSecureInt(context, "custom_udfps_ring", 0).coerceIn(0, 2)) }
     var animScale by remember {
         mutableStateOf(
@@ -1046,7 +1046,7 @@ private fun CustomEnhancementsScreen(
                     checked = sbBrightness,
                     onCheckedChange = {
                         sbBrightness = it
-                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.STATUS_BAR_BRIGHTNESS_CONTROL, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                        LineageSettings.Secure.putIntForUser(context.contentResolver, "status_bar_brightness_control", if (it) 1 else 0, UserHandle.USER_CURRENT)
                     }
                 )
                 SectionDivider()
