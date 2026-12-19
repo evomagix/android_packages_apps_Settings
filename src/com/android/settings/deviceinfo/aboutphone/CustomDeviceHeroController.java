@@ -72,7 +72,7 @@ public final class CustomDeviceHeroController {
             boolean pifEnabled = Settings.Secure.getIntForUser(
                     context.getContentResolver(), "custom_pif_enabled", 1, UserHandle.USER_CURRENT) == 1;
             String curJson = Settings.Secure.getStringForUser(
-                    context.getContentResolver(), "custom_pif_json", UserHandle.USER_CURRENT);
+                    context.getContentResolver(), "spoof_pif_config", UserHandle.USER_CURRENT);
             boolean isEs = "es".equalsIgnoreCase(Locale.getDefault().getLanguage());
             if (!pifEnabled) {
                 pifStatusView.setText(isEs

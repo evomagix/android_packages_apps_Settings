@@ -310,7 +310,7 @@ private fun CustomEnhancementsScreen(
 
     var hasKeybox by remember {
         mutableStateOf(!Settings.Secure.getStringForUser(
-            context.contentResolver, "custom_keybox_xml", UserHandle.USER_CURRENT
+            context.contentResolver, "spoof_trickystore_keybox", UserHandle.USER_CURRENT
         ).isNullOrBlank())
     }
     val keyboxLauncher = rememberLauncherForActivityResult(
@@ -322,8 +322,19 @@ private fun CustomEnhancementsScreen(
             }.getOrNull()
             if (!xml.isNullOrBlank() && xml.contains("<AndroidAttestation>")) {
                 Settings.Secure.putStringForUser(
-                    context.contentResolver, "custom_keybox_xml", xml.trim(), UserHandle.USER_CURRENT
+                    context.contentResolver, "spoof_trickystore_keybox", xml.trim(), UserHandle.USER_CURRENT
                 )
+                if (Settings.Secure.getStringForUser(
+                        context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
+                    ).isNullOrBlank()
+                ) {
+                    Settings.Secure.putStringForUser(
+                        context.contentResolver,
+                        "spoof_trickystore_target",
+                        "com.google.android.gms\ncom.android.vending",
+                        UserHandle.USER_CURRENT
+                    )
+                }
                 hasKeybox = true
                 Toast.makeText(context, "Keybox importado", Toast.LENGTH_SHORT).show()
             } else {
@@ -844,7 +855,7 @@ private fun CustomEnhancementsScreen(
                         summary = if (isEs) "Volver al modo fallback PIF" else "Revert to PIF fallback mode",
                         onClick = {
                             Settings.Secure.putStringForUser(
-                                context.contentResolver, "custom_keybox_xml", null, UserHandle.USER_CURRENT
+                                context.contentResolver, "spoof_trickystore_keybox", null, UserHandle.USER_CURRENT
                             )
                             hasKeybox = false
                             Toast.makeText(context, "Keybox eliminado", Toast.LENGTH_SHORT).show()

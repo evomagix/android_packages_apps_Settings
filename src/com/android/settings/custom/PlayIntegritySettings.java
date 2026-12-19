@@ -54,7 +54,11 @@ public class PlayIntegritySettings extends SettingsPreferenceFragment
         mJsonPref = findPreference(KEY_JSON);
         if (mJsonPref != null) {
             String curJson = Settings.Secure.getStringForUser(
-                    cr, "custom_pif_json", UserHandle.USER_CURRENT);
+                    cr, "spoof_pif_config", UserHandle.USER_CURRENT);
+            if (TextUtils.isEmpty(curJson)) {
+                curJson = Settings.Secure.getStringForUser(
+                        cr, "custom_pif_json", UserHandle.USER_CURRENT);
+            }
             mJsonPref.setText(curJson != null ? curJson : "");
             mJsonPref.setOnPreferenceChangeListener(this);
         }
@@ -80,6 +84,10 @@ public class PlayIntegritySettings extends SettingsPreferenceFragment
             boolean enabled = (Boolean) newValue;
             Settings.Secure.putIntForUser(
                     cr, "custom_pif_enabled", enabled ? 1 : 0, UserHandle.USER_CURRENT);
+            String saved = Settings.Secure.getStringForUser(
+                    cr, "custom_pif_json", UserHandle.USER_CURRENT);
+            Settings.Secure.putStringForUser(
+                    cr, "spoof_pif_config", enabled ? (saved != null ? saved : "") : "", UserHandle.USER_CURRENT);
             restartGms();
             return true;
         } else if (KEY_JSON.equals(key)) {
@@ -87,6 +95,8 @@ public class PlayIntegritySettings extends SettingsPreferenceFragment
             if (TextUtils.isEmpty(raw)) {
                 Settings.Secure.putStringForUser(
                         cr, "custom_pif_json", "", UserHandle.USER_CURRENT);
+                Settings.Secure.putStringForUser(
+                        cr, "spoof_pif_config", "", UserHandle.USER_CURRENT);
                 updateStatusSummary();
                 restartGms();
                 return true;
@@ -99,6 +109,12 @@ public class PlayIntegritySettings extends SettingsPreferenceFragment
                 }
                 Settings.Secure.putStringForUser(
                         cr, "custom_pif_json", obj.toString(), UserHandle.USER_CURRENT);
+                boolean enabled = Settings.Secure.getIntForUser(
+                        cr, "custom_pif_enabled", 1, UserHandle.USER_CURRENT) == 1;
+                if (enabled) {
+                    Settings.Secure.putStringForUser(
+                            cr, "spoof_pif_config", obj.toString(), UserHandle.USER_CURRENT);
+                }
                 updateStatusSummary();
                 restartGms();
                 return true;
@@ -113,7 +129,7 @@ public class PlayIntegritySettings extends SettingsPreferenceFragment
     private void updateStatusSummary() {
         if (mStatusPref == null) return;
         String curJson = Settings.Secure.getStringForUser(
-                getContentResolver(), "custom_pif_json", UserHandle.USER_CURRENT);
+                getContentResolver(), "spoof_pif_config", UserHandle.USER_CURRENT);
         if (TextUtils.isEmpty(curJson)) {
             mStatusPref.setSummary(R.string.pif_status_empty);
             return;
