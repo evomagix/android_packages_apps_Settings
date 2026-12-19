@@ -1680,6 +1680,32 @@
         </activity>
 
         <activity
+            android:name="Settings$CustomEnhancementsActivity"
+            android:label="@string/custom_enhancements_title"
+            android:exported="true"
+            android:icon="@drawable/ic_homepage_custom">
+            <intent-filter>
+                <action android:name="org.custom.settings.CUSTOM_ENHANCEMENTS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.custom.CustomEnhancements" />
+        </activity>
+
+        <activity
+            android:name="Settings$MonetSettingsActivity"
+            android:label="@string/monet_engine_title"
+            android:exported="true"
+            android:icon="@drawable/ic_homepage_custom">
+            <intent-filter>
+                <action android:name="org.custom.settings.MONET_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
+                android:value="com.android.settings.custom.MonetSettings" />
+        </activity>
+
+        <activity
             android:name="Settings$DisplaySettingsActivity"
             android:label="@string/display_settings"
             android:exported="true"
