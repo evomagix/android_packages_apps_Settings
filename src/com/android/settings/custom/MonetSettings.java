@@ -33,6 +33,7 @@ public class MonetSettings extends SettingsPreferenceFragment
     private static final String KEY_CHROMA = "custom_monet_chroma_factor";
     private static final String KEY_LUMINANCE = "custom_monet_luminance_factor";
     private static final String KEY_TINT_BG = "custom_monet_tint_background";
+    private static final String KEY_AMOLED = "custom_monet_amoled_black";
     private static final String KEY_RESET = "custom_monet_reset";
 
     private static final int DEFAULT_ACCENT_COLOR = 0xFF1B6EF3;
@@ -44,6 +45,7 @@ public class MonetSettings extends SettingsPreferenceFragment
     private SeekBarPreference mChromaPref;
     private SeekBarPreference mLuminancePref;
     private SwitchPreferenceCompat mTintBgPref;
+    private SwitchPreferenceCompat mAmoledPref;
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
@@ -117,6 +119,14 @@ public class MonetSettings extends SettingsPreferenceFragment
                     cr, "custom_monet_tint_background", 1, UserHandle.USER_CURRENT) == 1;
             mTintBgPref.setChecked(tintBg);
             mTintBgPref.setOnPreferenceChangeListener(this);
+        }
+
+        mAmoledPref = findPreference(KEY_AMOLED);
+        if (mAmoledPref != null) {
+            boolean amoled = Settings.Secure.getIntForUser(
+                    cr, "custom_monet_amoled_black", 0, UserHandle.USER_CURRENT) == 1;
+            mAmoledPref.setChecked(amoled);
+            mAmoledPref.setOnPreferenceChangeListener(this);
         }
 
         Preference resetPref = findPreference(KEY_RESET);
@@ -200,6 +210,14 @@ public class MonetSettings extends SettingsPreferenceFragment
             Settings.Secure.putIntForUser(
                     cr, "custom_monet_tint_background", tint ? 1 : 0, UserHandle.USER_CURRENT);
             return true;
+        } else if (KEY_AMOLED.equals(key)) {
+            boolean amoled = (Boolean) newValue;
+            int val = amoled ? 1 : 0;
+            Settings.Secure.putIntForUser(
+                    cr, "custom_monet_amoled_black", val, UserHandle.USER_CURRENT);
+            Settings.Secure.putIntForUser(
+                    cr, "custom_amoled_black", val, UserHandle.USER_CURRENT);
+            return true;
         }
         return false;
     }
@@ -212,6 +230,8 @@ public class MonetSettings extends SettingsPreferenceFragment
         Settings.Secure.putIntForUser(cr, "custom_monet_chroma_factor", 100, UserHandle.USER_CURRENT);
         Settings.Secure.putIntForUser(cr, "custom_monet_luminance_factor", 100, UserHandle.USER_CURRENT);
         Settings.Secure.putIntForUser(cr, "custom_monet_tint_background", 1, UserHandle.USER_CURRENT);
+        Settings.Secure.putIntForUser(cr, "custom_monet_amoled_black", 0, UserHandle.USER_CURRENT);
+        Settings.Secure.putIntForUser(cr, "custom_amoled_black", 0, UserHandle.USER_CURRENT);
 
         if (mStylePref != null) {
             mStylePref.setValue("AUTO");
@@ -230,6 +250,7 @@ public class MonetSettings extends SettingsPreferenceFragment
         if (mChromaPref != null) { mChromaPref.setProgress(100); mChromaPref.setSummary("100%"); }
         if (mLuminancePref != null) { mLuminancePref.setProgress(100); mLuminancePref.setSummary("100%"); }
         if (mTintBgPref != null) mTintBgPref.setChecked(true);
+        if (mAmoledPref != null) mAmoledPref.setChecked(false);
 
         Toast.makeText(getContext(), R.string.monet_reset_done, Toast.LENGTH_SHORT).show();
     }

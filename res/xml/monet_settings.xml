@@ -76,6 +76,12 @@
             android:title="@string/monet_tint_background_title"
             android:summary="@string/monet_tint_background_summary"
             android:defaultValue="true" />
+
+        <SwitchPreferenceCompat
+            android:key="custom_monet_amoled_black"
+            android:title="@string/monet_amoled_black_title"
+            android:summary="@string/monet_amoled_black_summary"
+            android:defaultValue="false" />
     </PreferenceCategory>
 
     <Preference

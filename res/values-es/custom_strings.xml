@@ -190,6 +190,8 @@
     <string name="monet_luminance_summary">Ajusta el brillo de los tonos en las paletas del sistema</string>
     <string name="monet_tint_background_title">Teñir fondos</string>
     <string name="monet_tint_background_summary">Aplicar un sutil tinte del color de acento a superficies neutras y fondos</string>
+    <string name="monet_amoled_black_title">Negro puro AMOLED</string>
+    <string name="monet_amoled_black_summary">Sustituye los fondos oscuros por negro puro (#000000)</string>
     <string name="monet_reset_title">Restablecer ajustes de Monet</string>
     <string name="monet_reset_summary">Restaurar los valores predeterminados del motor Monet</string>
     <string name="monet_reset_done">Ajustes de Monet restaurados a los valores predeterminados</string>

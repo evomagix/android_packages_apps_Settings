@@ -219,6 +219,8 @@
     <string name="monet_luminance_summary">Adjust tone brightness across system palettes</string>
     <string name="monet_tint_background_title">Tint backgrounds</string>
     <string name="monet_tint_background_summary">Apply subtle accent tint to neutral surfaces and backgrounds</string>
+    <string name="monet_amoled_black_title">Pure AMOLED black</string>
+    <string name="monet_amoled_black_summary">Replace dark backgrounds with pure black (#000000)</string>
     <string name="monet_reset_title">Reset Monet settings</string>
     <string name="monet_reset_summary">Restore default Monet engine values</string>
     <string name="monet_reset_done">Monet settings restored to defaults</string>
