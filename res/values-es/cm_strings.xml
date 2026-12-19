@@ -203,7 +203,15 @@
     <!-- Lock screen glance stack -->
     <string name="custom_lockscreen_category">Pantalla de bloqueo</string>
     <string name="custom_glance_title">Tarjetas Glance</string>
-    <string name="custom_glance_summary">Tarjetas deslizables sobre el sensor de huellas: música, batería y próxima alarma</string>
+    <string name="custom_glance_summary">Tarjetas deslizables bajo el sensor de huellas: música, batería y próxima alarma</string>
+    <string name="custom_ios_capsules_title">Cápsulas de estado translúcidas</string>
+    <string name="custom_ios_capsules_summary">Batería, Wi-Fi, datos móviles, alarma y sonido bajo el reloj</string>
+    <string name="custom_edge_lighting_title">Iluminación de bordes</string>
+    <string name="custom_edge_lighting_summary">Pulso luminoso con tu color Monet al recibir notificaciones en AOD</string>
+    <string name="custom_udfps_ring_title">Anillo luminoso de huella</string>
+    <string name="custom_udfps_ring_off">Desactivado</string>
+    <string name="custom_udfps_ring_white">Blanco</string>
+    <string name="custom_udfps_ring_monet">Monet</string>
 
     <!-- Classic Quick Settings -->
     <string name="custom_qs_category">Ajustes rápidos</string>

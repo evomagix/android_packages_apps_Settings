@@ -93,7 +93,15 @@
     <!-- Lock screen glance stack -->
     <string name="custom_lockscreen_category">Lock screen</string>
     <string name="custom_glance_title">Glance stack</string>
-    <string name="custom_glance_summary">Swipeable cards above the fingerprint sensor: music, battery and next alarm</string>
+    <string name="custom_glance_summary">Swipeable cards below the fingerprint sensor: music, battery and next alarm</string>
+    <string name="custom_ios_capsules_title">Frosted status capsules</string>
+    <string name="custom_ios_capsules_summary">Battery, Wi-Fi, mobile data, alarm and sound pills below the lock screen clock</string>
+    <string name="custom_edge_lighting_title">Edge lighting</string>
+    <string name="custom_edge_lighting_summary">Pulse screen edges with your accent color on AOD notifications</string>
+    <string name="custom_udfps_ring_title">Fingerprint glow ring</string>
+    <string name="custom_udfps_ring_off">Off</string>
+    <string name="custom_udfps_ring_white">White</string>
+    <string name="custom_udfps_ring_monet">Monet</string>
     <!-- Classic Quick Settings -->
     <string name="custom_qs_category">Quick Settings</string>
     <string name="custom_qs_classic_title">Classic Quick Settings</string>

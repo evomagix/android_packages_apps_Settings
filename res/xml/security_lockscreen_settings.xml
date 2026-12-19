@@ -27,11 +27,13 @@
             android:key="security_setting_lock_screen_notif"
             android:title="@string/lock_screen_notifications_title"
             android:summary="@string/summary_placeholder"
+            android:icon="@drawable/ic_custom_lock_notif"
             settings:keywords="@string/keywords_lock_screen_notif"/>
 
         <Preference
             android:key="security_lock_screen_notifications_page"
             android:title="@string/lock_screen_notifs_title"
+            android:icon="@drawable/ic_custom_lock_notif"
             android:fragment="com.android.settings.notification.LockScreenNotificationsPreferencePageFragment"
             settings:controller="com.android.settings.notification.LockScreenNotificationsPreferencePageController" />
 
@@ -39,47 +41,55 @@
             android:key="security_display_lockscreen_bypass"
             android:title="@string/lockscreen_bypass_title"
             android:summary="@string/lockscreen_bypass_summary"
+            android:icon="@drawable/ic_custom_lock_screen"
             settings:searchable="false"
             settings:controller="com.android.settings.biometrics.face.FaceSettingsLockscreenBypassPreferenceController" />
 
         <com.android.settingslib.PrimarySwitchPreference
             android:key="widgets_on_lockscreen"
             android:title="@string/widgets_on_lockscreen_title"
+            android:icon="@drawable/ic_custom_lock_widgets"
             android:fragment="com.android.settings.communal.WidgetsOnLockscreenFragment"
             settings:controller="com.android.settings.display.WidgetsOnLockscreenPreferenceController"/>
 
         <com.android.settingslib.RestrictedSwitchPreference
             android:key="security_lockscreen_add_users_when_locked"
             android:title="@string/user_add_on_lockscreen_menu"
+            android:icon="@drawable/ic_custom_lock_add_user"
             settings:controller="com.android.settings.users.AddUserWhenLockedPreferenceController" />
 
         <com.android.settingslib.RestrictedPreference
             android:key="owner_info_settings"
             android:title="@string/owner_info_settings_title"
-            android:summary="@string/owner_info_settings_summary" />
+            android:summary="@string/owner_info_settings_summary"
+            android:icon="@drawable/ic_custom_lock_text" />
 
         <SwitchPreferenceCompat
             android:key="lockscreen_privacy_wallet_switch"
             android:title="@string/lockscreen_privacy_wallet_setting_toggle"
             android:summary="@string/lockscreen_privacy_wallet_summary"
+            android:icon="@drawable/ic_custom_lock_wallet"
             settings:controller="com.android.settings.display.WalletPrivacyPreferenceController" />
 
         <SwitchPreferenceCompat
             android:key="lock_screen_show_qr_scanner"
             android:title="@string/lockscreen_privacy_qr_code_scanner_setting_toggle"
             android:summary="@string/lockscreen_privacy_qr_code_scanner_summary"
+            android:icon="@drawable/ic_custom_lock_qr"
             settings:controller="com.android.settings.display.QRCodeScannerPreferenceController" />
 
         <SwitchPreferenceCompat
             android:key="lockscreen_privacy_controls_switch"
             android:title="@string/lockscreen_privacy_controls_setting_toggle"
             android:summary="@string/lockscreen_privacy_controls_summary"
+            android:icon="@drawable/ic_custom_lock_controls"
             settings:controller="com.android.settings.display.ControlsPrivacyPreferenceController" />
 
         <SwitchPreferenceCompat
             android:key="lockscreen_trivial_controls_switch"
             android:title="@string/lockscreen_trivial_controls_setting_toggle"
             android:summary="@string/lockscreen_trivial_controls_summary"
+            android:icon="@drawable/ic_custom_lock_controls"
             settings:controller="com.android.settings.display.ControlsTrivialPrivacyPreferenceController"/>
 
         <!-- Shortcuts -->
@@ -87,12 +97,14 @@
             android:key="customizable_lock_screen_quick_affordances"
             android:title="@string/lockscreen_quick_affordances_title"
             android:summary="@string/summary_placeholder"
+            android:icon="@drawable/ic_custom_lock_shortcuts"
             settings:controller="com.android.settings.display.CustomizableLockScreenQuickAffordancesPreferenceController" />
 
         <SwitchPreferenceCompat
             android:key="lockscreen_double_line_clock_switch"
             android:title="@string/lockscreen_double_line_clock_setting_toggle"
             android:summary="@string/lockscreen_double_line_clock_summary"
+            android:icon="@drawable/ic_custom_lock_clock"
             settings:controller="com.android.settings.display.LockscreenClockPreferenceController" />
     </PreferenceCategory>
 
@@ -105,6 +117,7 @@
         <Preference
             android:key="ambient_display_tap"
             android:title="@string/ambient_display_tap_screen_title"
+            android:icon="@drawable/ic_custom_gesture_tap"
             android:fragment="com.android.settings.gestures.TapScreenGestureSettings"
             settings:searchable="false"
             settings:controller="com.android.settings.gestures.TapScreenGesturePreferenceController" />
@@ -112,6 +125,7 @@
         <Preference
             android:key="ambient_display_double_tap"
             android:title="@string/ambient_display_title"
+            android:icon="@drawable/ic_custom_gesture_tap"
             android:fragment="com.android.settings.gestures.DoubleTapScreenSettings"
             settings:searchable="false"
             settings:controller="com.android.settings.gestures.DoubleTapScreenPreferenceController" />
@@ -119,6 +133,7 @@
         <Preference
             android:key="ambient_display_pick_up"
             android:title="@string/ambient_display_pickup_title"
+            android:icon="@drawable/ic_custom_gesture_pickup"
             android:fragment="com.android.settings.gestures.PickupGestureSettings"
             settings:searchable="false"
             settings:controller="com.android.settings.gestures.PickupGesturePreferenceController" />
@@ -127,12 +142,14 @@
             android:key="ambient_display_notification"
             android:title="@string/doze_title"
             android:summary="@string/doze_summary"
+            android:icon="@drawable/ic_custom_lock_notif"
             settings:controller="com.android.settings.display.AmbientDisplayNotificationsPreferenceController" />
 
         <com.android.settingslib.PrimarySwitchPreference
             android:key="doze_device_settings"
             android:title="@string/ambient_display_screen_title"
             android:summary="@string/doze_summary"
+            android:icon="@drawable/ic_custom_lock_screen"
             settings:controller="com.android.settings.display.AmbientDisplaySettingsController">
             <intent android:action="org.lineageos.settings.device.DOZE_SETTINGS" />
         </com.android.settingslib.PrimarySwitchPreference>

@@ -283,6 +283,7 @@ private fun CustomEnhancementsScreen(
     var fpIcon by remember { mutableStateOf(getSystemString(context, "custom_fp_icon", "0")) }
 
     var lockGlance by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_glance", true)) }
+    var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
     var lockSmartspace by remember { mutableStateOf(getSecureBool(context, "lockscreen_smartspace_enabled", true)) }
     var lockWeather by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_enabled", false)) }
     var lockWeatherLoc by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_location", false)) }
@@ -1013,20 +1014,15 @@ private fun CustomEnhancementsScreen(
                     summary = stringResource(R.string.font_category_summary),
                     onClick = { onLaunchLineagePart("font_settings") }
                 )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = stringResource(R.string.custom_fp_icon_title),
-                    summary = fpSummary,
-                    onClick = { activeDialog = ActiveDialog.FP_ICON }
-                )
             }
         }
         }
 
         if (shouldShowSection(
                 EnhancementCategory.LOCK,
-                "lock", "bloqueo", "glance", "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws"
+                "lock", "bloqueo", "glance", "capsule", "capsul", "wifi", "datos", "mobile",
+                "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws",
+                "fingerprint", "huella", "udfps", "anillo", "ring"
             )
         ) {
         item {
@@ -1047,13 +1043,46 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_ios_capsules_title),
+                    summary = stringResource(R.string.custom_ios_capsules_summary),
+                    checked = iosCapsules,
+                    onCheckedChange = {
+                        iosCapsules = it
+                        putSecureBool(context, "ios_keyguard_capsules_enabled", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.AutoAwesome,
-                    title = if (isEs) "Iluminación de bordes" else "Edge lighting",
-                    summary = if (isEs) "Pulso luminoso al recibir notificaciones en AOD" else "Pulse screen edges on AOD notifications",
+                    title = stringResource(R.string.custom_edge_lighting_title),
+                    summary = stringResource(R.string.custom_edge_lighting_summary),
                     checked = edgeLighting,
                     onCheckedChange = {
                         edgeLighting = it
                         putSecureBool(context, "custom_edge_lighting", it)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_fp_icon_title),
+                    summary = fpSummary,
+                    onClick = { activeDialog = ActiveDialog.FP_ICON }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_udfps_ring_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_udfps_ring_white),
+                        stringResource(R.string.custom_udfps_ring_monet),
+                    ),
+                    selectedIndex = udfpsRing,
+                    onSelect = {
+                        udfpsRing = it
+                        putSecureInt(context, "custom_udfps_ring", it)
                     }
                 )
                 SectionDivider()
