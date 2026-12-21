@@ -345,4 +345,27 @@
     <string name="custom_power_torch_summary">Hold the power button while the screen is off to toggle the flashlight</string>
     <string name="custom_screenshot_sound_title">Screenshot shutter sound</string>
     <string name="custom_screenshot_sound_summary">Play the camera shutter sound when taking a screenshot</string>
+
+    <!-- Round 2: Quick Pulldown, Battery Bar, Network Traffic, Animations, Haptics & Toast Icons -->
+    <string name="custom_quick_pulldown_title">Quick QS pulldown</string>
+    <string name="custom_battery_bar_title">Top battery bar</string>
+    <string name="custom_battery_bar_summary">Show a thin accent-colored battery progress line along the top edge of the screen</string>
+    <string name="custom_battery_bar_thickness_title">Battery bar thickness</string>
+    <string name="custom_net_traffic_title">Network traffic monitor</string>
+    <string name="custom_net_traffic_up">Upload</string>
+    <string name="custom_net_traffic_down">Download</string>
+    <string name="custom_net_traffic_both">Both</string>
+    <string name="custom_net_traffic_autohide_title">Auto-hide when idle</string>
+    <string name="custom_net_traffic_autohide_summary">Hide the speed indicator when there is no active traffic</string>
+    <string name="custom_anim_scale_title">System animation speed</string>
+    <string name="custom_fp_success_vib_title">Fingerprint unlock vibration</string>
+    <string name="custom_fp_success_vib_summary">Vibrate briefly when unlocking with the fingerprint sensor</string>
+    <string name="custom_fp_error_vib_title">Fingerprint error vibration</string>
+    <string name="custom_fp_error_vib_summary">Vibrate when a fingerprint scan is not recognized</string>
+    <string name="custom_toast_app_icon_title">App icon on toasts</string>
+    <string name="custom_toast_app_icon_summary">Show the source app icon inside popup toast messages</string>
+    <string name="custom_incall_vibrate_connect_title">Vibrate on call answer</string>
+    <string name="custom_incall_vibrate_connect_summary">Vibrate when the other party answers an outgoing call</string>
+    <string name="custom_incall_vibrate_disconnect_title">Vibrate on call end</string>
+    <string name="custom_incall_vibrate_disconnect_summary">Vibrate when the remote party ends an active call</string>
 </resources>

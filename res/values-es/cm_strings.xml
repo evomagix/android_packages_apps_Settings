@@ -376,4 +376,27 @@
     <string name="custom_power_torch_summary">Mantener pulsado el botón de encendido con la pantalla apagada para activar la linterna</string>
     <string name="custom_screenshot_sound_title">Sonido de captura de pantalla</string>
     <string name="custom_screenshot_sound_summary">Reproducir sonido de obturador al realizar una captura de pantalla</string>
+
+    <!-- Round 2: Quick Pulldown, Battery Bar, Network Traffic, Animations, Haptics & Toast Icons -->
+    <string name="custom_quick_pulldown_title">Despliegue rápido de QS</string>
+    <string name="custom_battery_bar_title">Barra de batería superior</string>
+    <string name="custom_battery_bar_summary">Mostrar una línea fina de batería con color Monet en el borde superior de la pantalla</string>
+    <string name="custom_battery_bar_thickness_title">Grosor de barra de batería</string>
+    <string name="custom_net_traffic_title">Velocidad de red en barra</string>
+    <string name="custom_net_traffic_up">Subida</string>
+    <string name="custom_net_traffic_down">Bajada</string>
+    <string name="custom_net_traffic_both">Ambos</string>
+    <string name="custom_net_traffic_autohide_title">Ocultar velocidad sin tráfico</string>
+    <string name="custom_net_traffic_autohide_summary">Ocultar el indicador de red cuando no haya transferencia activa</string>
+    <string name="custom_anim_scale_title">Velocidad de animaciones</string>
+    <string name="custom_fp_success_vib_title">Vibrar al desbloquear con huella</string>
+    <string name="custom_fp_success_vib_summary">Confirmación háptica al reconocer la huella correctamente</string>
+    <string name="custom_fp_error_vib_title">Vibrar al fallar la huella</string>
+    <string name="custom_fp_error_vib_summary">Aviso háptico cuando no se reconoce la huella dactilar</string>
+    <string name="custom_toast_app_icon_title">Icono de app en avisos Toast</string>
+    <string name="custom_toast_app_icon_summary">Mostrar el icono de la aplicación que genera cada aviso emergente</string>
+    <string name="custom_incall_vibrate_connect_title">Vibrar al contestar llamada</string>
+    <string name="custom_incall_vibrate_connect_summary">Vibrar cuando la otra persona descuelga una llamada saliente</string>
+    <string name="custom_incall_vibrate_disconnect_title">Vibrar al colgar llamada</string>
+    <string name="custom_incall_vibrate_disconnect_summary">Vibrar cuando finaliza una llamada activa</string>
 </resources>

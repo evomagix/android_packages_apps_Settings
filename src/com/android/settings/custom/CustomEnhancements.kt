@@ -273,6 +273,7 @@ private fun CustomEnhancementsScreen(
     var qsHeaderBattery by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_battery", true)) }
     var qsHeaderDate by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_date", true)) }
     var qsDataUsage by remember { mutableStateOf(getSecureBool(context, "custom_qs_data_usage", true)) }
+    var quickPulldown by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN, 0).coerceIn(0, 2)) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
@@ -291,6 +292,11 @@ private fun CustomEnhancementsScreen(
     var lockMediaArtBlur by remember { mutableIntStateOf(getSecureInt(context, "custom_lockscreen_media_art_blur", 1).coerceIn(0, 2)) }
     var chargingPulse by remember { mutableStateOf(getSecureBool(context, "custom_charging_pulse", true)) }
     var scramblePin by remember { mutableStateOf(getSecureBool(context, "lockscreen_scramble_pin_layout", false)) }
+    var fpSuccessVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_success_vib", true)) }
+    var fpErrorVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_error_vib", true)) }
+    var toastAppIcon by remember { mutableStateOf(getSecureBool(context, "custom_toast_app_icon", true)) }
+    var incallVibConnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_connect", true)) }
+    var incallVibDisconnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_disconnect", true)) }
     var pocketMode by remember { mutableStateOf(getSecureBool(context, "custom_pocket_mode", false)) }
     var threeFingerScreenshot by remember { mutableStateOf(getSystemBool(context, Settings.System.THREE_FINGER_GESTURE, false)) }
     var doubleTapSleep by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, false)) }
@@ -658,7 +664,8 @@ private fun CustomEnhancementsScreen(
                 EnhancementCategory.QS,
                 "qs", "quick", "panel", "blur", "brillo", "brightness", "pill", "pildora",
                 "haptic", "tile", "media", "squiggly", "column", "shape", "forma", "opacity",
-                "opacidad", "header", "carrier", "battery", "date", "fecha", "data", "datos", "usage"
+                "opacidad", "header", "carrier", "battery", "date", "fecha", "data", "datos", "usage",
+                "pulldown", "despliegue", "lateral"
             )
         ) {
         item {
@@ -861,6 +868,26 @@ private fun CustomEnhancementsScreen(
                         putSecureBool(context, "custom_qs_data_usage", it)
                     }
                 )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_quick_pulldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_clock_right),
+                        stringResource(R.string.custom_clock_left),
+                    ),
+                    selectedIndex = quickPulldown,
+                    onSelect = { idx ->
+                        quickPulldown = idx
+                        LineageSettings.System.putIntForUser(
+                            context.contentResolver,
+                            LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN,
+                            idx,
+                            UserHandle.USER_CURRENT
+                        )
+                    }
+                )
             }
         }
         }
@@ -868,7 +895,8 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.LOOK,
                 "status", "barra", "battery", "bateria", "signal", "wifi", "icon",
-                "clock", "reloj", "seconds", "segundos", "weekday", "dia"
+                "clock", "reloj", "seconds", "segundos", "weekday", "dia",
+                "traffic", "trafico", "red", "velocidad", "network", "bar"
             )
         ) {
         item {
@@ -956,6 +984,74 @@ private fun CustomEnhancementsScreen(
                     summary = wifiLabel,
                     onClick = { activeDialog = ActiveDialog.WIFI_ICON }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_battery_bar_title),
+                    summary = stringResource(R.string.custom_battery_bar_summary),
+                    checked = batteryBar,
+                    onCheckedChange = {
+                        batteryBar = it
+                        putSystemBool(context, "custom_battery_bar", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = batteryBar,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_battery_bar_thickness_title),
+                            value = batteryBarThickness.toFloat(),
+                            valueRange = 1f..5f,
+                            step = 1,
+                            valueLabel = "${batteryBarThickness} dp",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(1, 5)
+                                batteryBarThickness = v
+                                putSystemInt(context, "custom_battery_bar_thickness", v)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_net_traffic_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_net_traffic_up),
+                        stringResource(R.string.custom_net_traffic_down),
+                        stringResource(R.string.custom_net_traffic_both),
+                    ),
+                    selectedIndex = netTrafficMode,
+                    onSelect = { idx ->
+                        netTrafficMode = idx
+                        putLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, idx)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = netTrafficMode != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_net_traffic_autohide_title),
+                            summary = stringResource(R.string.custom_net_traffic_autohide_summary),
+                            checked = netTrafficAutoHide,
+                            onCheckedChange = {
+                                netTrafficAutoHide = it
+                                putLineageSecureBool(context, LineageSettings.Secure.NETWORK_TRAFFIC_AUTOHIDE, it)
+                            }
+                        )
+                    }
+                }
             }
         }
         }
@@ -1251,6 +1347,28 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_fp_success_vib_title),
+                    summary = stringResource(R.string.custom_fp_success_vib_summary),
+                    checked = fpSuccessVib,
+                    onCheckedChange = {
+                        fpSuccessVib = it
+                        putSecureBool(context, "custom_fp_success_vib", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_fp_error_vib_title),
+                    summary = stringResource(R.string.custom_fp_error_vib_summary),
+                    checked = fpErrorVib,
+                    onCheckedChange = {
+                        fpErrorVib = it
+                        putSecureBool(context, "custom_fp_error_vib", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.DashboardCustomize,
                     title = stringResource(R.string.custom_smartspace_title),
                     summary = stringResource(R.string.custom_smartspace_summary),
@@ -1500,7 +1618,8 @@ private fun CustomEnhancementsScreen(
                 "autostart", "gamemode", "audio", "sensor", "usb", "clipboard", "portapapeles", "dim", "doze",
                 "bluetooth", "hotspot", "haptic", "monet", "chroma", "crt", "scale", "apagado",
                 "screen", "themed", "iconos", "navbar", "back", "atras", "linterna", "torch",
-                "captura", "screenshot", "sonido", "sound", "flotante", "headsup"
+                "captura", "screenshot", "sonido", "sound", "flotante", "headsup",
+                "anim", "velocidad", "toast", "llamada", "call", "vibrar"
             )
         ) {
         item {
@@ -1892,6 +2011,60 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         forceThemedIcons = it
                         putSecureBool(context, "custom_force_themed_icons", it)
+                    }
+                )
+                SectionDivider()
+                val animScales = listOf(0f, 0.5f, 0.75f, 1.0f)
+                val animScaleIdx = animScales.indices.minByOrNull { kotlin.math.abs(animScales[it] - animScale) } ?: 3
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_anim_scale_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "0.5x",
+                        "0.75x",
+                        "1.0x",
+                    ),
+                    selectedIndex = animScaleIdx,
+                    onSelect = { idx ->
+                        val v = animScales[idx]
+                        animScale = v
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_toast_app_icon_title),
+                    summary = stringResource(R.string.custom_toast_app_icon_summary),
+                    checked = toastAppIcon,
+                    onCheckedChange = {
+                        toastAppIcon = it
+                        putSecureBool(context, "custom_toast_app_icon", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_connect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_connect_summary),
+                    checked = incallVibConnect,
+                    onCheckedChange = {
+                        incallVibConnect = it
+                        putSecureBool(context, "custom_incall_vibrate_connect", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_disconnect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_disconnect_summary),
+                    checked = incallVibDisconnect,
+                    onCheckedChange = {
+                        incallVibDisconnect = it
+                        putSecureBool(context, "custom_incall_vibrate_disconnect", it)
                     }
                 )
             }
