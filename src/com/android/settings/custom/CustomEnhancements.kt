@@ -275,6 +275,36 @@ private fun CustomEnhancementsScreen(
         )
     }
     var proximityOnWake by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.PROXIMITY_ON_WAKE, false)) }
+    var sbClockChip by remember { mutableIntStateOf(getSecureInt(context, "custom_sb_clock_chip", 0).coerceIn(0, 3)) }
+    var sbColoredIcons by remember { mutableStateOf(getSecureBool(context, "custom_sb_colored_icons", false)) }
+    var wifiStandardIcon by remember { mutableStateOf(getSecureBool(context, "custom_wifi_standard_icon", false)) }
+    var privacyCam by remember { mutableStateOf(getSecureBool(context, "enable_camera_privacy_indicator", true)) }
+    var privacyLoc by remember { mutableStateOf(getSecureBool(context, "enable_location_privacy_indicator", true)) }
+    var privacyProj by remember { mutableStateOf(getSecureBool(context, "enable_projection_privacy_indicator", true)) }
+    var mediaTurbulence by remember { mutableStateOf(getSecureBool(context, "custom_media_turbulence", true)) }
+    var volumeTimeoutMs by remember { mutableIntStateOf(getSecureInt(context, Settings.Secure.VOLUME_DIALOG_DISMISS_TIMEOUT, 3000)) }
+    var adaptivePlayback by remember { mutableStateOf(getSecureBool(context, "custom_adaptive_playback_enabled", false)) }
+    var adaptivePlaybackTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_adaptive_playback_timeout_sec", 30)) }
+    var dt2sLockscreen by remember { mutableStateOf(getSecureBool(context, "custom_dt2s_lockscreen", false)) }
+    var unlockRipple by remember { mutableStateOf(getSecureBool(context, "custom_unlock_ripple_effect", true)) }
+    val lockPatternUtils = remember { com.android.internal.widget.LockPatternUtils(context) }
+    val canAutoPinConfirm = remember { runCatching { lockPatternUtils.getPinLength(UserHandle.myUserId()) >= 4 }.getOrDefault(false) }
+    var autoPinConfirm by remember { mutableStateOf(runCatching { lockPatternUtils.isAutoPinConfirmEnabled(UserHandle.myUserId()) }.getOrDefault(false)) }
+    var pulseEnabled by remember { mutableStateOf(getSecureBool(context, "custom_pulse_enabled", false)) }
+    var pulseColorMode by remember { mutableIntStateOf(getSecureInt(context, "custom_pulse_color_mode", 0).coerceIn(0, 3)) }
+    var pulseBars by remember { mutableIntStateOf(getSecureInt(context, "custom_pulse_bars", 28).coerceIn(16, 48)) }
+    var pulseRounded by remember { mutableStateOf(getSecureBool(context, "custom_pulse_rounded", true)) }
+    var notifAlphaShade by remember { mutableIntStateOf(getSecureInt(context, "custom_notif_row_alpha", 100).coerceIn(30, 100)) }
+    var notifAlphaLock by remember { mutableIntStateOf(getSecureInt(context, "custom_notif_row_alpha_lockscreen", 100).coerceIn(30, 100)) }
+    var notifKillApp by remember { mutableStateOf(getSecureBool(context, "custom_notif_guts_kill_app", false)) }
+    var compactHeadsUp by remember { mutableStateOf(getSecureBool(context, "custom_compact_heads_up", false)) }
+    var lessBoringHeadsUp by remember { mutableStateOf(getSecureBool(context, "custom_less_boring_heads_up", false)) }
+    var notifSoundVibScreenOn by remember { mutableStateOf(getSecureBool(context, "custom_notif_sound_vib_screen_on", true)) }
+    var showClipboardOverlay by remember { mutableStateOf(getSecureBool(context, "custom_show_clipboard_overlay", true)) }
+    var rotationButton by remember { mutableStateOf(getSecureBool(context, "custom_rotation_button", true)) }
+    var flashCallMode by remember { mutableIntStateOf(getSecureInt(context, "custom_flash_on_call_mode", 0).coerceIn(0, 3)) }
+    var flashCallIgnoreDnd by remember { mutableStateOf(getSecureBool(context, "custom_flash_on_call_ignore_dnd", false)) }
+    var flashCallRate by remember { mutableIntStateOf(getSecureInt(context, "custom_flash_on_call_rate", 2).coerceIn(1, 5)) }
     var qsBrightnessPill by remember { mutableStateOf(getSystemBool(context, "qs_brightness_pill", true)) }
     var edgeLighting by remember { mutableStateOf(getSecureBool(context, "custom_edge_lighting", true)) }
     var edgeStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_style", 0).coerceIn(0, 3)) }
@@ -787,6 +817,17 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_media_turbulence_title),
+                    summary = stringResource(R.string.custom_media_turbulence_summary),
+                    checked = mediaTurbulence,
+                    onCheckedChange = {
+                        mediaTurbulence = it
+                        putSecureBool(context, "custom_media_turbulence", it)
+                    }
+                )
+                SectionDivider()
                 if (qsBrightnessShowEntries.size in 2..3) {
                     SegmentedRow(
                         icon = Icons.Rounded.WbSunny,
@@ -1080,6 +1121,77 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_sb_clock_chip_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_sb_clock_chip_solid),
+                        stringResource(R.string.custom_sb_clock_chip_outline),
+                        stringResource(R.string.custom_sb_clock_chip_gradient),
+                    ),
+                    selectedIndex = sbClockChip,
+                    onSelect = { idx ->
+                        sbClockChip = idx
+                        putSecureInt(context, "custom_sb_clock_chip", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.ColorLens,
+                    title = stringResource(R.string.custom_sb_colored_icons_title),
+                    summary = stringResource(R.string.custom_sb_colored_icons_summary),
+                    checked = sbColoredIcons,
+                    onCheckedChange = {
+                        sbColoredIcons = it
+                        putSecureBool(context, "custom_sb_colored_icons", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = stringResource(R.string.custom_wifi_standard_icon_title),
+                    summary = stringResource(R.string.custom_wifi_standard_icon_summary),
+                    checked = wifiStandardIcon,
+                    onCheckedChange = {
+                        wifiStandardIcon = it
+                        putSecureBool(context, "custom_wifi_standard_icon", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_cam_title),
+                    summary = stringResource(R.string.custom_privacy_cam_summary),
+                    checked = privacyCam,
+                    onCheckedChange = {
+                        privacyCam = it
+                        putSecureBool(context, "enable_camera_privacy_indicator", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_loc_title),
+                    summary = stringResource(R.string.custom_privacy_loc_summary),
+                    checked = privacyLoc,
+                    onCheckedChange = {
+                        privacyLoc = it
+                        putSecureBool(context, "enable_location_privacy_indicator", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_proj_title),
+                    summary = stringResource(R.string.custom_privacy_proj_summary),
+                    checked = privacyProj,
+                    onCheckedChange = {
+                        privacyProj = it
+                        putSecureBool(context, "enable_projection_privacy_indicator", it)
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.BatteryChargingFull,
                     title = stringResource(R.string.custom_battery_percent_title),
@@ -1285,6 +1397,53 @@ private fun CustomEnhancementsScreen(
                         putSystemInt(context, Settings.System.VOLUME_KEY_CURSOR_CONTROL, idx)
                     }
                 )
+                SectionDivider()
+                val volTimeoutValues = listOf(1500, 3000, 5000, 7000)
+                val volTimeoutIndex = volTimeoutValues.indexOf(volumeTimeoutMs).let { if (it >= 0) it else 1 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_volume_timeout_title),
+                    options = listOf("1.5 s", "3 s", "5 s", "7 s"),
+                    selectedIndex = volTimeoutIndex,
+                    onSelect = { idx ->
+                        val ms = volTimeoutValues[idx]
+                        volumeTimeoutMs = ms
+                        putSecureInt(context, Settings.Secure.VOLUME_DIALOG_DISMISS_TIMEOUT, ms)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_adaptive_playback_title),
+                    summary = stringResource(R.string.custom_adaptive_playback_summary),
+                    checked = adaptivePlayback,
+                    onCheckedChange = {
+                        adaptivePlayback = it
+                        putSecureBool(context, "custom_adaptive_playback_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = adaptivePlayback,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        val apValues = listOf(30, 60, 120, 300)
+                        val apIndex = apValues.indexOf(adaptivePlaybackTimeout).let { if (it >= 0) it else 0 }
+                        SegmentedRow(
+                            icon = Icons.Rounded.Speed,
+                            title = stringResource(R.string.custom_adaptive_playback_timeout_title),
+                            options = listOf("30 s", "1 m", "2 m", "5 m"),
+                            selectedIndex = apIndex,
+                            onSelect = { idx ->
+                                val sec = apValues[idx]
+                                adaptivePlaybackTimeout = sec
+                                putSecureInt(context, "custom_adaptive_playback_timeout_sec", sec)
+                            }
+                        )
+                    }
+                }
             }
         }
         }
@@ -1546,6 +1705,105 @@ private fun CustomEnhancementsScreen(
                         putSecureBool(context, "lockscreen_scramble_pin_layout", it)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.LockOpen,
+                    title = stringResource(R.string.custom_auto_pin_confirm_title),
+                    summary = if (canAutoPinConfirm) {
+                        stringResource(R.string.custom_auto_pin_confirm_summary)
+                    } else {
+                        stringResource(R.string.custom_auto_pin_confirm_unavailable)
+                    },
+                    checked = autoPinConfirm && canAutoPinConfirm,
+                    onCheckedChange = {
+                        if (canAutoPinConfirm) {
+                            autoPinConfirm = it
+                            runCatching { lockPatternUtils.setAutoPinConfirm(it, UserHandle.myUserId()) }
+                        }
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_dt2s_lockscreen_title),
+                    summary = stringResource(R.string.custom_dt2s_lockscreen_summary),
+                    checked = dt2sLockscreen,
+                    onCheckedChange = {
+                        dt2sLockscreen = it
+                        putSecureBool(context, "custom_dt2s_lockscreen", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_unlock_ripple_title),
+                    summary = stringResource(R.string.custom_unlock_ripple_summary),
+                    checked = unlockRipple,
+                    onCheckedChange = {
+                        unlockRipple = it
+                        putSecureBool(context, "custom_unlock_ripple_effect", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_pulse_title),
+                    summary = stringResource(R.string.custom_pulse_summary),
+                    checked = pulseEnabled,
+                    onCheckedChange = {
+                        pulseEnabled = it
+                        putSecureBool(context, "custom_pulse_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = pulseEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.ColorLens,
+                            title = stringResource(R.string.custom_pulse_color_title),
+                            options = listOf(
+                                stringResource(R.string.custom_edge_style_monet),
+                                stringResource(R.string.custom_edge_style_rainbow),
+                                stringResource(R.string.custom_edge_style_neon),
+                                stringResource(R.string.custom_edge_style_white),
+                            ),
+                            selectedIndex = pulseColorMode,
+                            onSelect = { idx ->
+                                pulseColorMode = idx
+                                putSecureInt(context, "custom_pulse_color_mode", idx)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_pulse_bars_title),
+                            value = pulseBars.toFloat(),
+                            valueRange = 16f..48f,
+                            step = 4,
+                            valueLabel = "$pulseBars",
+                            onValueChange = {
+                                val v = ((it / 4f).toInt() * 4).coerceIn(16, 48)
+                                pulseBars = v
+                                putSecureInt(context, "custom_pulse_bars", v)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = stringResource(R.string.custom_pulse_rounded_title),
+                            summary = stringResource(R.string.custom_pulse_rounded_summary),
+                            checked = pulseRounded,
+                            onCheckedChange = {
+                                pulseRounded = it
+                                putSecureBool(context, "custom_pulse_rounded", it)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
@@ -2193,6 +2451,149 @@ private fun CustomEnhancementsScreen(
                         putSecureBool(context, "custom_headsup_block_landscape", it)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DynamicFeed,
+                    title = stringResource(R.string.custom_less_boring_headsup_title),
+                    summary = stringResource(R.string.custom_less_boring_headsup_summary),
+                    checked = lessBoringHeadsUp,
+                    onCheckedChange = {
+                        lessBoringHeadsUp = it
+                        putSecureBool(context, "custom_less_boring_heads_up", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_compact_headsup_title),
+                    summary = stringResource(R.string.custom_compact_headsup_summary),
+                    checked = compactHeadsUp,
+                    onCheckedChange = {
+                        compactHeadsUp = it
+                        putSecureBool(context, "custom_compact_heads_up", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_notif_screen_on_title),
+                    summary = stringResource(R.string.custom_notif_screen_on_summary),
+                    checked = notifSoundVibScreenOn,
+                    onCheckedChange = {
+                        notifSoundVibScreenOn = it
+                        putSecureBool(context, "custom_notif_sound_vib_screen_on", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_notif_kill_app_title),
+                    summary = stringResource(R.string.custom_notif_kill_app_summary),
+                    checked = notifKillApp,
+                    onCheckedChange = {
+                        notifKillApp = it
+                        putSecureBool(context, "custom_notif_guts_kill_app", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_notif_alpha_shade_title),
+                    value = notifAlphaShade.toFloat(),
+                    valueRange = 30f..100f,
+                    step = 5,
+                    valueLabel = "${notifAlphaShade}%",
+                    onValueChange = {
+                        val v = ((it / 5f).toInt() * 5).coerceIn(30, 100)
+                        notifAlphaShade = v
+                        putSecureInt(context, "custom_notif_row_alpha", v)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_notif_alpha_lock_title),
+                    value = notifAlphaLock.toFloat(),
+                    valueRange = 30f..100f,
+                    step = 5,
+                    valueLabel = "${notifAlphaLock}%",
+                    onValueChange = {
+                        val v = ((it / 5f).toInt() * 5).coerceIn(30, 100)
+                        notifAlphaLock = v
+                        putSecureInt(context, "custom_notif_row_alpha_lockscreen", v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_show_clipboard_overlay_title),
+                    summary = stringResource(R.string.custom_show_clipboard_overlay_summary),
+                    checked = showClipboardOverlay,
+                    onCheckedChange = {
+                        showClipboardOverlay = it
+                        putSecureBool(context, "custom_show_clipboard_overlay", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_rotation_button_title),
+                    summary = stringResource(R.string.custom_rotation_button_summary),
+                    checked = rotationButton,
+                    onCheckedChange = {
+                        rotationButton = it
+                        putSecureBool(context, "custom_rotation_button", it)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_flash_call_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_flash_call_ringer),
+                        stringResource(R.string.custom_flash_call_silent),
+                        stringResource(R.string.custom_flash_call_always),
+                    ),
+                    selectedIndex = flashCallMode,
+                    onSelect = { idx ->
+                        flashCallMode = idx
+                        putSecureInt(context, "custom_flash_on_call_mode", idx)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = flashCallMode != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Shield,
+                            title = stringResource(R.string.custom_flash_call_ignore_dnd_title),
+                            summary = stringResource(R.string.custom_flash_call_ignore_dnd_summary),
+                            checked = flashCallIgnoreDnd,
+                            onCheckedChange = {
+                                flashCallIgnoreDnd = it
+                                putSecureBool(context, "custom_flash_on_call_ignore_dnd", it)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Speed,
+                            title = stringResource(R.string.custom_flash_call_rate_title),
+                            value = flashCallRate.toFloat(),
+                            valueRange = 1f..5f,
+                            step = 1,
+                            valueLabel = "$flashCallRate Hz",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(1, 5)
+                                flashCallRate = v
+                                putSecureInt(context, "custom_flash_on_call_rate", v)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 val notifCooldownOptions = listOf(0, 10, 30, 60)
                 val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }

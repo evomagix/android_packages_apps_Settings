@@ -425,4 +425,65 @@
     <string name="custom_power_end_call_summary">Press the power button during an active call to hang up</string>
     <string name="custom_proximity_wake_title">Check proximity before waking</string>
     <string name="custom_proximity_wake_summary">Prevent accidental screen wake-ups when the proximity sensor is covered</string>
+
+    <!-- crDroid / PixelOS Extended CustomOS Controls -->
+    <string name="custom_sb_clock_chip_title">Clock background chip</string>
+    <string name="custom_sb_clock_chip_solid">Solid</string>
+    <string name="custom_sb_clock_chip_outline">Outline</string>
+    <string name="custom_sb_clock_chip_gradient">Gradient</string>
+    <string name="custom_sb_colored_icons_title">Colored notification icons</string>
+    <string name="custom_sb_colored_icons_summary">Use full-color app icons in the status bar instead of monochrome silhouettes</string>
+    <string name="custom_wifi_standard_icon_title">Wi-Fi standard badge</string>
+    <string name="custom_wifi_standard_icon_summary">Display the Wi-Fi generation (4/5/6/7) next to the signal icon</string>
+    <string name="custom_privacy_cam_title">Camera &amp; mic privacy indicator</string>
+    <string name="custom_privacy_cam_summary">Show the green indicator when apps access camera or microphone</string>
+    <string name="custom_privacy_loc_title">Location privacy indicator</string>
+    <string name="custom_privacy_loc_summary">Show the indicator when apps access your location</string>
+    <string name="custom_privacy_proj_title">Screen cast privacy indicator</string>
+    <string name="custom_privacy_proj_summary">Show the indicator during screen recording or casting</string>
+
+    <string name="custom_media_turbulence_title">Media player turbulence effect</string>
+    <string name="custom_media_turbulence_summary">Animated shimmer ripple when playing or switching media tracks</string>
+    <string name="custom_volume_timeout_title">Volume dialog timeout</string>
+    <string name="custom_adaptive_playback_title">Adaptive playback</string>
+    <string name="custom_adaptive_playback_summary">Pause media when volume is muted and auto-resume when turned back up</string>
+    <string name="custom_adaptive_playback_timeout_title">Adaptive playback resume window</string>
+
+    <string name="custom_dt2s_lockscreen_title">Double-tap lockscreen to sleep</string>
+    <string name="custom_dt2s_lockscreen_summary">Double-tap empty areas on the lockscreen to turn off the display</string>
+    <string name="custom_unlock_ripple_title">Unlock ripple effect</string>
+    <string name="custom_unlock_ripple_summary">Show expanding light ripple animation on biometric unlock</string>
+    <string name="custom_auto_pin_confirm_title">Auto-confirm PIN (4+ digits)</string>
+    <string name="custom_auto_pin_confirm_summary">Unlock immediately without pressing Enter when entering a 4+ digit PIN</string>
+    <string name="custom_auto_pin_confirm_unavailable">Set a PIN of at least 4 digits in Screen lock first</string>
+
+    <string name="custom_pulse_title">Lockscreen audio visualizer (Pulse)</string>
+    <string name="custom_pulse_summary">Real-time FFT equalizer bars at the bottom of the lockscreen during playback</string>
+    <string name="custom_pulse_color_title">Pulse bar color</string>
+    <string name="custom_pulse_bars_title">Pulse bar count</string>
+    <string name="custom_pulse_rounded_title">Rounded Pulse bars</string>
+    <string name="custom_pulse_rounded_summary">Use smooth pill-shaped equalizer bars</string>
+
+    <string name="custom_notif_alpha_shade_title">Notification opacity (shade)</string>
+    <string name="custom_notif_alpha_lock_title">Notification opacity (lockscreen)</string>
+    <string name="custom_notif_kill_app_title">Force-stop button in notifications</string>
+    <string name="custom_notif_kill_app_summary">Add a quick force-stop button when long-pressing a notification</string>
+    <string name="custom_compact_headsup_title">Compact heads-up notifications</string>
+    <string name="custom_compact_headsup_summary">Always use sleek single-line floating notification banners</string>
+    <string name="custom_less_boring_headsup_title">Smart (Less Boring) heads-up</string>
+    <string name="custom_less_boring_headsup_summary">Only show floating banners for calls, alarms, and messaging apps</string>
+    <string name="custom_notif_screen_on_title">Alert sound &amp; vibration when screen on</string>
+    <string name="custom_notif_screen_on_summary">Disable to silence non-urgent notification sounds while using your phone</string>
+    <string name="custom_show_clipboard_overlay_title">Clipboard preview overlay</string>
+    <string name="custom_show_clipboard_overlay_summary">Show floating editor popup in the bottom corner after copying text</string>
+    <string name="custom_rotation_button_title">Floating rotation button</string>
+    <string name="custom_rotation_button_summary">Show temporary rotate button in the corner when auto-rotate is off</string>
+
+    <string name="custom_flash_call_title">Flashlight blink on incoming call</string>
+    <string name="custom_flash_call_ringer">Ringer</string>
+    <string name="custom_flash_call_silent">Silent</string>
+    <string name="custom_flash_call_always">Always</string>
+    <string name="custom_flash_call_ignore_dnd_title">Blink even in Do Not Disturb</string>
+    <string name="custom_flash_call_ignore_dnd_summary">Allow incoming call flash blinking while Do Not Disturb is active</string>
+    <string name="custom_flash_call_rate_title">Flash blink speed</string>
 </resources>

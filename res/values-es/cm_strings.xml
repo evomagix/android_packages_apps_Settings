@@ -457,4 +457,65 @@
     <string name="custom_power_end_call_summary">Pulsar el botón de encendido durante una llamada activa para colgar</string>
     <string name="custom_proximity_wake_title">Comprobar proximidad al despertar</string>
     <string name="custom_proximity_wake_summary">Evitar encendidos accidentales de pantalla cuando el sensor está cubierto</string>
+
+    <!-- crDroid / PixelOS Extended CustomOS Controls -->
+    <string name="custom_sb_clock_chip_title">Chip de fondo en el reloj</string>
+    <string name="custom_sb_clock_chip_solid">Sólido</string>
+    <string name="custom_sb_clock_chip_outline">Contorno</string>
+    <string name="custom_sb_clock_chip_gradient">Degradado</string>
+    <string name="custom_sb_colored_icons_title">Iconos de notificación a color</string>
+    <string name="custom_sb_colored_icons_summary">Mostrar iconos reales a color de las apps en la barra de estado</string>
+    <string name="custom_wifi_standard_icon_title">Indicador de estándar Wi-Fi</string>
+    <string name="custom_wifi_standard_icon_summary">Mostrar la generación Wi-Fi (4/5/6/7) junto al icono de señal</string>
+    <string name="custom_privacy_cam_title">Indicador de cámara y micrófono</string>
+    <string name="custom_privacy_cam_summary">Mostrar el punto verde cuando una app accede a cámara o micrófono</string>
+    <string name="custom_privacy_loc_title">Indicador de ubicación</string>
+    <string name="custom_privacy_loc_summary">Mostrar el indicador cuando una app accede a tu ubicación</string>
+    <string name="custom_privacy_proj_title">Indicador de grabación/emisión</string>
+    <string name="custom_privacy_proj_summary">Mostrar el indicador al grabar o emitir pantalla</string>
+
+    <string name="custom_media_turbulence_title">Efecto turbulencia en reproductor</string>
+    <string name="custom_media_turbulence_summary">Animación brillante al reproducir o cambiar de pista multimedia</string>
+    <string name="custom_volume_timeout_title">Tiempo de cierre del panel volumen</string>
+    <string name="custom_adaptive_playback_title">Reproducción adaptativa</string>
+    <string name="custom_adaptive_playback_summary">Pausar música al silenciar y reanudar sola al subir el volumen</string>
+    <string name="custom_adaptive_playback_timeout_title">Ventana de reanudación adaptativa</string>
+
+    <string name="custom_dt2s_lockscreen_title">Doble toque en pantalla bloqueo</string>
+    <string name="custom_dt2s_lockscreen_summary">Tocar dos veces en una zona vacía del bloqueo para apagar la pantalla</string>
+    <string name="custom_unlock_ripple_title">Efecto onda al desbloquear</string>
+    <string name="custom_unlock_ripple_summary">Mostrar la animación de onda luminosa tras desbloqueo biométrico</string>
+    <string name="custom_auto_pin_confirm_title">Auto-confirmar PIN (4+ dígitos)</string>
+    <string name="custom_auto_pin_confirm_summary">Desbloquear al instante sin pulsar Intro con PIN de 4 o más dígitos</string>
+    <string name="custom_auto_pin_confirm_unavailable">Configura primero un PIN de al menos 4 dígitos en Bloqueo de pantalla</string>
+
+    <string name="custom_pulse_title">Visualizador de audio Pulse</string>
+    <string name="custom_pulse_summary">Barras de ecualizador FFT en vivo al pie de la pantalla de bloqueo</string>
+    <string name="custom_pulse_color_title">Color de barras Pulse</string>
+    <string name="custom_pulse_bars_title">Número de barras Pulse</string>
+    <string name="custom_pulse_rounded_title">Barras Pulse redondeadas</string>
+    <string name="custom_pulse_rounded_summary">Usar barras con bordes en cápsula suavizada</string>
+
+    <string name="custom_notif_alpha_shade_title">Opacidad de notificaciones (panel)</string>
+    <string name="custom_notif_alpha_lock_title">Opacidad de notificaciones (bloqueo)</string>
+    <string name="custom_notif_kill_app_title">Botón forzar cierre en notificación</string>
+    <string name="custom_notif_kill_app_summary">Añadir botón rápido para detener la app al mantener pulsada una notificación</string>
+    <string name="custom_compact_headsup_title">Heads-Up compactos siempre</string>
+    <string name="custom_compact_headsup_summary">Usar siempre banners flotantes minimalistas de una línea</string>
+    <string name="custom_less_boring_headsup_title">Heads-Up inteligentes</string>
+    <string name="custom_less_boring_headsup_summary">Mostrar banners flotantes solo para llamadas, alarmas y mensajería</string>
+    <string name="custom_notif_screen_on_title">Sonido/vibración con pantalla activa</string>
+    <string name="custom_notif_screen_on_summary">Desactívalo para silenciar avisos no urgentes mientras usas el móvil</string>
+    <string name="custom_show_clipboard_overlay_title">Ventana flotante de portapapeles</string>
+    <string name="custom_show_clipboard_overlay_summary">Mostrar la vista previa flotante inferior al copiar texto</string>
+    <string name="custom_rotation_button_title">Botón flotante de rotación</string>
+    <string name="custom_rotation_button_summary">Mostrar botón temporal para girar pantalla con la auto-rotación desactivada</string>
+
+    <string name="custom_flash_call_title">Flash LED en llamadas entrantes</string>
+    <string name="custom_flash_call_ringer">Timbre</string>
+    <string name="custom_flash_call_silent">Silencio</string>
+    <string name="custom_flash_call_always">Siempre</string>
+    <string name="custom_flash_call_ignore_dnd_title">Parpadear también en No Molestar</string>
+    <string name="custom_flash_call_ignore_dnd_summary">Permitir el parpadeo del flash aunque No Molestar esté activado</string>
+    <string name="custom_flash_call_rate_title">Velocidad de parpadeo del flash</string>
 </resources>
