@@ -19,6 +19,7 @@
             android:layout_marginTop="-4dp"
             android:orientation="vertical">
 
+            <!-- CustomOS Expressive Hero Banner -->
             <LinearLayout
                 android:id="@+id/custom_hero_card"
                 android:layout_width="match_parent"
@@ -26,7 +27,7 @@
                 android:layout_marginStart="?android:attr/listPreferredItemPaddingStart"
                 android:layout_marginEnd="?android:attr/listPreferredItemPaddingEnd"
                 android:layout_marginTop="8dp"
-                android:layout_marginBottom="12dp"
+                android:layout_marginBottom="10dp"
                 android:padding="18dp"
                 android:orientation="vertical"
                 android:background="@drawable/bg_expressive_hero_card"
@@ -40,16 +41,16 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
-                        android:layout_width="46dp"
-                        android:layout_height="46dp"
-                        android:background="@drawable/bg_hero_stat_pill">
+                        android:layout_width="44dp"
+                        android:layout_height="44dp"
+                        android:background="@drawable/bg_hero_emblem_badge">
 
                         <ImageView
-                            android:layout_width="26dp"
-                            android:layout_height="26dp"
+                            android:layout_width="24dp"
+                            android:layout_height="24dp"
                             android:layout_gravity="center"
                             android:src="@drawable/ic_homepage_custom"
-                            android:tint="@color/settingslib_materialColorPrimary"
+                            android:tint="@color/settingslib_materialColorOnPrimary"
                             android:contentDescription="@null" />
                     </FrameLayout>
 
@@ -66,6 +67,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/custom_enhancements_title"
                             android:textAppearance="@style/TextAppearance.SettingsLib.TitleMedium"
+                            android:fontFamily="sans-serif-medium"
                             android:textColor="@color/settingslib_materialColorOnPrimaryContainer" />
 
                         <TextView
@@ -75,16 +77,16 @@
                             android:layout_marginTop="2dp"
                             android:textAppearance="?android:attr/textAppearanceSmall"
                             android:textColor="@color/settingslib_materialColorOnPrimaryContainer"
-                            android:alpha="0.85" />
+                            android:alpha="0.82" />
                     </LinearLayout>
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="20dp"
+                        android:layout_height="20dp"
                         android:layout_marginStart="8dp"
                         android:src="@drawable/ic_chevron_right_24dp"
                         android:tint="@color/settingslib_materialColorOnPrimaryContainer"
-                        android:alpha="0.8"
+                        android:alpha="0.75"
                         android:contentDescription="@null" />
                 </LinearLayout>
 
@@ -101,12 +103,14 @@
                         android:layout_weight="1"
                         android:layout_marginEnd="6dp"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
+                        android:paddingVertical="7dp"
                         android:gravity="center"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:textColor="@color/settingslib_materialColorOnSurface"
                         android:background="@drawable/bg_hero_stat_pill" />
 
@@ -117,14 +121,184 @@
                         android:layout_weight="1"
                         android:layout_marginStart="6dp"
                         android:paddingHorizontal="10dp"
-                        android:paddingVertical="6dp"
+                        android:paddingVertical="7dp"
                         android:gravity="center"
                         android:maxLines="1"
                         android:ellipsize="end"
                         android:textSize="12sp"
                         android:fontFamily="sans-serif-medium"
+                        android:clickable="true"
+                        android:focusable="true"
                         android:textColor="@color/settingslib_materialColorOnSurface"
                         android:background="@drawable/bg_hero_stat_pill" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <!-- 4-Tile Expressive Quick Access Bento Row -->
+            <LinearLayout
+                android:id="@+id/custom_quick_bento_row"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="?android:attr/listPreferredItemPaddingStart"
+                android:layout_marginEnd="?android:attr/listPreferredItemPaddingEnd"
+                android:layout_marginBottom="10dp"
+                android:baselineAligned="false"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:id="@+id/quick_tile_network"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginEnd="4dp"
+                    android:paddingVertical="12dp"
+                    android:paddingHorizontal="6dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_settings_bento_tile">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_homepage_icon_container">
+                        <ImageView
+                            android:layout_width="19dp"
+                            android:layout_height="19dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_settings_wireless_filled"
+                            android:tint="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textSize="11.5sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/settings_quick_network"
+                        android:textColor="@color/settingslib_text_color_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/quick_tile_bt"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="4dp"
+                    android:paddingVertical="12dp"
+                    android:paddingHorizontal="6dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_settings_bento_tile">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_homepage_icon_container">
+                        <ImageView
+                            android:layout_width="19dp"
+                            android:layout_height="19dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_devices_other_filled"
+                            android:tint="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textSize="11.5sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/settings_quick_bt"
+                        android:textColor="@color/settingslib_text_color_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/quick_tile_display"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginHorizontal="4dp"
+                    android:paddingVertical="12dp"
+                    android:paddingHorizontal="6dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_settings_bento_tile">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_homepage_icon_container">
+                        <ImageView
+                            android:layout_width="19dp"
+                            android:layout_height="19dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_settings_display_filled"
+                            android:tint="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textSize="11.5sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/settings_quick_display"
+                        android:textColor="@color/settingslib_text_color_primary" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:id="@+id/quick_tile_style"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:layout_marginStart="4dp"
+                    android:paddingVertical="12dp"
+                    android:paddingHorizontal="6dp"
+                    android:gravity="center"
+                    android:orientation="vertical"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:background="@drawable/bg_settings_bento_tile">
+
+                    <FrameLayout
+                        android:layout_width="36dp"
+                        android:layout_height="36dp"
+                        android:background="@drawable/bg_homepage_icon_container">
+                        <ImageView
+                            android:layout_width="19dp"
+                            android:layout_height="19dp"
+                            android:layout_gravity="center"
+                            android:src="@drawable/ic_settings_wallpaper_filled"
+                            android:tint="@color/settingslib_materialColorOnSecondaryContainer"
+                            android:contentDescription="@null" />
+                    </FrameLayout>
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="6dp"
+                        android:maxLines="1"
+                        android:ellipsize="end"
+                        android:textSize="11.5sp"
+                        android:fontFamily="sans-serif-medium"
+                        android:text="@string/settings_quick_style"
+                        android:textColor="@color/settingslib_text_color_primary" />
                 </LinearLayout>
             </LinearLayout>
 

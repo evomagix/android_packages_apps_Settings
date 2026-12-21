@@ -486,4 +486,16 @@
     <string name="custom_flash_call_ignore_dnd_title">Blink even in Do Not Disturb</string>
     <string name="custom_flash_call_ignore_dnd_summary">Allow incoming call flash blinking while Do Not Disturb is active</string>
     <string name="custom_flash_call_rate_title">Flash blink speed</string>
+
+    <!-- Settings Homepage Expressive Redesign -->
+    <string name="settings_hero_battery_pill">Battery: %1$d%%</string>
+    <string name="settings_quick_network">Network</string>
+    <string name="settings_quick_bt">Bluetooth</string>
+    <string name="settings_quick_display">Display</string>
+    <string name="settings_quick_style">Style</string>
+    <string name="settings_cat_connectivity">Connectivity</string>
+    <string name="settings_cat_personalize">Display, sound &amp; apps</string>
+    <string name="settings_cat_device_system">Device &amp; system</string>
+    <string name="settings_cat_security_privacy">Security &amp; privacy</string>
+    <string name="settings_cat_accessibility_support">Accessibility &amp; help</string>
 </resources>

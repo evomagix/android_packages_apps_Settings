@@ -187,7 +187,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         if (heroCard == null) return;
         TextView subtitle = findViewById(R.id.custom_hero_subtitle);
         if (subtitle != null) {
-            subtitle.setText(Build.MODEL + " • Android " + Build.VERSION.RELEASE);
+            subtitle.setText(Build.MODEL + " • CustomOS " + Build.VERSION.RELEASE);
         }
         TextView ramPill = findViewById(R.id.custom_hero_ram_pill);
         if (ramPill != null) {
@@ -199,6 +199,10 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                 String total = android.text.format.Formatter.formatShortFileSize(this, mi.totalMem);
                 ramPill.setText("RAM: " + avail + " / " + total);
             }
+            ramPill.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.deviceinfo.StorageDashboardFragment")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
         }
         TextView batPill = findViewById(R.id.custom_hero_battery_pill);
         if (batPill != null) {
@@ -207,10 +211,14 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     ? bm.getIntProperty(android.os.BatteryManager.BATTERY_PROPERTY_CAPACITY)
                     : -1;
             if (pct >= 0) {
-                batPill.setText("Batería: " + pct + "%");
+                batPill.setText(getString(R.string.settings_hero_battery_pill, pct));
             } else {
                 batPill.setVisibility(View.GONE);
             }
+            batPill.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.fuelgauge.batteryusage.PowerUsageSummary")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
         }
         View avatarBtn = findViewById(R.id.search_bar_avatar_container);
         if (avatarBtn != null) {
@@ -223,6 +231,45 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                 .setDestination(CustomEnhancements.class.getName())
                 .setSourceMetricsCategory(0)
                 .launch());
+
+        View quickNet = findViewById(R.id.quick_tile_network);
+        if (quickNet != null) {
+            quickNet.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.network.NetworkDashboardFragment")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
+        }
+        View quickBt = findViewById(R.id.quick_tile_bt);
+        if (quickBt != null) {
+            quickBt.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.connecteddevice.ConnectedDeviceDashboardFragment")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
+        }
+        View quickDisplay = findViewById(R.id.quick_tile_display);
+        if (quickDisplay != null) {
+            quickDisplay.setOnClickListener(v -> new SubSettingLauncher(this)
+                    .setDestination("com.android.settings.DisplaySettings")
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch());
+        }
+        View quickStyle = findViewById(R.id.quick_tile_style);
+        if (quickStyle != null) {
+            quickStyle.setOnClickListener(v -> {
+                try {
+                    com.android.settings.display.TopLevelWallpaperPreferenceController wpCtrl =
+                            new com.android.settings.display.TopLevelWallpaperPreferenceController(
+                                    this, "top_level_wallpaper");
+                    Intent wpIntent = new Intent().setComponent(wpCtrl.getComponentName());
+                    startActivity(wpIntent);
+                } catch (Throwable ignored) {
+                    new SubSettingLauncher(this)
+                            .setDestination("com.android.settings.DisplaySettings")
+                            .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                            .launch();
+                }
+            });
+        }
     }
 
     @Override

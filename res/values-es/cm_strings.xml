@@ -518,4 +518,16 @@
     <string name="custom_flash_call_ignore_dnd_title">Parpadear también en No Molestar</string>
     <string name="custom_flash_call_ignore_dnd_summary">Permitir el parpadeo del flash aunque No Molestar esté activado</string>
     <string name="custom_flash_call_rate_title">Velocidad de parpadeo del flash</string>
+
+    <!-- Settings Homepage Expressive Redesign -->
+    <string name="settings_hero_battery_pill">Batería: %1$d%%</string>
+    <string name="settings_quick_network">Red</string>
+    <string name="settings_quick_bt">Bluetooth</string>
+    <string name="settings_quick_display">Pantalla</string>
+    <string name="settings_quick_style">Estilo</string>
+    <string name="settings_cat_connectivity">Conectividad</string>
+    <string name="settings_cat_personalize">Pantalla, sonido y apps</string>
+    <string name="settings_cat_device_system">Dispositivo y sistema</string>
+    <string name="settings_cat_security_privacy">Seguridad y privacidad</string>
+    <string name="settings_cat_accessibility_support">Accesibilidad y ayuda</string>
 </resources>

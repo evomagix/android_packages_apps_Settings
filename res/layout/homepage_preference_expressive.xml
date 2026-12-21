@@ -21,13 +21,13 @@
     android:layout_height="wrap_content"
     android:paddingStart="?android:attr/listPreferredItemPaddingStart"
     android:paddingEnd="?android:attr/listPreferredItemPaddingEnd"
-    android:minHeight="76dp"
+    android:minHeight="68dp"
     android:gravity="center_vertical"
     android:background="?android:attr/selectableItemBackground"
     android:clipToPadding="false"
     android:baselineAligned="false">
 
-        <LinearLayout
+    <LinearLayout
         android:id="@+id/icon_frame"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -37,14 +37,14 @@
 
         <FrameLayout
             android:id="@+id/homepage_icon_container"
-            android:layout_width="42dp"
-            android:layout_height="42dp"
+            android:layout_width="38dp"
+            android:layout_height="38dp"
             android:background="@drawable/bg_homepage_icon_container">
 
             <androidx.preference.internal.PreferenceImageView
                 android:id="@android:id/icon"
-                android:layout_width="22dp"
-                android:layout_height="22dp"
+                android:layout_width="20dp"
+                android:layout_height="20dp"
                 android:layout_gravity="center"
                 android:scaleType="fitCenter"
                 android:tint="@color/settingslib_materialColorOnSecondaryContainer" />
@@ -57,10 +57,10 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="1"
-        android:paddingTop="16dp"
-        android:paddingBottom="16dp"
+        android:paddingTop="13dp"
+        android:paddingBottom="13dp"
         android:paddingStart="@dimen/homepage_preference_text_padding_start_expressive"
-        android:paddingEnd="16dp">
+        android:paddingEnd="10dp">
 
         <TextView
             android:id="@android:id/title"
@@ -83,7 +83,8 @@
             android:textAlignment="viewStart"
             android:textAppearance="?android:attr/textAppearanceSmall"
             android:textColor="@color/settingslib_text_color_secondary"
-            android:maxLines="4"
+            android:maxLines="2"
+            android:ellipsize="end"
             style="@style/PreferenceSummaryTextStyle"/>
     </RelativeLayout>
 
@@ -95,7 +96,7 @@
         android:layout_height="wrap_content"
         android:visibility="gone"
         android:layout_gravity="center|end"
-        android:layout_marginEnd="16dp">
+        android:layout_marginEnd="8dp">
 
         <ImageView
             android:id="@+id/alert_unnumbered"
@@ -135,4 +136,13 @@
         </FrameLayout>
 
     </FrameLayout>
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_marginEnd="14dp"
+        android:alpha="0.40"
+        android:contentDescription="@null"
+        android:src="@drawable/ic_chevron_right_24dp"
+        android:tint="@color/settingslib_text_color_secondary" />
 </LinearLayout>
