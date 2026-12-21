@@ -399,4 +399,33 @@
     <string name="custom_incall_vibrate_connect_summary">Vibrar cuando la otra persona descuelga una llamada saliente</string>
     <string name="custom_incall_vibrate_disconnect_title">Vibrar al colgar llamada</string>
     <string name="custom_incall_vibrate_disconnect_summary">Vibrar cuando finaliza una llamada activa</string>
+
+    <!-- Round 3: Edge Lighting Pro, Icon Tuner, SB Logo, Screen-Off UDFPS, Wake-on-Plug, Adv Reboot, Flip-to-DND, Notif Cooldown -->
+    <string name="custom_edge_style_title">Color de iluminación de bordes</string>
+    <string name="custom_edge_style_monet">Monet</string>
+    <string name="custom_edge_style_rainbow">Arcoíris</string>
+    <string name="custom_edge_style_neon">Neón</string>
+    <string name="custom_edge_style_white">Blanco</string>
+    <string name="custom_edge_width_title">Grosor del borde luminoso</string>
+    <string name="custom_edge_preview_title">Probar efecto ahora</string>
+    <string name="custom_edge_preview_summary">Lanzar una vista previa en vivo de la iluminación de bordes</string>
+    <string name="custom_sb_icon_tuner_title">Gestor de iconos de barra de estado</string>
+    <string name="custom_sb_icon_tuner_summary">Mostrar u ocultar iconos concretos (Bluetooth, Alarma, VPN, NFC…)</string>
+    <string name="custom_sb_logo_title">Emblema en la barra de estado</string>
+    <string name="custom_sb_logo_customos">CustomOS</string>
+    <string name="custom_sb_logo_bolt">Rayo</string>
+    <string name="custom_sb_logo_android">Android</string>
+    <string name="custom_sb_logo_accent_title">Color Monet en el emblema</string>
+    <string name="custom_sb_logo_accent_summary">Pintar el logo con el acento Monet en lugar del color de la barra</string>
+    <string name="custom_screen_off_udfps_title">Huella con pantalla apagada</string>
+    <string name="custom_screen_off_udfps_summary">Desbloquear directamente con el lector ultrasónico sin encender la pantalla</string>
+    <string name="custom_wake_on_plug_title">Encender pantalla al cargar</string>
+    <string name="custom_wake_on_plug_summary">Despertar la pantalla al conectar o desconectar el cargador USB-C</string>
+    <string name="custom_advanced_reboot_title">Menú de reinicio avanzado</string>
+    <string name="custom_advanced_reboot_summary">Añadir opciones de Recovery, Bootloader y SystemUI al menú de apagado</string>
+    <string name="custom_flip_to_dnd_title">Girar boca abajo para No Molestar</string>
+    <string name="custom_flip_to_dnd_summary">Activar No Molestar automáticamente al colocar el teléfono boca abajo</string>
+    <string name="custom_notif_cooldown_title">Anti-spam sonoro por app</string>
+    <string name="custom_no_media_ducking_title">No atenuar música con avisos</string>
+    <string name="custom_no_media_ducking_summary">Mantener el volumen de la música sin bajarlo cuando llega una notificación</string>
 </resources>

@@ -368,4 +368,33 @@
     <string name="custom_incall_vibrate_connect_summary">Vibrate when the other party answers an outgoing call</string>
     <string name="custom_incall_vibrate_disconnect_title">Vibrate on call end</string>
     <string name="custom_incall_vibrate_disconnect_summary">Vibrate when the remote party ends an active call</string>
+
+    <!-- Round 3: Edge Lighting Pro, Icon Tuner, SB Logo, Screen-Off UDFPS, Wake-on-Plug, Adv Reboot, Flip-to-DND, Notif Cooldown -->
+    <string name="custom_edge_style_title">Edge lighting color style</string>
+    <string name="custom_edge_style_monet">Monet</string>
+    <string name="custom_edge_style_rainbow">Rainbow</string>
+    <string name="custom_edge_style_neon">Neon</string>
+    <string name="custom_edge_style_white">White</string>
+    <string name="custom_edge_width_title">Edge lighting thickness</string>
+    <string name="custom_edge_preview_title">Preview edge lighting</string>
+    <string name="custom_edge_preview_summary">Trigger the glowing edge animation right now</string>
+    <string name="custom_sb_icon_tuner_title">Status bar icon manager</string>
+    <string name="custom_sb_icon_tuner_summary">Show or hide individual status icons (Bluetooth, Alarm, VPN, NFC…)</string>
+    <string name="custom_sb_logo_title">Status bar logo</string>
+    <string name="custom_sb_logo_customos">CustomOS</string>
+    <string name="custom_sb_logo_bolt">Bolt</string>
+    <string name="custom_sb_logo_android">Android</string>
+    <string name="custom_sb_logo_accent_title">Tint logo with Monet accent</string>
+    <string name="custom_sb_logo_accent_summary">Use your system accent color instead of matching status bar text</string>
+    <string name="custom_screen_off_udfps_title">Screen-off fingerprint unlock</string>
+    <string name="custom_screen_off_udfps_summary">Unlock directly with the ultrasonic fingerprint sensor while the display is off</string>
+    <string name="custom_wake_on_plug_title">Wake screen on charger</string>
+    <string name="custom_wake_on_plug_summary">Turn the display on when connecting or disconnecting USB-C power</string>
+    <string name="custom_advanced_reboot_title">Advanced restart menu</string>
+    <string name="custom_advanced_reboot_summary">Add Recovery, Bootloader and SystemUI options to the power menu</string>
+    <string name="custom_flip_to_dnd_title">Flip to Shhh (Do Not Disturb)</string>
+    <string name="custom_flip_to_dnd_summary">Automatically enable Do Not Disturb when placing the phone face down</string>
+    <string name="custom_notif_cooldown_title">Notification sound anti-spam</string>
+    <string name="custom_no_media_ducking_title">Keep media volume on alerts</string>
+    <string name="custom_no_media_ducking_summary">Do not lower music volume when a notification arrives during playback</string>
 </resources>

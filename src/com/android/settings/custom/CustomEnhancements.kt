@@ -231,7 +231,8 @@ private enum class ActiveDialog {
     QS_BRIGHTNESS_POS,
     QS_COLUMNS,
     QS_TILE_SHAPE,
-    SCREEN_OFF_ANIM
+    SCREEN_OFF_ANIM,
+    STATUS_BAR_ICONS
 }
 
 @Composable
@@ -259,6 +260,24 @@ private fun CustomEnhancementsScreen(
     var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
     var qsBrightnessPill by remember { mutableStateOf(getSystemBool(context, "qs_brightness_pill", true)) }
     var edgeLighting by remember { mutableStateOf(getSecureBool(context, "custom_edge_lighting", true)) }
+    var edgeStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_style", 0).coerceIn(0, 3)) }
+    var edgeWidth by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_width", 6).coerceIn(3, 10)) }
+    var sbLogo by remember { mutableIntStateOf(getSecureInt(context, "custom_sb_logo", 0).coerceIn(0, 3)) }
+    var sbLogoAccent by remember { mutableStateOf(getSecureBool(context, "custom_sb_logo_accent", false)) }
+    var screenOffUdfps by remember { mutableStateOf(getSecureBool(context, Settings.Secure.SCREEN_OFF_UNLOCK_UDFPS_ENABLED, false)) }
+    var wakeOnPlug by remember {
+        mutableStateOf(
+            LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED, 1) == 1
+        )
+    }
+    var advancedReboot by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, false)) }
+    var flipToDnd by remember { mutableStateOf(getSecureBool(context, "custom_flip_to_dnd", false)) }
+    var notifCooldownSec by remember { mutableIntStateOf(getSecureInt(context, "custom_notif_sound_cooldown_sec", 0)) }
+    var noMediaDucking by remember {
+        mutableStateOf(
+            LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK, 0) == 1
+        )
+    }
     var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 2)) }
     var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
     var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
@@ -896,7 +915,8 @@ private fun CustomEnhancementsScreen(
                 EnhancementCategory.LOOK,
                 "status", "barra", "battery", "bateria", "signal", "wifi", "icon",
                 "clock", "reloj", "seconds", "segundos", "weekday", "dia",
-                "traffic", "trafico", "red", "velocidad", "network", "bar"
+                "traffic", "trafico", "red", "velocidad", "network", "bar",
+                "logo", "emblema", "tuner", "ocultar", "bluetooth", "vpn", "nfc"
             )
         ) {
         item {
@@ -911,6 +931,48 @@ private fun CustomEnhancementsScreen(
                     summary = stringResource(R.string.custom_status_bar_summary),
                     onClick = { onLaunchLineagePart("status_bar_settings") }
                 )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_sb_icon_tuner_title),
+                    summary = stringResource(R.string.custom_sb_icon_tuner_summary),
+                    onClick = { activeDialog = ActiveDialog.STATUS_BAR_ICONS }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_sb_logo_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_sb_logo_customos),
+                        stringResource(R.string.custom_sb_logo_bolt),
+                        stringResource(R.string.custom_sb_logo_android),
+                    ),
+                    selectedIndex = sbLogo,
+                    onSelect = { idx ->
+                        sbLogo = idx
+                        putSecureInt(context, "custom_sb_logo", idx)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = sbLogo != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Palette,
+                            title = stringResource(R.string.custom_sb_logo_accent_title),
+                            summary = stringResource(R.string.custom_sb_logo_accent_summary),
+                            checked = sbLogoAccent,
+                            onCheckedChange = {
+                                sbLogoAccent = it
+                                putSecureBool(context, "custom_sb_logo_accent", it)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 val clockPosValues = listOf(2, 1, 0)
                 val clockPosIndex = clockPosValues.indexOf(clockPosition).let { if (it >= 0) it else 0 }
@@ -1234,6 +1296,58 @@ private fun CustomEnhancementsScreen(
                         putSecureBool(context, "custom_edge_lighting", it)
                     }
                 )
+                AnimatedVisibility(
+                    visible = edgeLighting,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.ColorLens,
+                            title = stringResource(R.string.custom_edge_style_title),
+                            options = listOf(
+                                stringResource(R.string.custom_edge_style_monet),
+                                stringResource(R.string.custom_edge_style_rainbow),
+                                stringResource(R.string.custom_edge_style_neon),
+                                stringResource(R.string.custom_edge_style_white),
+                            ),
+                            selectedIndex = edgeStyle,
+                            onSelect = { idx ->
+                                edgeStyle = idx
+                                putSecureInt(context, "custom_edge_lighting_style", idx)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_edge_width_title),
+                            value = edgeWidth.toFloat(),
+                            valueRange = 3f..10f,
+                            step = 1,
+                            valueLabel = "$edgeWidth dp",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(3, 10)
+                                edgeWidth = v
+                                putSecureInt(context, "custom_edge_lighting_width", v)
+                            }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = stringResource(R.string.custom_edge_preview_title),
+                            summary = stringResource(R.string.custom_edge_preview_summary),
+                            onClick = {
+                                context.sendBroadcastAsUser(
+                                    Intent("org.custom.action.EDGE_LIGHTING_PULSE")
+                                        .setPackage("com.android.systemui")
+                                        .putExtra("preview", true),
+                                    UserHandle.CURRENT
+                                )
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Lock,
@@ -1365,6 +1479,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         fpErrorVib = it
                         putSecureBool(context, "custom_fp_error_vib", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_screen_off_udfps_title),
+                    summary = stringResource(R.string.custom_screen_off_udfps_summary),
+                    checked = screenOffUdfps,
+                    onCheckedChange = {
+                        screenOffUdfps = it
+                        putSecureBool(context, Settings.Secure.SCREEN_OFF_UNLOCK_UDFPS_ENABLED, it)
                     }
                 )
                 SectionDivider()
@@ -1619,7 +1744,8 @@ private fun CustomEnhancementsScreen(
                 "bluetooth", "hotspot", "haptic", "monet", "chroma", "crt", "scale", "apagado",
                 "screen", "themed", "iconos", "navbar", "back", "atras", "linterna", "torch",
                 "captura", "screenshot", "sonido", "sound", "flotante", "headsup",
-                "anim", "velocidad", "toast", "llamada", "call", "vibrar"
+                "anim", "velocidad", "toast", "llamada", "call", "vibrar",
+                "flip", "girar", "molestar", "dnd", "reboot", "reinicio", "recovery", "spam", "musica", "duck"
             )
         ) {
         item {
@@ -1880,6 +2006,77 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         headsUpBlockLandscape = it
                         putSecureBool(context, "custom_headsup_block_landscape", it)
+                    }
+                )
+                SectionDivider()
+                val notifCooldownOptions = listOf(0, 10, 30, 60)
+                val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_notif_cooldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "10 s",
+                        "30 s",
+                        "60 s",
+                    ),
+                    selectedIndex = notifCooldownIdx,
+                    onSelect = { idx ->
+                        val sec = notifCooldownOptions[idx]
+                        notifCooldownSec = sec
+                        putSecureInt(context, "custom_notif_sound_cooldown_sec", sec)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_no_media_ducking_title),
+                    summary = stringResource(R.string.custom_no_media_ducking_summary),
+                    checked = noMediaDucking,
+                    onCheckedChange = {
+                        noMediaDucking = it
+                        LineageSettings.Global.putInt(
+                            context.contentResolver,
+                            LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK,
+                            if (it) 1 else 0
+                        )
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_flip_to_dnd_title),
+                    summary = stringResource(R.string.custom_flip_to_dnd_summary),
+                    checked = flipToDnd,
+                    onCheckedChange = {
+                        flipToDnd = it
+                        putSecureBool(context, "custom_flip_to_dnd", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_wake_on_plug_title),
+                    summary = stringResource(R.string.custom_wake_on_plug_summary),
+                    checked = wakeOnPlug,
+                    onCheckedChange = {
+                        wakeOnPlug = it
+                        LineageSettings.Global.putInt(
+                            context.contentResolver,
+                            LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED,
+                            if (it) 1 else 0
+                        )
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_advanced_reboot_title),
+                    summary = stringResource(R.string.custom_advanced_reboot_summary),
+                    checked = advancedReboot,
+                    onCheckedChange = {
+                        advancedReboot = it
+                        putLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, it)
                     }
                 )
                 SectionDivider()
@@ -2181,6 +2378,13 @@ private fun CustomEnhancementsScreen(
         ActiveDialog.DYNAMIC_BAR_EVENTS -> {
             DynamicBarEventsDialog(
                 context = context,
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        ActiveDialog.STATUS_BAR_ICONS -> {
+            StatusBarIconTunerDialog(
+                context = context,
+                isEs = isEs,
                 onDismiss = { activeDialog = ActiveDialog.NONE }
             )
         }
@@ -2835,6 +3039,80 @@ private fun DynamicBarEventsDialog(
                                 checked = it
                                 putSecureBool(context, key, it)
                             }
+                        )
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(text = stringResource(android.R.string.ok))
+            }
+        }
+    )
+}
+
+@Composable
+private fun StatusBarIconTunerDialog(
+    context: Context,
+    isEs: Boolean,
+    onDismiss: () -> Unit
+) {
+    val slots = remember(isEs) {
+        listOf(
+            "bluetooth" to "Bluetooth",
+            "alarm_clock" to if (isEs) "Alarma" else "Alarm",
+            "vpn" to "VPN",
+            "nfc" to "NFC",
+            "zen" to if (isEs) "No molestar" else "Do Not Disturb",
+            "volume" to if (isEs) "Silencio / Vibración" else "Silent / Vibrate",
+            "headset" to if (isEs) "Auriculares" else "Headset",
+            "rotate" to if (isEs) "Giro automático" else "Auto-rotate",
+            "data_saver" to if (isEs) "Ahorro de datos" else "Data saver",
+            "hotspot" to if (isEs) "Zona Wi-Fi" else "Hotspot",
+            "cast" to if (isEs) "Enviar pantalla (Cast)" else "Cast",
+        )
+    }
+    var hiddenSet by remember {
+        val raw = Settings.Secure.getStringForUser(
+            context.contentResolver, "icon_blacklist", UserHandle.USER_CURRENT
+        ).orEmpty()
+        mutableStateOf(raw.split(",").map { it.trim() }.filter { it.isNotEmpty() }.toSet())
+    }
+
+    fun toggleSlot(slot: String, visible: Boolean) {
+        val next = if (visible) hiddenSet - slot else hiddenSet + slot
+        hiddenSet = next
+        Settings.Secure.putStringForUser(
+            context.contentResolver,
+            "icon_blacklist",
+            next.joinToString(","),
+            UserHandle.USER_CURRENT
+        )
+    }
+
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(text = stringResource(R.string.custom_sb_icon_tuner_title)) },
+        text = {
+            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
+                slots.forEach { (slot, label) ->
+                    val visible = slot !in hiddenSet
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .clickable { toggleSlot(slot, !visible) }
+                            .padding(vertical = 6.dp)
+                    ) {
+                        Text(
+                            text = label,
+                            style = MaterialTheme.typography.bodyMedium,
+                            modifier = Modifier.weight(1f)
+                        )
+                        Switch(
+                            checked = visible,
+                            onCheckedChange = { toggleSlot(slot, it) }
                         )
                     }
                 }
