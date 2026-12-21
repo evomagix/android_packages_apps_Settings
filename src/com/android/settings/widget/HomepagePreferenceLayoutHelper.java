@@ -18,6 +18,9 @@ package com.android.settings.widget;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
+import android.graphics.drawable.LayerDrawable;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -27,6 +30,7 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.R;
 import com.android.settings.flags.Flags;
+import com.android.settingslib.widget.AdaptiveIconShapeDrawable;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
 /** Helper for homepage preference to manage layout. */
@@ -130,7 +134,7 @@ public class HomepagePreferenceLayoutHelper {
         }
         String key = mPreference.getKey();
         if (key == null) {
-            return;
+            key = "";
         }
         Context ctx = container.getContext();
         int bgColorRes;
@@ -168,6 +172,23 @@ public class HomepagePreferenceLayoutHelper {
         container.setBackgroundTintList(ColorStateList.valueOf(ctx.getColor(bgColorRes)));
         View iconView = holder.findViewById(android.R.id.icon);
         if (iconView instanceof ImageView imageView) {
+            Drawable drawable = imageView.getDrawable();
+            if (drawable instanceof LayerDrawable layerDrawable
+                    && layerDrawable.getNumberOfLayers() >= 2
+                    && layerDrawable.getDrawable(0) instanceof AdaptiveIconShapeDrawable) {
+                Drawable fg = layerDrawable.getDrawable(1);
+                if (fg instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
+                    fg = wrapper.getDrawable();
+                }
+                if (fg != null) {
+                    Drawable.ConstantState cs = fg.getConstantState();
+                    Drawable unwrapped = (cs != null
+                            ? cs.newDrawable(ctx.getResources())
+                            : fg).mutate();
+                    unwrapped.setTintList(null);
+                    imageView.setImageDrawable(unwrapped);
+                }
+            }
             imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
         }
     }
