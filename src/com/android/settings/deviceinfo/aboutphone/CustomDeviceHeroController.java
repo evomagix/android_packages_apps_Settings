@@ -5,6 +5,7 @@ import android.content.Context;
 import android.hardware.display.DisplayManager;
 import android.os.BatteryManager;
 import android.os.Build;
+import android.os.Bundle;
 import android.os.Environment;
 import android.os.StatFs;
 import android.os.SystemProperties;
@@ -153,6 +154,7 @@ public final class CustomDeviceHeroController {
     private static void launchFragment(Context context, String destination, int titleRes) {
         new SubSettingLauncher(context)
                 .setDestination(destination)
+                .setArguments(new Bundle())
                 .setTitleRes(titleRes)
                 .setSourceMetricsCategory(0)
                 .launch();
