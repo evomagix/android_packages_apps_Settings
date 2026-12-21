@@ -428,4 +428,7 @@
     <string name="custom_notif_cooldown_title">Anti-spam sonoro por app</string>
     <string name="custom_no_media_ducking_title">No atenuar música con avisos</string>
     <string name="custom_no_media_ducking_summary">Mantener el volumen de la música sin bajarlo cuando llega una notificación</string>
+    <string name="wifi_qr_code_animation_control">pausar la animación</string>
+    <string name="battery_saver_refresh_rate_title">Reducir a 60 Hz en Ahorro de batería</string>
+    <string name="battery_saver_refresh_rate_summary">Limitar la tasa de refresco a 60 Hz mientras el Ahorro de batería esté activo</string>
 </resources>

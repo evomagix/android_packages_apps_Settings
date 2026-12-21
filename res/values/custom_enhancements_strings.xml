@@ -397,4 +397,6 @@
     <string name="custom_notif_cooldown_title">Notification sound anti-spam</string>
     <string name="custom_no_media_ducking_title">Keep media volume on alerts</string>
     <string name="custom_no_media_ducking_summary">Do not lower music volume when a notification arrives during playback</string>
+    <string name="battery_saver_refresh_rate_title">Reduce refresh rate on Battery Saver</string>
+    <string name="battery_saver_refresh_rate_summary">Cap display refresh rate to 60 Hz when Battery Saver is active</string>
 </resources>

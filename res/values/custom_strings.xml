@@ -4,7 +4,6 @@
     <string name="three_finger_gesture">Swipe to screenshot</string>
     <string name="three_finger_gesture_summary">Swipe down with three fingers to take a screenshot</string>
 
-    
     <string name="obscura_title">Obscura</string>
     <string name="obscura_summary">App hiding, sandboxing and settings spoofing</string>
     <string name="obscura_apps_title">App Control</string>
@@ -308,4 +307,7 @@
     <string name="spoof_show_system">Show system apps</string>
     <string name="spoof_filter">Filter</string>
     <string name="spoof_no_apps">No matching apps</string>
+
+    <!-- Expressive QR -->
+    <string name="wifi_qr_code_animation_control">pause the animation</string>
 </resources>

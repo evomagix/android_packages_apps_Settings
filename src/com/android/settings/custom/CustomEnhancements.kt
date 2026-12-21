@@ -270,6 +270,7 @@ private fun CustomEnhancementsScreen(
             LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED, 1) == 1
         )
     }
+    var batterySaver60Hz by remember { mutableStateOf(getSystemBool(context, "low_power_refresh_rate", true)) }
     var advancedReboot by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, false)) }
     var flipToDnd by remember { mutableStateOf(getSecureBool(context, "custom_flip_to_dnd", false)) }
     var notifCooldownSec by remember { mutableIntStateOf(getSecureInt(context, "custom_notif_sound_cooldown_sec", 0)) }
@@ -2088,6 +2089,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         aggressiveDoze = it
                         putSecureBool(context, "custom_aggressive_doze", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.battery_saver_refresh_rate_title),
+                    summary = stringResource(R.string.battery_saver_refresh_rate_summary),
+                    checked = batterySaver60Hz,
+                    onCheckedChange = {
+                        batterySaver60Hz = it
+                        putSystemBool(context, "low_power_refresh_rate", it)
                     }
                 )
                 SectionDivider()
