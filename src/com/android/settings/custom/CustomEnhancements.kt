@@ -258,6 +258,23 @@ private fun CustomEnhancementsScreen(
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
     var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
+    var qsBlurIntensity by remember { mutableIntStateOf(getSystemInt(context, "custom_qs_blur_intensity", 100).coerceIn(0, 200)) }
+    var clockAutoHide by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.STATUS_BAR_CLOCK_AUTO_HIDE, false)) }
+    var clockAmPm by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_AM_PM, 2).coerceIn(0, 2)) }
+    var volumePanelLeft by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, false)) }
+    var swapVolumeRotation by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, false)) }
+    var volumeWakeScreen by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.VOLUME_WAKE_SCREEN, false)) }
+    var volumeAnswerCall by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.VOLUME_ANSWER_CALL, false)) }
+    var volumeCursorControl by remember { mutableIntStateOf(getSystemInt(context, Settings.System.VOLUME_KEY_CURSOR_CONTROL, 0).coerceIn(0, 2)) }
+    var hideGesturePill by remember { mutableStateOf(!getLineageSystemBool(context, LineageSettings.System.NAVIGATION_BAR_HINT, true)) }
+    var powerTorchTimeout by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, 0)) }
+    var powerEndCall by remember {
+        mutableStateOf(
+            getSecureInt(context, Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR, Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR_DEFAULT) ==
+                Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR_HANGUP
+        )
+    }
+    var proximityOnWake by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.PROXIMITY_ON_WAKE, false)) }
     var qsBrightnessPill by remember { mutableStateOf(getSystemBool(context, "qs_brightness_pill", true)) }
     var edgeLighting by remember { mutableStateOf(getSecureBool(context, "custom_edge_lighting", true)) }
     var edgeStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_style", 0).coerceIn(0, 3)) }
@@ -716,6 +733,20 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_qs_blur_intensity_title),
+                    value = qsBlurIntensity.toFloat(),
+                    valueRange = 0f..200f,
+                    step = 10,
+                    valueLabel = "${qsBlurIntensity}%",
+                    onValueChange = {
+                        val v = ((it / 10f).toInt() * 10).coerceIn(0, 200)
+                        qsBlurIntensity = v
+                        putSystemInt(context, "custom_qs_blur_intensity", v)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.WbSunny,
                     title = if (isEs) "Slider de brillo en píldora" else "Pill brightness slider",
@@ -1020,6 +1051,35 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_clock_autohide_title),
+                    summary = stringResource(R.string.custom_clock_autohide_summary),
+                    checked = clockAutoHide,
+                    onCheckedChange = {
+                        clockAutoHide = it
+                        putLineageSystemBool(context, LineageSettings.System.STATUS_BAR_CLOCK_AUTO_HIDE, it)
+                    }
+                )
+                SectionDivider()
+                val amPmValues = listOf(2, 1, 0)
+                val amPmIndex = amPmValues.indexOf(clockAmPm).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_clock_ampm_title),
+                    options = listOf(
+                        stringResource(R.string.custom_clock_ampm_hidden),
+                        stringResource(R.string.custom_clock_ampm_small),
+                        stringResource(R.string.custom_clock_ampm_normal),
+                    ),
+                    selectedIndex = amPmIndex,
+                    onSelect = { idx ->
+                        val v = amPmValues[idx]
+                        clockAmPm = v
+                        putLineageSystemInt(context, LineageSettings.System.STATUS_BAR_AM_PM, v)
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.BatteryChargingFull,
                     title = stringResource(R.string.custom_battery_percent_title),
@@ -1166,6 +1226,65 @@ private fun CustomEnhancementsScreen(
                         )
                     }
                 }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_volume_panel_left_title),
+                    summary = stringResource(R.string.custom_volume_panel_left_summary),
+                    checked = volumePanelLeft,
+                    onCheckedChange = {
+                        volumePanelLeft = it
+                        putLineageSecureBool(context, LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_swap_volume_rotation_title),
+                    summary = stringResource(R.string.custom_swap_volume_rotation_summary),
+                    checked = swapVolumeRotation,
+                    onCheckedChange = {
+                        swapVolumeRotation = it
+                        putLineageSystemBool(context, LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_volume_wake_title),
+                    summary = stringResource(R.string.custom_volume_wake_summary),
+                    checked = volumeWakeScreen,
+                    onCheckedChange = {
+                        volumeWakeScreen = it
+                        putLineageSystemBool(context, LineageSettings.System.VOLUME_WAKE_SCREEN, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_volume_answer_title),
+                    summary = stringResource(R.string.custom_volume_answer_summary),
+                    checked = volumeAnswerCall,
+                    onCheckedChange = {
+                        volumeAnswerCall = it
+                        putLineageSystemBool(context, LineageSettings.System.VOLUME_ANSWER_CALL, it)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_volume_cursor_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_volume_cursor_left_right),
+                        stringResource(R.string.custom_volume_cursor_right_left),
+                    ),
+                    selectedIndex = volumeCursorControl,
+                    onSelect = { idx ->
+                        volumeCursorControl = idx
+                        putSystemInt(context, Settings.System.VOLUME_KEY_CURSOR_CONTROL, idx)
+                    }
+                )
             }
         }
         }
@@ -1966,6 +2085,71 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         powerTorch = it
                         LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = powerTorch,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        val torchTimeoutValues = listOf(0, 60, 300, 600)
+                        val torchTimeoutIndex = torchTimeoutValues.indexOf(powerTorchTimeout).let { if (it >= 0) it else 0 }
+                        SegmentedRow(
+                            icon = Icons.Rounded.Speed,
+                            title = stringResource(R.string.custom_power_torch_timeout_title),
+                            options = listOf(
+                                stringResource(R.string.custom_power_torch_timeout_never),
+                                "1 m",
+                                "5 m",
+                                "10 m",
+                            ),
+                            selectedIndex = torchTimeoutIndex,
+                            onSelect = { idx ->
+                                val sec = torchTimeoutValues[idx]
+                                powerTorchTimeout = sec
+                                putLineageSystemInt(context, LineageSettings.System.TORCH_LONG_PRESS_POWER_TIMEOUT, sec)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_hide_gesture_pill_title),
+                    summary = stringResource(R.string.custom_hide_gesture_pill_summary),
+                    checked = hideGesturePill,
+                    onCheckedChange = {
+                        hideGesturePill = it
+                        putLineageSystemBool(context, LineageSettings.System.NAVIGATION_BAR_HINT, !it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_power_end_call_title),
+                    summary = stringResource(R.string.custom_power_end_call_summary),
+                    checked = powerEndCall,
+                    onCheckedChange = {
+                        powerEndCall = it
+                        putSecureInt(
+                            context,
+                            Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR,
+                            if (it) Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR_HANGUP
+                            else Settings.Secure.INCALL_POWER_BUTTON_BEHAVIOR_SCREEN_OFF
+                        )
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_proximity_wake_title),
+                    summary = stringResource(R.string.custom_proximity_wake_summary),
+                    checked = proximityOnWake,
+                    onCheckedChange = {
+                        proximityOnWake = it
+                        putLineageSystemBool(context, LineageSettings.System.PROXIMITY_ON_WAKE, it)
                     }
                 )
                 SectionDivider()
@@ -3165,8 +3349,16 @@ private fun putLineageSecureInt(context: Context, key: String, value: Int) {
 private fun getLineageSystemBool(context: Context, key: String, default: Boolean): Boolean =
     LineageSettings.System.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
 
+private fun putLineageSystemBool(context: Context, key: String, value: Boolean) {
+    LineageSettings.System.putIntForUser(context.contentResolver, key, if (value) 1 else 0, UserHandle.USER_CURRENT)
+}
+
 private fun getLineageSystemInt(context: Context, key: String, default: Int): Int =
     LineageSettings.System.getIntForUser(context.contentResolver, key, default, UserHandle.USER_CURRENT)
+
+private fun putLineageSystemInt(context: Context, key: String, value: Int) {
+    LineageSettings.System.putIntForUser(context.contentResolver, key, value, UserHandle.USER_CURRENT)
+}
 
 private fun getSystemBool(context: Context, key: String, default: Boolean): Boolean =
     Settings.System.getIntForUser(context.contentResolver, key, if (default) 1 else 0, UserHandle.USER_CURRENT) == 1
