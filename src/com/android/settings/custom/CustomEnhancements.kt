@@ -272,6 +272,7 @@ private fun CustomEnhancementsScreen(
     var qsHeaderCarrier by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_carrier", true)) }
     var qsHeaderBattery by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_battery", true)) }
     var qsHeaderDate by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_date", true)) }
+    var qsDataUsage by remember { mutableStateOf(getSecureBool(context, "custom_qs_data_usage", true)) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
@@ -286,9 +287,16 @@ private fun CustomEnhancementsScreen(
     var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
     var lockBlockQs by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_qs", false)) }
     var lockChargingInfo by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_charging_info", true)) }
+    var lockMediaArt by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_media_art", true)) }
+    var lockMediaArtBlur by remember { mutableIntStateOf(getSecureInt(context, "custom_lockscreen_media_art_blur", 1).coerceIn(0, 2)) }
+    var chargingPulse by remember { mutableStateOf(getSecureBool(context, "custom_charging_pulse", true)) }
+    var scramblePin by remember { mutableStateOf(getSecureBool(context, "lockscreen_scramble_pin_layout", false)) }
     var pocketMode by remember { mutableStateOf(getSecureBool(context, "custom_pocket_mode", false)) }
     var threeFingerScreenshot by remember { mutableStateOf(getSystemBool(context, Settings.System.THREE_FINGER_GESTURE, false)) }
     var doubleTapSleep by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, false)) }
+    var powerTorch by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, false)) }
+    var screenshotSound by remember { mutableStateOf(getSecureBool(context, "custom_screenshot_sound", true)) }
+    var clipboardAutoClearSec by remember { mutableIntStateOf(getSecureInt(context, "custom_clipboard_auto_clear_sec", 0)) }
     var headsUpCooldownSec by remember { mutableIntStateOf(getSecureInt(context, "custom_headsup_cooldown_sec", 0)) }
     var headsUpBlockLandscape by remember { mutableStateOf(getSecureBool(context, "custom_headsup_block_landscape", false)) }
     var lockSmartspace by remember { mutableStateOf(getSecureBool(context, "lockscreen_smartspace_enabled", true)) }
@@ -322,7 +330,9 @@ private fun CustomEnhancementsScreen(
     var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
     var netTrafficMode by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
     var netTrafficAutoHide by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.NETWORK_TRAFFIC_AUTOHIDE, true)) }
-    var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 0).coerceIn(0, 2)) }
+    var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 2).coerceIn(0, 2)) }
+    var clockSeconds by remember { mutableStateOf(getSecureBool(context, "clock_seconds", false)) }
+    var clockWeekday by remember { mutableStateOf(getSecureBool(context, "custom_clock_weekday", false)) }
     var udfpsRing by remember { mutableIntStateOf(getSecureInt(context, "custom_udfps_ring", 0).coerceIn(0, 2)) }
     var animScale by remember {
         mutableStateOf(
@@ -648,7 +658,7 @@ private fun CustomEnhancementsScreen(
                 EnhancementCategory.QS,
                 "qs", "quick", "panel", "blur", "brillo", "brightness", "pill", "pildora",
                 "haptic", "tile", "media", "squiggly", "column", "shape", "forma", "opacity",
-                "opacidad", "header", "carrier", "battery", "date", "fecha"
+                "opacidad", "header", "carrier", "battery", "date", "fecha", "data", "datos", "usage"
             )
         ) {
         item {
@@ -840,13 +850,25 @@ private fun CustomEnhancementsScreen(
                         putSecureBool(context, "custom_qs_header_date", it)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = stringResource(R.string.custom_qs_data_usage_title),
+                    summary = stringResource(R.string.custom_qs_data_usage_summary),
+                    checked = qsDataUsage,
+                    onCheckedChange = {
+                        qsDataUsage = it
+                        putSecureBool(context, "custom_qs_data_usage", it)
+                    }
+                )
             }
         }
         }
 
         if (shouldShowSection(
                 EnhancementCategory.LOOK,
-                "status", "barra", "battery", "bateria", "signal", "wifi", "icon"
+                "status", "barra", "battery", "bateria", "signal", "wifi", "icon",
+                "clock", "reloj", "seconds", "segundos", "weekday", "dia"
             )
         ) {
         item {
@@ -860,6 +882,51 @@ private fun CustomEnhancementsScreen(
                     title = stringResource(R.string.custom_status_bar_title),
                     summary = stringResource(R.string.custom_status_bar_summary),
                     onClick = { onLaunchLineagePart("status_bar_settings") }
+                )
+                SectionDivider()
+                val clockPosValues = listOf(2, 1, 0)
+                val clockPosIndex = clockPosValues.indexOf(clockPosition).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_clock_position_title),
+                    options = listOf(
+                        stringResource(R.string.custom_clock_left),
+                        stringResource(R.string.custom_clock_center),
+                        stringResource(R.string.custom_clock_right),
+                    ),
+                    selectedIndex = clockPosIndex,
+                    onSelect = { idx ->
+                        val v = clockPosValues[idx]
+                        clockPosition = v
+                        LineageSettings.System.putIntForUser(
+                            context.contentResolver,
+                            LineageSettings.System.STATUS_BAR_CLOCK,
+                            v,
+                            UserHandle.USER_CURRENT
+                        )
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_clock_seconds_title),
+                    summary = stringResource(R.string.custom_clock_seconds_summary),
+                    checked = clockSeconds,
+                    onCheckedChange = {
+                        clockSeconds = it
+                        putSecureBool(context, "clock_seconds", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_clock_weekday_title),
+                    summary = stringResource(R.string.custom_clock_weekday_summary),
+                    checked = clockWeekday,
+                    onCheckedChange = {
+                        clockWeekday = it
+                        putSecureBool(context, "custom_clock_weekday", it)
+                    }
                 )
                 SectionDivider()
                 NavigationRow(
@@ -1029,7 +1096,8 @@ private fun CustomEnhancementsScreen(
                 EnhancementCategory.LOCK,
                 "lock", "bloqueo", "glance", "capsule", "capsul", "wifi", "datos", "mobile",
                 "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws",
-                "fingerprint", "huella", "udfps", "anillo", "ring", "qs", "carga", "charging", "watts"
+                "fingerprint", "huella", "udfps", "anillo", "ring", "qs", "carga", "charging", "watts",
+                "album", "caratula", "media", "blur", "pulso", "pulse", "pin", "scramble", "aleatorio", "bolsillo", "pocket"
             )
         ) {
         item {
@@ -1090,6 +1158,62 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         lockChargingInfo = it
                         putSecureBool(context, "custom_lockscreen_charging_info", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_charging_pulse_title),
+                    summary = stringResource(R.string.custom_charging_pulse_summary),
+                    checked = chargingPulse,
+                    onCheckedChange = {
+                        chargingPulse = it
+                        putSecureBool(context, "custom_charging_pulse", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_lock_media_art_title),
+                    summary = stringResource(R.string.custom_lock_media_art_summary),
+                    checked = lockMediaArt,
+                    onCheckedChange = {
+                        lockMediaArt = it
+                        putSecureBool(context, "custom_lockscreen_media_art", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = lockMediaArt,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = stringResource(R.string.custom_lock_media_art_blur_title),
+                            options = listOf(
+                                stringResource(R.string.custom_blur_soft),
+                                stringResource(R.string.custom_blur_medium),
+                                stringResource(R.string.custom_blur_strong),
+                            ),
+                            selectedIndex = lockMediaArtBlur,
+                            onSelect = {
+                                lockMediaArtBlur = it
+                                putSecureInt(context, "custom_lockscreen_media_art_blur", it)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_scramble_pin_title),
+                    summary = stringResource(R.string.custom_scramble_pin_summary),
+                    checked = scramblePin,
+                    onCheckedChange = {
+                        scramblePin = it
+                        putSecureBool(context, "lockscreen_scramble_pin_layout", it)
                     }
                 )
                 SectionDivider()
@@ -1361,9 +1485,10 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.SYSTEM,
                 "system", "sistema", "spoof", "photos", "games", "thermal", "carga", "charging",
-                "autostart", "gamemode", "audio", "sensor", "usb", "clipboard", "dim", "doze",
+                "autostart", "gamemode", "audio", "sensor", "usb", "clipboard", "portapapeles", "dim", "doze",
                 "bluetooth", "hotspot", "haptic", "monet", "chroma", "crt", "scale", "apagado",
-                "screen", "themed", "iconos", "navbar", "back", "atras"
+                "screen", "themed", "iconos", "navbar", "back", "atras", "linterna", "torch",
+                "captura", "screenshot", "sonido", "sound", "flotante", "headsup"
             )
         ) {
         item {
@@ -1501,6 +1626,25 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                val clipClearOptions = listOf(0, 30, 60, 120)
+                val clipClearIndex = clipClearOptions.indexOf(clipboardAutoClearSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_clipboard_auto_clear_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "30 s",
+                        "60 s",
+                        "2 min",
+                    ),
+                    selectedIndex = clipClearIndex,
+                    onSelect = { idx ->
+                        val sec = clipClearOptions[idx]
+                        clipboardAutoClearSec = sec
+                        putSecureInt(context, "custom_clipboard_auto_clear_sec", sec)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.WbSunny,
                     title = stringResource(R.string.custom_extradim_title),
@@ -1553,6 +1697,28 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         doubleTapSleep = it
                         LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.DOUBLE_TAP_SLEEP_GESTURE, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = stringResource(R.string.custom_power_torch_title),
+                    summary = stringResource(R.string.custom_power_torch_summary),
+                    checked = powerTorch,
+                    onCheckedChange = {
+                        powerTorch = it
+                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.TORCH_LONG_PRESS_POWER_GESTURE, if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_screenshot_sound_title),
+                    summary = stringResource(R.string.custom_screenshot_sound_summary),
+                    checked = screenshotSound,
+                    onCheckedChange = {
+                        screenshotSound = it
+                        putSecureBool(context, "custom_screenshot_sound", it)
                     }
                 )
                 SectionDivider()

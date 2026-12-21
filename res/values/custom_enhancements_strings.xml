@@ -318,4 +318,31 @@
     <string name="custom_headsup_cooldown_title">Heads-up cooldown per app</string>
     <string name="custom_headsup_landscape_title">Block heads-up in landscape</string>
     <string name="custom_headsup_landscape_summary">Hide non-critical notification banners while watching videos or gaming in landscape</string>
+
+    <!-- Visual & Practical ROM Enhancements -->
+    <string name="custom_qs_data_usage_title">Daily data usage in QS header</string>
+    <string name="custom_qs_data_usage_summary">Show today\'s combined mobile and Wi-Fi usage in the Quick Settings header</string>
+    <string name="custom_clock_position_title">Status bar clock position</string>
+    <string name="custom_clock_left">Left</string>
+    <string name="custom_clock_center">Center</string>
+    <string name="custom_clock_right">Right</string>
+    <string name="custom_clock_seconds_title">Show clock seconds</string>
+    <string name="custom_clock_seconds_summary">Display seconds in the status bar clock</string>
+    <string name="custom_clock_weekday_title">Show weekday in clock</string>
+    <string name="custom_clock_weekday_summary">Prefix the status bar clock with the short day of the week</string>
+    <string name="custom_lock_media_art_title">Blurred media album art</string>
+    <string name="custom_lock_media_art_summary">Show a softly blurred version of the playing album cover behind the lock screen</string>
+    <string name="custom_lock_media_art_blur_title">Album art blur intensity</string>
+    <string name="custom_blur_soft">Soft</string>
+    <string name="custom_blur_medium">Medium</string>
+    <string name="custom_blur_strong">Strong</string>
+    <string name="custom_charging_pulse_title">Charging wave animation</string>
+    <string name="custom_charging_pulse_summary">Play a Monet accent ripple from the USB-C port when plugging in</string>
+    <string name="custom_scramble_pin_title">Scramble PIN keypad</string>
+    <string name="custom_scramble_pin_summary">Randomize the numeric keypad layout on the lock screen for extra privacy</string>
+    <string name="custom_clipboard_auto_clear_title">Auto-clear clipboard</string>
+    <string name="custom_power_torch_title">Long-press power for flashlight</string>
+    <string name="custom_power_torch_summary">Hold the power button while the screen is off to toggle the flashlight</string>
+    <string name="custom_screenshot_sound_title">Screenshot shutter sound</string>
+    <string name="custom_screenshot_sound_summary">Play the camera shutter sound when taking a screenshot</string>
 </resources>

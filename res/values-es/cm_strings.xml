@@ -349,4 +349,31 @@
     <string name="custom_headsup_cooldown_title">Pausa entre notificaciones flotantes</string>
     <string name="custom_headsup_landscape_title">Bloquear flotantes en horizontal</string>
     <string name="custom_headsup_landscape_summary">Ocultar avisos flotantes no urgentes al ver vídeos o jugar en pantalla horizontal</string>
+
+    <!-- Visual & Practical ROM Enhancements -->
+    <string name="custom_qs_data_usage_title">Uso de datos diario en QS</string>
+    <string name="custom_qs_data_usage_summary">Mostrar el consumo diario de datos móviles y Wi-Fi en la cabecera de ajustes rápidos</string>
+    <string name="custom_clock_position_title">Posición del reloj</string>
+    <string name="custom_clock_left">Izquierda</string>
+    <string name="custom_clock_center">Centro</string>
+    <string name="custom_clock_right">Derecha</string>
+    <string name="custom_clock_seconds_title">Mostrar segundos en el reloj</string>
+    <string name="custom_clock_seconds_summary">Mostrar los segundos en el reloj de la barra de estado</string>
+    <string name="custom_clock_weekday_title">Mostrar día de la semana</string>
+    <string name="custom_clock_weekday_summary">Añadir el día abreviado delante de la hora en la barra de estado</string>
+    <string name="custom_lock_media_art_title">Carátula difuminada en bloqueo</string>
+    <string name="custom_lock_media_art_summary">Mostrar la portada de la música en reproducción difuminada como fondo de bloqueo</string>
+    <string name="custom_lock_media_art_blur_title">Intensidad del desenfoque</string>
+    <string name="custom_blur_soft">Suave</string>
+    <string name="custom_blur_medium">Medio</string>
+    <string name="custom_blur_strong">Intenso</string>
+    <string name="custom_charging_pulse_title">Pulso visual al cargar</string>
+    <string name="custom_charging_pulse_summary">Mostrar una onda radial con color Monet desde el puerto USB-C al conectar el cargador</string>
+    <string name="custom_scramble_pin_title">Teclado PIN aleatorio</string>
+    <string name="custom_scramble_pin_summary">Mezclar el orden de los números en la pantalla de bloqueo para mayor privacidad</string>
+    <string name="custom_clipboard_auto_clear_title">Auto-limpieza del portapapeles</string>
+    <string name="custom_power_torch_title">Linterna con botón de encendido</string>
+    <string name="custom_power_torch_summary">Mantener pulsado el botón de encendido con la pantalla apagada para activar la linterna</string>
+    <string name="custom_screenshot_sound_title">Sonido de captura de pantalla</string>
+    <string name="custom_screenshot_sound_summary">Reproducir sonido de obturador al realizar una captura de pantalla</string>
 </resources>

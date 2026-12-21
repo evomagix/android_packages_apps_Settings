@@ -316,9 +316,10 @@
                     android:layout_marginTop="4dp"
                     android:ellipsize="end"
                     android:fontFamily="sans-serif-medium"
-                    android:maxLines="1"
+                    android:lineSpacingExtra="1dp"
+                    android:maxLines="2"
                     android:textColor="@color/settingslib_materialColorOnSurface"
-                    android:textSize="13sp" />
+                    android:textSize="12.5sp" />
 
                 <ProgressBar
                     android:id="@+id/hero_battery_progress"

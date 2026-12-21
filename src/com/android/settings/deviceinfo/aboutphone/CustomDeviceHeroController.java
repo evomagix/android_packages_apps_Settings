@@ -2,6 +2,8 @@ package com.android.settings.deviceinfo.aboutphone;
 
 import android.app.ActivityManager;
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.display.DisplayManager;
 import android.os.BatteryManager;
 import android.os.Build;
@@ -26,6 +28,8 @@ import com.android.settingslib.widget.LayoutPreference;
 
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
+import java.io.FileReader;
 import java.util.Locale;
 
 public final class CustomDeviceHeroController {
@@ -219,9 +223,70 @@ public final class CustomDeviceHeroController {
         boolean charging = bm.isCharging();
         if (batteryView != null) {
             if (pct >= 0) {
-                batteryView.setText(charging
-                        ? context.getString(R.string.about_hero_battery_charging, clamped)
-                        : (clamped + "%"));
+                boolean isEs = "es".equalsIgnoreCase(Locale.getDefault().getLanguage());
+                Intent sticky = context.registerReceiver(
+                        null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+
+                long chargeFull = readSysfsLong("/sys/class/power_supply/battery/charge_full");
+                long chargeDesign = readSysfsLong("/sys/class/power_supply/battery/charge_full_design");
+                int healthPct = -1;
+                if (chargeFull > 0 && chargeDesign > 0) {
+                    healthPct = Math.max(1, Math.min(100,
+                            Math.round((chargeFull * 100f) / chargeDesign)));
+                }
+
+                long cycles = readSysfsLong("/sys/class/power_supply/battery/cycle_count");
+                if (cycles < 0 && sticky != null) {
+                    cycles = sticky.getIntExtra(BatteryManager.EXTRA_CYCLE_COUNT, -1);
+                }
+
+                float tempC = Float.NaN;
+                long sysTemp = readSysfsLong("/sys/class/power_supply/battery/temp");
+                if (sysTemp > -500 && sysTemp < 1500) {
+                    tempC = sysTemp / 10f;
+                } else if (sticky != null) {
+                    int t = sticky.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, Integer.MIN_VALUE);
+                    if (t != Integer.MIN_VALUE) tempC = t / 10f;
+                }
+
+                float volts = Float.NaN;
+                long sysVolt = readSysfsLong("/sys/class/power_supply/battery/voltage_now");
+                if (sysVolt > 100_000L) {
+                    volts = sysVolt / 1_000_000f;
+                } else if (sticky != null) {
+                    int mv = sticky.getIntExtra(BatteryManager.EXTRA_VOLTAGE, -1);
+                    if (mv > 0) volts = mv / 1000f;
+                }
+
+                StringBuilder line1 = new StringBuilder();
+                line1.append(clamped).append("%");
+                if (charging) line1.append(" ⚡");
+                if (healthPct > 0) {
+                    line1.append(" · ").append(healthPct)
+                            .append(isEs ? "% salud" : "% health");
+                } else if (charging) {
+                    line1.setLength(0);
+                    line1.append(context.getString(R.string.about_hero_battery_charging, clamped));
+                }
+
+                StringBuilder line2 = new StringBuilder();
+                if (cycles >= 0) {
+                    line2.append(cycles).append(isEs ? " ciclos" : " cycles");
+                }
+                if (!Float.isNaN(tempC)) {
+                    if (line2.length() > 0) line2.append(" · ");
+                    line2.append(String.format(Locale.US, "%.1f°C", tempC));
+                }
+                if (!Float.isNaN(volts)) {
+                    if (line2.length() > 0) line2.append(" · ");
+                    line2.append(String.format(Locale.US, "%.2fV", volts));
+                }
+
+                if (line2.length() > 0) {
+                    batteryView.setText(line1.append('\n').append(line2).toString());
+                } else {
+                    batteryView.setText(line1.toString());
+                }
             } else {
                 batteryView.setText("—");
             }
@@ -229,6 +294,16 @@ public final class CustomDeviceHeroController {
         if (progressBar != null) {
             progressBar.setProgress(clamped);
         }
+    }
+
+    private static long readSysfsLong(String path) {
+        try (BufferedReader br = new BufferedReader(new FileReader(path))) {
+            String s = br.readLine();
+            if (s != null) {
+                return Long.parseLong(s.trim());
+            }
+        } catch (Exception ignored) { }
+        return -1L;
     }
 
     private static String getDisplaySummary(Context context) {
