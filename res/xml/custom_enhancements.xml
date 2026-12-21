@@ -428,4 +428,15 @@
             android:title="@string/custom_credits_title"
             android:summary="@string/custom_credits_summary" />
     </PreferenceCategory>
+
+    <PreferenceCategory
+        android:key="spoofing_category"
+        android:title="@string/spoofing_title">
+
+        <Preference
+            android:key="spoofing_settings"
+            android:title="@string/spoofing_title"
+            android:summary="@string/spoofing_summary"
+            android:fragment="com.android.settings.development.spoof.SpoofingSettings" />
+    </PreferenceCategory>
 </PreferenceScreen>
