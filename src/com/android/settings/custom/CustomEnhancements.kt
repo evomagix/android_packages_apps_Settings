@@ -29,6 +29,7 @@ import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.net.Uri
@@ -61,7 +62,9 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Bolt
@@ -207,14 +210,51 @@ private val LocalSectionTone = compositionLocalOf { SectionTone.SECONDARY }
 private enum class EnhancementCategory(
     val labelEn: String,
     val labelEs: String,
-    val icon: ImageVector
+    val descEn: String,
+    val descEs: String,
+    val icon: ImageVector,
+    val tone: SectionTone
 ) {
-    ALL("All", "Todo", Icons.Rounded.AutoAwesome),
-    QS("Quick Settings", "Panel QS", Icons.Rounded.DashboardCustomize),
-    LOOK("Look & Bar", "Aspecto", Icons.Rounded.Palette),
-    LOCK("Lockscreen", "Bloqueo", Icons.Rounded.PhoneAndroid),
-    PRIVACY("Privacy", "Privacidad", Icons.Rounded.Shield),
-    SYSTEM("System", "Sistema", Icons.Rounded.Speed)
+    QS(
+        "Quick Settings", "Panel Rápido",
+        "Style, blur, tiles & Dynamic Bar", "Clásico, blur, tiles y Barra Dinámica",
+        Icons.Rounded.DashboardCustomize, SectionTone.PRIMARY
+    ),
+    STATUS_BAR(
+        "Status Bar", "Barra de Estado",
+        "Clock chip, logo, icons & Wi-Fi", "Reloj, chip, emblema, batería y Wi-Fi",
+        Icons.Rounded.SignalCellularAlt, SectionTone.SECONDARY
+    ),
+    LOCK(
+        "Lockscreen", "Bloqueo",
+        "Edge Light, Pulse FFT, UDFPS & PIN", "Edge, Pulse FFT, arte, huella y PIN",
+        Icons.Rounded.PhoneAndroid, SectionTone.TERTIARY
+    ),
+    LOOK(
+        "Theme & Audio", "Tema y Volumen",
+        "Axion volume, adaptive, Monet & fonts", "Panel volumen, adaptativa, Monet y fuentes",
+        Icons.Rounded.Palette, SectionTone.PRIMARY
+    ),
+    NOTIFICATIONS(
+        "Notifications", "Notificaciones",
+        "Smart heads-up, glass alpha & anti-spam", "Heads-Up, opacidad glass y anti-spam",
+        Icons.Rounded.Notifications, SectionTone.SECONDARY
+    ),
+    GESTURES(
+        "Gestures & Keys", "Gestos y Botones",
+        "3-finger, torch, pill & rotation", "3 dedos, linterna, píldora y botones",
+        Icons.Rounded.Gesture, SectionTone.TERTIARY
+    ),
+    PRIVACY(
+        "Privacy", "Privacidad",
+        "App Lock, USB guard, sensors & clip", "App Lock, firewall, USB y portapapeles",
+        Icons.Rounded.Shield, SectionTone.PRIMARY
+    ),
+    SYSTEM(
+        "System & Power", "Sistema y Batería",
+        "Game Mode, thermal, 60Hz, Doze & calls", "Juegos, térmicos, 60 Hz, Doze y flash",
+        Icons.Rounded.Speed, SectionTone.SECONDARY
+    )
 }
 
 private enum class ActiveDialog {
@@ -245,15 +285,26 @@ private fun CustomEnhancementsScreen(
 
     var activeDialog by remember { mutableStateOf(ActiveDialog.NONE) }
     var overlayRefreshTick by remember { mutableIntStateOf(0) }
-    var selectedCategory by remember { mutableStateOf(EnhancementCategory.ALL) }
+    var selectedCategory by remember { mutableStateOf<EnhancementCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
     val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
+    val isDashboardHome = selectedCategory == null && normalizedQuery.isEmpty()
+
+    BackHandler(enabled = selectedCategory != null || searchQuery.isNotEmpty()) {
+        if (searchQuery.isNotEmpty()) {
+            searchQuery = ""
+        } else {
+            selectedCategory = null
+        }
+    }
 
     fun shouldShowSection(cat: EnhancementCategory, vararg keywords: String): Boolean {
         if (normalizedQuery.isNotEmpty()) {
-            return keywords.any { it.lowercase(Locale.getDefault()).contains(normalizedQuery) }
+            return keywords.any { it.lowercase(Locale.getDefault()).contains(normalizedQuery) } ||
+                cat.labelEn.lowercase(Locale.getDefault()).contains(normalizedQuery) ||
+                cat.labelEs.lowercase(Locale.getDefault()).contains(normalizedQuery)
         }
-        return selectedCategory == EnhancementCategory.ALL || selectedCategory == cat
+        return selectedCategory == cat
     }
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
@@ -549,100 +600,119 @@ private fun CustomEnhancementsScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        item {
-            val heroBrush = Brush.linearGradient(
-                colors = listOf(
-                    MaterialTheme.colorScheme.primaryContainer,
-                    MaterialTheme.colorScheme.secondaryContainer
+        if (isDashboardHome) {
+            item {
+                val heroBrush = Brush.linearGradient(
+                    colors = listOf(
+                        MaterialTheme.colorScheme.primaryContainer,
+                        MaterialTheme.colorScheme.tertiaryContainer.copy(alpha = 0.85f)
+                    )
                 )
-            )
-            Card(
-                shape = RoundedCornerShape(28.dp),
-                colors = CardDefaults.cardColors(containerColor = Color.Transparent),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)),
-                modifier = Modifier.fillMaxWidth()
-            ) {
-                Column(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .background(heroBrush)
-                        .padding(18.dp)
+                Card(
+                    shape = RoundedCornerShape(28.dp),
+                    colors = CardDefaults.cardColors(containerColor = Color.Transparent),
+                    border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f)),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.fillMaxWidth()
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .background(heroBrush)
+                            .padding(20.dp)
                     ) {
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = "CustomOS",
-                                style = MaterialTheme.typography.headlineSmall,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer
-                            )
-                            Text(
-                                text = if (isEs) "Centro de personalización y control del sistema"
-                                else "System customization & control center",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f)
-                            )
-                        }
-                        FilledTonalButton(
-                            onClick = {
-                                Toast.makeText(context, R.string.custom_restart_systemui_toast, Toast.LENGTH_SHORT).show()
-                                context.sendBroadcastAsUser(
-                                    Intent("org.custom.action.RESTART_SYSTEMUI").setPackage("com.android.systemui"),
-                                    UserHandle.SYSTEM
-                                )
-                            },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = ButtonDefaults.filledTonalButtonColors(
-                                containerColor = MaterialTheme.colorScheme.primary,
-                                contentColor = MaterialTheme.colorScheme.onPrimary
-                            )
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
                         ) {
-                            Icon(
-                                imageVector = Icons.Rounded.Refresh,
-                                contentDescription = null,
-                                modifier = Modifier.size(18.dp)
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(44.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.primary)
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.AutoAwesome,
+                                    contentDescription = null,
+                                    tint = MaterialTheme.colorScheme.onPrimary,
+                                    modifier = Modifier.size(24.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = "CustomOS",
+                                    style = MaterialTheme.typography.headlineSmall,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                                Text(
+                                    text = if (isEs) "Centro de personalización"
+                                    else "Customization hub",
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.78f)
+                                )
+                            }
+                            FilledTonalButton(
+                                onClick = {
+                                    Toast.makeText(context, R.string.custom_restart_systemui_toast, Toast.LENGTH_SHORT).show()
+                                    context.sendBroadcastAsUser(
+                                        Intent("org.custom.action.RESTART_SYSTEMUI").setPackage("com.android.systemui"),
+                                        UserHandle.SYSTEM
+                                    )
+                                },
+                                shape = RoundedCornerShape(16.dp),
+                                contentPadding = PaddingValues(horizontal = 12.dp, vertical = 8.dp),
+                                colors = ButtonDefaults.filledTonalButtonColors(
+                                    containerColor = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.14f),
+                                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                )
+                            ) {
+                                Icon(
+                                    imageVector = Icons.Rounded.Refresh,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(16.dp)
+                                )
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text(
+                                    text = "SystemUI",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    fontWeight = FontWeight.SemiBold
+                                )
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(16.dp))
+
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            QuickShortcutChip(
+                                icon = Icons.Rounded.Palette,
+                                label = "Monet",
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
+                                }
                             )
-                            Spacer(modifier = Modifier.width(6.dp))
-                            Text(
-                                text = "SystemUI",
-                                style = MaterialTheme.typography.labelLarge
+                            QuickShortcutChip(
+                                icon = Icons.Rounded.Lock,
+                                label = if (isEs) "App Lock" else "App Lock",
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
+                                }
+                            )
+                            QuickShortcutChip(
+                                icon = Icons.Rounded.SportsEsports,
+                                label = if (isEs) "Juegos" else "Games",
+                                modifier = Modifier.weight(1f),
+                                onClick = {
+                                    onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
+                                }
                             )
                         }
-                    }
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Row(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        QuickShortcutChip(
-                            icon = Icons.Rounded.Palette,
-                            label = "Monet",
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
-                            }
-                        )
-                        QuickShortcutChip(
-                            icon = Icons.Rounded.VerifiedUser,
-                            label = "Integrity",
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                onLaunchSubSetting("com.android.settings.custom.PlayIntegritySettings", R.string.play_integrity_title)
-                            }
-                        )
-                        QuickShortcutChip(
-                            icon = Icons.Rounded.Lock,
-                            label = if (isEs) "Bloqueo" else "App Lock",
-                            modifier = Modifier.weight(1f),
-                            onClick = {
-                                onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
-                            }
-                        )
                     }
                 }
             }
@@ -650,13 +720,53 @@ private fun CustomEnhancementsScreen(
 
         item {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                if (selectedCategory != null && normalizedQuery.isEmpty()) {
+                    val activeCat = selectedCategory!!
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        Box(
+                            contentAlignment = Alignment.Center,
+                            modifier = Modifier
+                                .size(40.dp)
+                                .clip(RoundedCornerShape(14.dp))
+                                .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                .clickable { selectedCategory = null }
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.ArrowBack,
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        }
+                        Spacer(modifier = Modifier.width(12.dp))
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(
+                                text = if (isEs) activeCat.labelEs else activeCat.labelEn,
+                                style = MaterialTheme.typography.titleLarge,
+                                fontWeight = FontWeight.Bold,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = if (isEs) activeCat.descEs else activeCat.descEn,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
+                            )
+                        }
+                    }
+                }
+
                 OutlinedTextField(
                     value = searchQuery,
                     onValueChange = { searchQuery = it },
                     placeholder = {
                         Text(
-                            text = if (isEs) "Buscar ajustes rápidos, Monet, bloqueo..."
-                            else "Search quick settings, Monet, lockscreen...",
+                            text = if (isEs) "Buscar en CustomOS (reloj, Pulse, gestos, blur…)"
+                            else "Search CustomOS (clock, Pulse, gestures, blur…)",
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis
                         )
@@ -680,48 +790,71 @@ private fun CustomEnhancementsScreen(
                         }
                     },
                     singleLine = true,
-                    shape = RoundedCornerShape(28.dp),
+                    shape = RoundedCornerShape(24.dp),
                     colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
                         unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
                         focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.45f)
+                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
                     ),
                     modifier = Modifier.fillMaxWidth()
                 )
 
-                LazyRow(
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    items(EnhancementCategory.entries) { cat ->
-                        val selected = selectedCategory == cat && normalizedQuery.isEmpty()
-                        FilterChip(
-                            selected = selected,
-                            onClick = {
-                                searchQuery = ""
-                                selectedCategory = cat
-                            },
-                            label = {
-                                Text(
-                                    text = if (isEs) cat.labelEs else cat.labelEn,
-                                    style = MaterialTheme.typography.labelLarge
+                if (selectedCategory != null && normalizedQuery.isEmpty()) {
+                    LazyRow(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        items(EnhancementCategory.entries) { cat ->
+                            val selected = selectedCategory == cat
+                            FilterChip(
+                                selected = selected,
+                                onClick = { selectedCategory = cat },
+                                label = {
+                                    Text(
+                                        text = if (isEs) cat.labelEs else cat.labelEn,
+                                        style = MaterialTheme.typography.labelMedium
+                                    )
+                                },
+                                leadingIcon = {
+                                    Icon(
+                                        imageVector = cat.icon,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(16.dp)
+                                    )
+                                },
+                                shape = RoundedCornerShape(14.dp),
+                                colors = FilterChipDefaults.filterChipColors(
+                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                                 )
-                            },
-                            leadingIcon = {
-                                Icon(
-                                    imageVector = cat.icon,
-                                    contentDescription = null,
-                                    modifier = Modifier.size(16.dp)
-                                )
-                            },
-                            shape = RoundedCornerShape(16.dp),
-                            colors = FilterChipDefaults.filterChipColors(
-                                selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
                             )
-                        )
+                        }
+                    }
+                }
+            }
+        }
+
+        if (isDashboardHome) {
+            val rows = EnhancementCategory.entries.chunked(2)
+            rows.forEach { pair ->
+                item {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                        modifier = Modifier.fillMaxWidth()
+                    ) {
+                        pair.forEach { cat ->
+                            BentoCategoryCard(
+                                category = cat,
+                                isEs = isEs,
+                                modifier = Modifier.weight(1f),
+                                onClick = { selectedCategory = cat }
+                            )
+                        }
+                        if (pair.size == 1) {
+                            Spacer(modifier = Modifier.weight(1f))
+                        }
                     }
                 }
             }
@@ -985,11 +1118,11 @@ private fun CustomEnhancementsScreen(
         }
 
         if (shouldShowSection(
-                EnhancementCategory.LOOK,
+                EnhancementCategory.STATUS_BAR,
                 "status", "barra", "battery", "bateria", "signal", "wifi", "icon",
-                "clock", "reloj", "seconds", "segundos", "weekday", "dia",
-                "traffic", "trafico", "red", "velocidad", "network", "bar",
-                "logo", "emblema", "tuner", "ocultar", "bluetooth", "vpn", "nfc"
+                "clock", "reloj", "seconds", "segundos", "weekday", "dia", "chip", "color",
+                "traffic", "trafico", "red", "velocidad", "network", "bar", "privacidad", "privacy",
+                "logo", "emblema", "tuner", "ocultar", "bluetooth", "vpn", "nfc", "am", "pm"
             )
         ) {
         item {
@@ -2081,7 +2214,7 @@ private fun CustomEnhancementsScreen(
         }
 
         if (shouldShowSection(
-                EnhancementCategory.SYSTEM,
+                EnhancementCategory.GESTURES,
                 "button", "botones", "power", "gestos", "gesture", "touch"
             )
         ) {
@@ -2116,44 +2249,16 @@ private fun CustomEnhancementsScreen(
         }
 
         if (shouldShowSection(
-                EnhancementCategory.SYSTEM,
-                "system", "sistema", "spoof", "photos", "games", "thermal", "carga", "charging",
-                "autostart", "gamemode", "audio", "sensor", "usb", "clipboard", "portapapeles", "dim", "doze",
-                "bluetooth", "hotspot", "haptic", "monet", "chroma", "crt", "scale", "apagado",
-                "screen", "themed", "iconos", "navbar", "back", "atras", "linterna", "torch",
-                "captura", "screenshot", "sonido", "sound", "flotante", "headsup",
-                "anim", "velocidad", "toast", "llamada", "call", "vibrar",
-                "flip", "girar", "molestar", "dnd", "reboot", "reinicio", "recovery", "spam", "musica", "duck"
+                EnhancementCategory.PRIVACY,
+                "privacy", "privacidad", "sensor", "usb", "clipboard", "portapapeles", "power", "bloqueo", "secure", "captura"
             )
         ) {
         item {
             SectionCard(
-                title = stringResource(R.string.custom_system_tweaks_category),
-                icon = Icons.Rounded.Speed,
+                title = if (isEs) "Privacidad y protección" else "Privacy & protection",
+                icon = Icons.Rounded.Shield,
                 tone = SectionTone.PRIMARY
             ) {
-                SwitchRow(
-                    icon = Icons.Rounded.PhotoLibrary,
-                    title = stringResource(R.string.custom_photos_spoof_title),
-                    summary = stringResource(R.string.custom_photos_spoof_summary),
-                    checked = photosSpoof,
-                    onCheckedChange = {
-                        photosSpoof = it
-                        putSecureBool(context, "custom_photos_spoof", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.SportsEsports,
-                    title = stringResource(R.string.custom_games_spoof_title),
-                    summary = stringResource(R.string.custom_games_spoof_summary),
-                    checked = gamesSpoof,
-                    onCheckedChange = {
-                        gamesSpoof = it
-                        putSecureBool(context, "custom_games_spoof", it)
-                    }
-                )
-                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Security,
                     title = stringResource(R.string.custom_disable_secure_windows_title),
@@ -2162,58 +2267,6 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         disableSecureWin = it
                         putSecureBool(context, "disable_secure_windows", it)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_charging_control_title),
-                    summary = stringResource(R.string.custom_charging_control_summary),
-                    onClick = { onLaunchLineagePart("charging_control") }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_thermal_row_title),
-                    summary = stringResource(R.string.custom_thermal_row_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.custom_thermal_row_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Refresh,
-                    title = stringResource(R.string.custom_app_auto_row_title),
-                    summary = stringResource(R.string.custom_app_auto_row_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.custom_app_auto_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = stringResource(R.string.custom_autostart_row_title),
-                    summary = stringResource(R.string.custom_autostart_row_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.custom_autostart_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.SportsEsports,
-                    title = stringResource(R.string.custom_gamemode_title),
-                    summary = stringResource(R.string.custom_gamemode_row_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_appvol_row_title),
-                    summary = stringResource(R.string.custom_appvol_row_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
                     }
                 )
                 SectionDivider()
@@ -2261,6 +2314,17 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_show_clipboard_overlay_title),
+                    summary = stringResource(R.string.custom_show_clipboard_overlay_summary),
+                    checked = showClipboardOverlay,
+                    onCheckedChange = {
+                        showClipboardOverlay = it
+                        putSecureBool(context, "custom_show_clipboard_overlay", it)
+                    }
+                )
+                SectionDivider()
                 val clipClearOptions = listOf(0, 30, 60, 120)
                 val clipClearIndex = clipClearOptions.indexOf(clipboardAutoClearSec).let { if (it >= 0) it else 0 }
                 SegmentedRow(
@@ -2279,40 +2343,22 @@ private fun CustomEnhancementsScreen(
                         putSecureInt(context, "custom_clipboard_auto_clear_sec", sec)
                     }
                 )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.WbSunny,
-                    title = stringResource(R.string.custom_extradim_title),
-                    summary = stringResource(R.string.custom_extradim_summary),
-                    checked = extraDimOn,
-                    onCheckedChange = {
-                        extraDimOn = it
-                        colorDisplay?.setReduceBrightColorsActivated(it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.WbSunny,
-                    title = stringResource(R.string.custom_sb_bright_title),
-                    summary = stringResource(R.string.custom_sb_bright_summary),
-                    checked = sbBrightness,
-                    onCheckedChange = {
-                        sbBrightness = it
-                        LineageSettings.Secure.putIntForUser(context.contentResolver, "status_bar_brightness_control", if (it) 1 else 0, UserHandle.USER_CURRENT)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_vol_skip_title),
-                    summary = stringResource(R.string.custom_vol_skip_summary),
-                    checked = volMusicSkip,
-                    onCheckedChange = {
-                        volMusicSkip = it
-                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0, UserHandle.USER_CURRENT)
-                    }
-                )
-                SectionDivider()
+            }
+        }
+        }
+
+        if (shouldShowSection(
+                EnhancementCategory.GESTURES,
+                "gestos", "gesture", "linterna", "torch", "3 dedos", "screenshot", "captura", "doble toque",
+                "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar"
+            )
+        ) {
+        item {
+            SectionCard(
+                title = if (isEs) "Gestos, pantalla y accesos" else "Gestures, screen & shortcuts",
+                icon = Icons.Rounded.Gesture,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
                     title = stringResource(R.string.three_finger_gesture),
@@ -2380,7 +2426,42 @@ private fun CustomEnhancementsScreen(
                     checked = hideGesturePill,
                     onCheckedChange = {
                         hideGesturePill = it
+                        navBarHint = !it
                         putLineageSystemBool(context, LineageSettings.System.NAVIGATION_BAR_HINT, !it)
+                        putSystemBool(context, "navigation_bar_hint", !it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_rotation_button_title),
+                    summary = stringResource(R.string.custom_rotation_button_summary),
+                    checked = rotationButton,
+                    onCheckedChange = {
+                        rotationButton = it
+                        putSecureBool(context, "custom_rotation_button", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = stringResource(R.string.custom_sb_bright_title),
+                    summary = stringResource(R.string.custom_sb_bright_summary),
+                    checked = sbBrightness,
+                    onCheckedChange = {
+                        sbBrightness = it
+                        LineageSettings.Secure.putIntForUser(context.contentResolver, "status_bar_brightness_control", if (it) 1 else 0, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_vol_skip_title),
+                    summary = stringResource(R.string.custom_vol_skip_summary),
+                    checked = volMusicSkip,
+                    onCheckedChange = {
+                        volMusicSkip = it
+                        LineageSettings.System.putIntForUser(context.contentResolver, LineageSettings.System.VOLBTN_MUSIC_CONTROLS, if (it) 1 else 0, UserHandle.USER_CURRENT)
                     }
                 )
                 SectionDivider()
@@ -2412,6 +2493,17 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = stringResource(R.string.custom_extradim_title),
+                    summary = stringResource(R.string.custom_extradim_summary),
+                    checked = extraDimOn,
+                    onCheckedChange = {
+                        extraDimOn = it
+                        colorDisplay?.setReduceBrightColorsActivated(it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.VolumeUp,
                     title = stringResource(R.string.custom_screenshot_sound_title),
                     summary = stringResource(R.string.custom_screenshot_sound_summary),
@@ -2422,6 +2514,61 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_back_left_title),
+                    value = backScaleLeft,
+                    valueRange = 0.5f..2.0f,
+                    step = 0,
+                    valueLabel = String.format(Locale.US, "%.1fx", backScaleLeft),
+                    onValueChange = {
+                        backScaleLeft = it
+                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", it, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_back_right_title),
+                    value = backScaleRight,
+                    valueRange = 0.5f..2.0f,
+                    step = 0,
+                    valueLabel = String.format(Locale.US, "%.1fx", backScaleRight),
+                    onValueChange = {
+                        backScaleRight = it
+                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", it, UserHandle.USER_CURRENT)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_haptic_title),
+                    value = hapticLevel.toFloat(),
+                    valueRange = 0f..3f,
+                    step = 1,
+                    valueLabel = listOf(stringResource(R.string.custom_off), stringResource(R.string.custom_haptic_light), stringResource(R.string.custom_haptic_medium), stringResource(R.string.custom_haptic_strong))[hapticLevel],
+                    onValueChange = {
+                        hapticLevel = it.toInt()
+                        putSystemInt(context, "haptic_feedback_intensity", hapticLevel)
+                        putSystemInt(context, "hardware_haptic_feedback_intensity", hapticLevel)
+                    }
+                )
+            }
+        }
+        }
+
+        if (shouldShowSection(
+                EnhancementCategory.NOTIFICATIONS,
+                "notif", "notificaciones", "headsup", "flotante", "compact", "boring", "opacidad", "alpha",
+                "transparencia", "kill", "cerrar", "spam", "cooldown", "musica", "duck", "flip", "dnd", "molestar", "toast"
+            )
+        ) {
+        item {
+            SectionCard(
+                title = if (isEs) "Notificaciones y alertas" else "Notifications & alerts",
+                icon = Icons.Rounded.Notifications,
+                tone = SectionTone.SECONDARY
+            ) {
                 val headsUpCooldownOptions = listOf(0, 10, 30, 60)
                 val headsUpCooldownIndex = headsUpCooldownOptions.indexOf(headsUpCooldownSec).let { if (it >= 0) it else 0 }
                 SegmentedRow(
@@ -2485,6 +2632,25 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                val notifCooldownOptions = listOf(0, 10, 30, 60)
+                val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_notif_cooldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "10 s",
+                        "30 s",
+                        "60 s",
+                    ),
+                    selectedIndex = notifCooldownIdx,
+                    onSelect = { idx ->
+                        val sec = notifCooldownOptions[idx]
+                        notifCooldownSec = sec
+                        putSecureInt(context, "custom_notif_sound_cooldown_sec", sec)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PowerSettingsNew,
                     title = stringResource(R.string.custom_notif_kill_app_title),
@@ -2525,24 +2691,130 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_show_clipboard_overlay_title),
-                    summary = stringResource(R.string.custom_show_clipboard_overlay_summary),
-                    checked = showClipboardOverlay,
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_no_media_ducking_title),
+                    summary = stringResource(R.string.custom_no_media_ducking_summary),
+                    checked = noMediaDucking,
                     onCheckedChange = {
-                        showClipboardOverlay = it
-                        putSecureBool(context, "custom_show_clipboard_overlay", it)
+                        noMediaDucking = it
+                        LineageSettings.Global.putInt(
+                            context.contentResolver,
+                            LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK,
+                            if (it) 1 else 0
+                        )
                     }
                 )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
-                    title = stringResource(R.string.custom_rotation_button_title),
-                    summary = stringResource(R.string.custom_rotation_button_summary),
-                    checked = rotationButton,
+                    title = stringResource(R.string.custom_flip_to_dnd_title),
+                    summary = stringResource(R.string.custom_flip_to_dnd_summary),
+                    checked = flipToDnd,
                     onCheckedChange = {
-                        rotationButton = it
-                        putSecureBool(context, "custom_rotation_button", it)
+                        flipToDnd = it
+                        putSecureBool(context, "custom_flip_to_dnd", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_toast_app_icon_title),
+                    summary = stringResource(R.string.custom_toast_app_icon_summary),
+                    checked = toastAppIcon,
+                    onCheckedChange = {
+                        toastAppIcon = it
+                        putSecureBool(context, "custom_toast_app_icon", it)
+                    }
+                )
+            }
+        }
+        }
+
+        if (shouldShowSection(
+                EnhancementCategory.SYSTEM,
+                "system", "sistema", "spoof", "photos", "games", "thermal", "carga", "charging",
+                "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
+                "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
+                "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria"
+            )
+        ) {
+        item {
+            SectionCard(
+                title = stringResource(R.string.custom_system_tweaks_category),
+                icon = Icons.Rounded.Speed,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = stringResource(R.string.custom_gamemode_title),
+                    summary = stringResource(R.string.custom_gamemode_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_thermal_row_title),
+                    summary = stringResource(R.string.custom_thermal_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.custom_thermal_row_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_charging_control_title),
+                    summary = stringResource(R.string.custom_charging_control_summary),
+                    onClick = { onLaunchLineagePart("charging_control") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = stringResource(R.string.custom_app_auto_row_title),
+                    summary = stringResource(R.string.custom_app_auto_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.custom_app_auto_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_autostart_row_title),
+                    summary = stringResource(R.string.custom_autostart_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.custom_autostart_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_appvol_row_title),
+                    summary = stringResource(R.string.custom_appvol_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhotoLibrary,
+                    title = stringResource(R.string.custom_photos_spoof_title),
+                    summary = stringResource(R.string.custom_photos_spoof_summary),
+                    checked = photosSpoof,
+                    onCheckedChange = {
+                        photosSpoof = it
+                        putSecureBool(context, "custom_photos_spoof", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = stringResource(R.string.custom_games_spoof_title),
+                    summary = stringResource(R.string.custom_games_spoof_summary),
+                    checked = gamesSpoof,
+                    onCheckedChange = {
+                        gamesSpoof = it
+                        putSecureBool(context, "custom_games_spoof", it)
                     }
                 )
                 SectionDivider()
@@ -2594,51 +2866,6 @@ private fun CustomEnhancementsScreen(
                         )
                     }
                 }
-                SectionDivider()
-                val notifCooldownOptions = listOf(0, 10, 30, 60)
-                val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }
-                SegmentedRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_notif_cooldown_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        "10 s",
-                        "30 s",
-                        "60 s",
-                    ),
-                    selectedIndex = notifCooldownIdx,
-                    onSelect = { idx ->
-                        val sec = notifCooldownOptions[idx]
-                        notifCooldownSec = sec
-                        putSecureInt(context, "custom_notif_sound_cooldown_sec", sec)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.MusicNote,
-                    title = stringResource(R.string.custom_no_media_ducking_title),
-                    summary = stringResource(R.string.custom_no_media_ducking_summary),
-                    checked = noMediaDucking,
-                    onCheckedChange = {
-                        noMediaDucking = it
-                        LineageSettings.Global.putInt(
-                            context.contentResolver,
-                            LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK,
-                            if (it) 1 else 0
-                        )
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PhoneAndroid,
-                    title = stringResource(R.string.custom_flip_to_dnd_title),
-                    summary = stringResource(R.string.custom_flip_to_dnd_summary),
-                    checked = flipToDnd,
-                    onCheckedChange = {
-                        flipToDnd = it
-                        putSecureBool(context, "custom_flip_to_dnd", it)
-                    }
-                )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.BatteryChargingFull,
@@ -2721,57 +2948,6 @@ private fun CustomEnhancementsScreen(
                     onClick = { onLaunchLineagePart("charging_control") }
                 )
                 SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_navbar_hint_title),
-                    summary = stringResource(R.string.custom_navbar_hint_summary),
-                    checked = navBarHint,
-                    onCheckedChange = {
-                        navBarHint = it
-                        putSystemBool(context, "navigation_bar_hint", it)
-                    }
-                )
-                SectionDivider()
-                SliderRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_back_left_title),
-                    value = backScaleLeft,
-                    valueRange = 0.5f..2.0f,
-                    step = 0,
-                    valueLabel = String.format(Locale.US, "%.1fx", backScaleLeft),
-                    onValueChange = {
-                        backScaleLeft = it
-                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_left", it, UserHandle.USER_CURRENT)
-                    }
-                )
-                SectionDivider()
-                SliderRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_back_right_title),
-                    value = backScaleRight,
-                    valueRange = 0.5f..2.0f,
-                    step = 0,
-                    valueLabel = String.format(Locale.US, "%.1fx", backScaleRight),
-                    onValueChange = {
-                        backScaleRight = it
-                        Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", it, UserHandle.USER_CURRENT)
-                    }
-                )
-                SectionDivider()
-                SliderRow(
-                    icon = Icons.Rounded.Vibration,
-                    title = stringResource(R.string.custom_haptic_title),
-                    value = hapticLevel.toFloat(),
-                    valueRange = 0f..3f,
-                    step = 1,
-                    valueLabel = listOf(stringResource(R.string.custom_off), stringResource(R.string.custom_haptic_light), stringResource(R.string.custom_haptic_medium), stringResource(R.string.custom_haptic_strong))[hapticLevel],
-                    onValueChange = {
-                        hapticLevel = it.toInt()
-                        putSystemInt(context, "haptic_feedback_intensity", hapticLevel)
-                        putSystemInt(context, "hardware_haptic_feedback_intensity", hapticLevel)
-                    }
-                )
-                SectionDivider()
                 SliderRow(
                     icon = Icons.Rounded.Palette,
                     title = stringResource(R.string.custom_monet_chroma_title),
@@ -2826,17 +3002,6 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.custom_toast_app_icon_title),
-                    summary = stringResource(R.string.custom_toast_app_icon_summary),
-                    checked = toastAppIcon,
-                    onCheckedChange = {
-                        toastAppIcon = it
-                        putSecureBool(context, "custom_toast_app_icon", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
                     icon = Icons.Rounded.Vibration,
                     title = stringResource(R.string.custom_incall_vibrate_connect_title),
                     summary = stringResource(R.string.custom_incall_vibrate_connect_summary),
@@ -2861,7 +3026,7 @@ private fun CustomEnhancementsScreen(
         }
         }
 
-        if (selectedCategory == EnhancementCategory.ALL && normalizedQuery.isEmpty()) {
+        if (isDashboardHome) {
         item {
             SectionCard(
                 title = stringResource(R.string.custom_about_category),
@@ -3128,6 +3293,86 @@ private fun CustomEnhancementsScreen(
 }
 
 @Composable
+private fun BentoCategoryCard(
+    category: EnhancementCategory,
+    isEs: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit
+) {
+    val haptic = LocalHapticFeedback.current
+    val (badgeBg, badgeFg) = when (category.tone) {
+        SectionTone.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
+        SectionTone.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
+        SectionTone.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
+    }
+    Card(
+        shape = RoundedCornerShape(24.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = MaterialTheme.colorScheme.surfaceContainerLow
+        ),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f)),
+        modifier = modifier
+            .clip(RoundedCornerShape(24.dp))
+            .clickable {
+                haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                onClick()
+            }
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(42.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(badgeBg)
+                ) {
+                    Icon(
+                        imageVector = category.icon,
+                        contentDescription = null,
+                        tint = badgeFg,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Icon(
+                    imageVector = Icons.Rounded.ChevronRight,
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.55f),
+                    modifier = Modifier.size(18.dp)
+                )
+            }
+            Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                Text(
+                    text = if (isEs) category.labelEs else category.labelEn,
+                    style = MaterialTheme.typography.titleSmall,
+                    fontWeight = FontWeight.SemiBold,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+                Text(
+                    text = if (isEs) category.descEs else category.descEn,
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    maxLines = 2,
+                    minLines = 2,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun QuickShortcutChip(
     icon: ImageVector,
     label: String,
@@ -3183,30 +3428,30 @@ private fun SectionCard(
     Column(modifier = Modifier.fillMaxWidth()) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 10.dp, bottom = 6.dp)
+            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
         ) {
             if (icon != null) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = headerTint,
-                    modifier = Modifier.size(16.dp)
+                    modifier = Modifier.size(15.dp)
                 )
                 Spacer(modifier = Modifier.width(6.dp))
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.titleSmall,
+                style = MaterialTheme.typography.labelLarge,
                 fontWeight = FontWeight.SemiBold,
                 color = headerTint
             )
         }
         Card(
-            shape = RoundedCornerShape(26.dp),
+            shape = RoundedCornerShape(24.dp),
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f)),
             modifier = Modifier.fillMaxWidth()
         ) {
             CompositionLocalProvider(LocalSectionTone provides tone) {
@@ -3220,7 +3465,7 @@ private fun SectionCard(
 private fun SectionDivider() {
     HorizontalDivider(
         modifier = Modifier.padding(horizontal = 16.dp),
-        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.35f)
+        color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.22f)
     )
 }
 
@@ -3242,20 +3487,20 @@ private fun SwitchRow(
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                 onCheckedChange(!checked)
             }
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
+                .size(36.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(badgeBg)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = badgeFg,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
@@ -3295,21 +3540,21 @@ private fun SegmentedRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(badgeBg)
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = badgeFg,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
@@ -3321,9 +3566,7 @@ private fun SegmentedRow(
         }
         Spacer(modifier = Modifier.height(10.dp))
         SingleChoiceSegmentedButtonRow(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 54.dp)
+            modifier = Modifier.fillMaxWidth()
         ) {
             options.forEachIndexed { index, label ->
                 SegmentedButton(
@@ -3369,21 +3612,21 @@ private fun SliderRow(
     Column(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp, vertical = 12.dp)
+            .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 contentAlignment = Alignment.Center,
                 modifier = Modifier
-                    .size(40.dp)
-                    .clip(CircleShape)
+                    .size(36.dp)
+                    .clip(RoundedCornerShape(12.dp))
                     .background(badgeBg)
             ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = null,
                     tint = badgeFg,
-                    modifier = Modifier.size(20.dp)
+                    modifier = Modifier.size(19.dp)
                 )
             }
             Spacer(modifier = Modifier.width(14.dp))
@@ -3396,8 +3639,8 @@ private fun SliderRow(
             Box(
                 modifier = Modifier
                     .clip(RoundedCornerShape(10.dp))
-                    .background(badgeBg.copy(alpha = 0.7f))
-                    .padding(horizontal = 8.dp, vertical = 3.dp)
+                    .background(badgeBg.copy(alpha = 0.78f))
+                    .padding(horizontal = 9.dp, vertical = 3.dp)
             ) {
                 Text(
                     text = valueLabel,
@@ -3419,7 +3662,7 @@ private fun SliderRow(
             steps = steps,
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(start = 54.dp, top = 4.dp)
+                .padding(top = 4.dp)
         )
     }
 }
@@ -3437,20 +3680,20 @@ private fun NavigationRow(
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 14.dp)
+            .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Box(
             contentAlignment = Alignment.Center,
             modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
+                .size(36.dp)
+                .clip(RoundedCornerShape(12.dp))
                 .background(badgeBg)
         ) {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
                 tint = badgeFg,
-                modifier = Modifier.size(20.dp)
+                modifier = Modifier.size(19.dp)
             )
         }
         Spacer(modifier = Modifier.width(14.dp))
@@ -3472,7 +3715,7 @@ private fun NavigationRow(
         Icon(
             imageVector = Icons.Rounded.ChevronRight,
             contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.7f),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.6f),
             modifier = Modifier.size(20.dp)
         )
     }
