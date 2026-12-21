@@ -308,6 +308,20 @@
     <string name="spoof_filter">Filter</string>
     <string name="spoof_no_apps">No matching apps</string>
 
-    <!-- Expressive QR -->
-    <string name="wifi_qr_code_animation_control">pause the animation</string>
+    <!-- Prevent ringing gesture cycle option -->
+    <string name="prevent_ringing_option_cycle">Cycle through modes</string>
+    <string name="prevent_ringing_option_cycle_summary">Cycle through modes</string>
+
+    <!-- Desktop mode app handle style -->
+    <string name="desktop_mode_app_handle_style_title">App handle style</string>
+    <string name="desktop_mode_app_handle_style_pill">Pill</string>
+    <string name="desktop_mode_app_handle_style_hidden">Hidden</string>
+    <string name="desktop_mode_app_handle_style_dots">Three dots</string>
+
+    <!-- Ambient wake toggles -->
+    <string name="doze_gesture_ambient_title">Show Ambient</string>
+    <string name="doze_gesture_ambient_summary">Show Ambient Display instead of fully waking the screen up</string>
+
+    <!-- Running services - Background processes tab -->
+    <string name="background_processes_settings_title">Background processes</string>
 </resources>

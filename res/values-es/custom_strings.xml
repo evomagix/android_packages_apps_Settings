@@ -243,4 +243,21 @@
     <string name="custom_credits_summary">Basado en CustomOS. Barra dinámica de crDroid / AxionAOSP. Estilos de volumen inspirados en RisingOS (minaripenguin). Paquetes de iconos de la barra de estado por DrDisagree, Advaith Bhat, rdx420 y F5LAYD, estilos de batería de Iconify, todo vía crDroid / AxionOS.</string>
     <string name="font_category_title">Fuente</string>
     <string name="font_category_summary">Seleccionar una fuente</string>
+
+    <!-- Prevent ringing gesture cycle option -->
+    <string name="prevent_ringing_option_cycle">Alternar entre modos</string>
+    <string name="prevent_ringing_option_cycle_summary">Alternar entre sonido, vibración y silencio</string>
+
+    <!-- Desktop mode app handle style -->
+    <string name="desktop_mode_app_handle_style_title">Estilo del asa de apps</string>
+    <string name="desktop_mode_app_handle_style_pill">Píldora</string>
+    <string name="desktop_mode_app_handle_style_hidden">Oculta</string>
+    <string name="desktop_mode_app_handle_style_dots">Tres puntos</string>
+
+    <!-- Ambient wake toggles -->
+    <string name="doze_gesture_ambient_title">Mostrar pantalla ambiente</string>
+    <string name="doze_gesture_ambient_summary">Mostrar la pantalla ambiente en lugar de encender la pantalla completa</string>
+
+    <!-- Running services - Background processes tab -->
+    <string name="background_processes_settings_title">Procesos en segundo plano</string>
 </resources>
