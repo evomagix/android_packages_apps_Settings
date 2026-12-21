@@ -36,7 +36,7 @@ import com.android.settingslib.search.SearchIndexable;
 import org.json.JSONObject;
 
 @SearchIndexable
-public class SpoofingSettings extends DashboardFragment implements DeveloperOptionAwareMixin {
+public class SpoofingSettings extends DashboardFragment {
     private static final String TAG = "SpoofingSettings";
 
     @Override

@@ -1381,6 +1381,18 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 NavigationRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.spoofing_title),
+                    summary = stringResource(R.string.spoofing_summary),
+                    onClick = {
+                        onLaunchSubSetting(
+                            "com.android.settings.development.spoof.SpoofingSettings",
+                            R.string.spoofing_title
+                        )
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
                     icon = Icons.Rounded.VpnKey,
                     title = if (isEs) "Importar Keybox (XML)" else "Import Keybox (XML)",
                     summary = if (hasKeybox) {
