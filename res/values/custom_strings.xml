@@ -1,26 +1,10 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!--
-     Copyright (C) 2024-2025 PixelOS
+<resources xmlns:ns0="urn:oasis:names:tc:xliff:document:1.2">
 
-     Licensed under the Apache License, Version 2.0 (the "License");
-     you may not use this file except in compliance with the License.
-     You may obtain a copy of the License at
-
-          http://www.apache.org/licenses/LICENSE-2.0
-
-     Unless required by applicable law or agreed to in writing, software
-     distributed under the License is distributed on an "AS IS" BASIS,
-     WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-     See the License for the specific language governing permissions and
-     limitations under the License.
--->
-<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-
-    <!-- Three-fingers-swipe to screenshot -->
+    
     <string name="three_finger_gesture">Swipe to screenshot</string>
     <string name="three_finger_gesture_summary">Swipe down with three fingers to take a screenshot</string>
 
-    <!-- Obscura -->
+    
     <string name="obscura_title">Obscura</string>
     <string name="obscura_summary">App hiding, sandboxing and settings spoofing</string>
     <string name="obscura_apps_title">App Control</string>
@@ -44,7 +28,7 @@
     <string name="obscura_detach_playstore_title">Detach from Play Store</string>
     <string name="obscura_detach_playstore_summary">Hide app from Google Play Store to prevent automatic updates</string>
 
-    <!-- PowerInsight -->
+    
     <string name="power_insight_title">PowerInsight</string>
     <string name="power_insight_summary">Advanced battery analytics and real-time monitoring</string>
     <string name="power_insight_tab_live">Live</string>
@@ -62,7 +46,7 @@
     <string name="power_insight_mode_charging">Charging</string>
     <string name="power_insight_mode_discharging">Discharging</string>
     <string name="power_insight_samples_none">no samples</string>
-    <string name="power_insight_samples_count"><xliff:g id="count" example="60">%1$d</xliff:g> samples</string>
+    <string name="power_insight_samples_count"><ns0:g id="count" example="60">%1$d</ns0:g> samples</string>
     <string name="power_insight_chart_empty_charging">No charging samples in this window</string>
     <string name="power_insight_chart_empty_discharging">No discharging samples in this window</string>
     <string name="power_insight_stat_average">Average</string>
@@ -70,10 +54,10 @@
     <string name="power_insight_stat_maximum">Maximum</string>
     <string name="power_insight_axis_oldest">oldest</string>
     <string name="power_insight_axis_now">now</string>
-    <string name="power_insight_chart_a11y_charging">Charging current trace over <xliff:g id="samples" example="60">%1$d</xliff:g> samples. Average <xliff:g id="average" example="420">%2$d</xliff:g> milliamps, minimum <xliff:g id="minimum" example="80">%3$d</xliff:g>, maximum <xliff:g id="maximum" example="1200">%4$d</xliff:g>.</string>
-    <string name="power_insight_chart_a11y_discharging">Discharging current trace over <xliff:g id="samples" example="60">%1$d</xliff:g> samples. Average <xliff:g id="average" example="420">%2$d</xliff:g> milliamps, minimum <xliff:g id="minimum" example="80">%3$d</xliff:g>, maximum <xliff:g id="maximum" example="1200">%4$d</xliff:g>.</string>
+    <string name="power_insight_chart_a11y_charging">Charging current trace over <ns0:g id="samples" example="60">%1$d</ns0:g> samples. Average <ns0:g id="average" example="420">%2$d</ns0:g> milliamps, minimum <ns0:g id="minimum" example="80">%3$d</ns0:g>, maximum <ns0:g id="maximum" example="1200">%4$d</ns0:g>.</string>
+    <string name="power_insight_chart_a11y_discharging">Discharging current trace over <ns0:g id="samples" example="60">%1$d</ns0:g> samples. Average <ns0:g id="average" example="420">%2$d</ns0:g> milliamps, minimum <ns0:g id="minimum" example="80">%3$d</ns0:g>, maximum <ns0:g id="maximum" example="1200">%4$d</ns0:g>.</string>
     <string name="power_insight_battery_health">Battery health</string>
-    <string name="power_insight_cycles"><xliff:g id="count" example="412">%1$d</xliff:g> cycles</string>
+    <string name="power_insight_cycles"><ns0:g id="count" example="412">%1$d</ns0:g> cycles</string>
     <string name="power_insight_session">Session</string>
     <string name="power_insight_session_value">Details</string>
     <string name="power_insight_session_sub">Charge &amp; discharge</string>
@@ -89,24 +73,24 @@
     <string name="power_insight_history_empty_title">No history yet</string>
     <string name="power_insight_history_empty_body">Hourly breakdowns appear once the monitor has been running for a full hour.</string>
     <string name="power_insight_drain_by_hour">Drain by hour</string>
-    <string name="power_insight_screen_on_duration">Screen on <xliff:g id="duration" example="42m 10s">%1$s</xliff:g></string>
-    <string name="power_insight_drain_percent">−<xliff:g id="percent" example="4">%1$d</xliff:g>%%</string>
-    <string name="power_insight_peak_percent">peak <xliff:g id="percent" example="9">%1$d</xliff:g>%%</string>
-    <string name="power_insight_hourly_a11y">Hourly battery drain across <xliff:g id="hours" example="24">%1$d</xliff:g> hours. Peak <xliff:g id="percent" example="9">%2$d</xliff:g> percent at <xliff:g id="hour" example="14:00">%3$s</xliff:g>.</string>
+    <string name="power_insight_screen_on_duration">Screen on <ns0:g id="duration" example="42m 10s">%1$s</ns0:g></string>
+    <string name="power_insight_drain_percent">−<ns0:g id="percent" example="4">%1$d</ns0:g>%%</string>
+    <string name="power_insight_peak_percent">peak <ns0:g id="percent" example="9">%1$d</ns0:g>%%</string>
+    <string name="power_insight_hourly_a11y">Hourly battery drain across <ns0:g id="hours" example="24">%1$d</ns0:g> hours. Peak <ns0:g id="percent" example="9">%2$d</ns0:g> percent at <ns0:g id="hour" example="14:00">%3$s</ns0:g>.</string>
     <string name="power_insight_apps_empty_title">No app usage yet</string>
     <string name="power_insight_apps_empty_body">Per-app attribution builds up while the device runs on battery after a charge.</string>
     <string name="power_insight_since_last_charge">Since last charge</string>
-    <string name="power_insight_apps_summary"><xliff:g id="count" example="18">%1$d</xliff:g> apps · <xliff:g id="total" example="840.5 mAh">%2$s</xliff:g> total</string>
-    <string name="power_insight_app_row_detail"><xliff:g id="share" example="12">%1$d</xliff:g>%% · fg <xliff:g id="foreground" example="12m 04s">%2$s</xliff:g> · bg <xliff:g id="background" example="3h 20m">%3$s</xliff:g></string>
+    <string name="power_insight_apps_summary"><ns0:g id="count" example="18">%1$d</ns0:g> apps · <ns0:g id="total" example="840.5 mAh">%2$s</ns0:g> total</string>
+    <string name="power_insight_app_row_detail"><ns0:g id="share" example="12">%1$d</ns0:g>%% · fg <ns0:g id="foreground" example="12m 04s">%2$s</ns0:g> · bg <ns0:g id="background" example="3h 20m">%3$s</ns0:g></string>
     <string name="power_insight_unknown_app">Unknown</string>
-    <string name="power_insight_session_window"><xliff:g id="start" example="9:14 AM, 3 Sep">%1$s</xliff:g>  →  <xliff:g id="end" example="10:02 AM, 3 Sep">%2$s</xliff:g></string>
+    <string name="power_insight_session_window"><ns0:g id="start" example="9:14 AM, 3 Sep">%1$s</ns0:g>  →  <ns0:g id="end" example="10:02 AM, 3 Sep">%2$s</ns0:g></string>
     <string name="power_insight_ongoing">ongoing</string>
     <string name="power_insight_charged">Charged</string>
     <string name="power_insight_used">Used</string>
     <string name="power_insight_charging_rate">Charging rate</string>
     <string name="power_insight_discharge_rate">Discharge rate</string>
-    <string name="power_insight_approx">≈ <xliff:g id="value" example="480 mA">%1$s</xliff:g></string>
-    <string name="power_insight_mah_percent"><xliff:g id="mah" example="120 mAh">%1$s</xliff:g> · <xliff:g id="percent" example="2.4%">%2$s</xliff:g></string>
+    <string name="power_insight_approx">≈ <ns0:g id="value" example="480 mA">%1$s</ns0:g></string>
+    <string name="power_insight_mah_percent"><ns0:g id="mah" example="120 mAh">%1$s</ns0:g> · <ns0:g id="percent" example="2.4%">%2$s</ns0:g></string>
     <string name="power_insight_split_estimate_note">Screen-off drain is apportioned between deep sleep and awake time using a 1:5 weighting, so it is an estimate rather than a measured split.</string>
     <string name="power_insight_design_capacity">Design capacity</string>
     <string name="power_insight_full_charge_capacity">Full-charge capacity</string>
@@ -117,12 +101,12 @@
     <string name="power_insight_cycle_health">Cycle health</string>
     <string name="power_insight_health_weighting_note">Weighted as 70%% capacity + 30%% cycles.</string>
     <string name="power_insight_overall">Overall</string>
-    <string name="power_insight_health_a11y">Overall battery health <xliff:g id="percent" example="87">%1$d</xliff:g> percent</string>
+    <string name="power_insight_health_a11y">Overall battery health <ns0:g id="percent" example="87">%1$d</ns0:g> percent</string>
     <string name="power_insight_group_general">General</string>
     <string name="power_insight_group_auto_reset">Auto reset</string>
     <string name="power_insight_group_alarms">Alarms</string>
     <string name="power_insight_notif_interval">Update interval</string>
-    <string name="power_insight_notif_interval_summary">Every <xliff:g id="seconds" example="10">%1$d</xliff:g> seconds</string>
+    <string name="power_insight_notif_interval_summary">Every <ns0:g id="seconds" example="10">%1$d</ns0:g> seconds</string>
     <string name="power_insight_notif_toggle">Show notification</string>
     <string name="power_insight_notif_toggle_summary">Keep current draw and battery level in the status bar</string>
     <string name="power_insight_interval_5s">5 seconds</string>
@@ -152,8 +136,8 @@
     <string name="power_insight_alarm_freq_5">Every 5%% change</string>
     <string name="power_insight_alarm_freq_10">Every 10%% change</string>
     <string name="power_insight_alarm_freq_5min">Every 5 minutes</string>
-    <string name="power_insight_threshold_low">Low <xliff:g id="percent" example="20">%1$d</xliff:g>%%</string>
-    <string name="power_insight_threshold_high">High <xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
+    <string name="power_insight_threshold_low">Low <ns0:g id="percent" example="20">%1$d</ns0:g>%%</string>
+    <string name="power_insight_threshold_high">High <ns0:g id="percent" example="80">%1$d</ns0:g>%%</string>
     <string name="power_insight_reset_confirm_title">Reset statistics?</string>
     <string name="power_insight_reset_confirm_body">This clears all tracked battery usage, per-app attribution, and flow history. It cannot be undone.</string>
     <string name="power_insight_reset">Reset</string>
@@ -161,14 +145,14 @@
     <string name="power_insight_confirm">Confirm</string>
     <string name="power_insight_close">Close</string>
     <string name="power_insight_none">None</string>
-    <string name="power_insight_percent_value"><xliff:g id="percent" example="80">%1$d</xliff:g>%%</string>
+    <string name="power_insight_percent_value"><ns0:g id="percent" example="80">%1$d</ns0:g>%%</string>
     <string name="power_insight_placeholder_dash">—</string>
     
-    <!-- App picker search field (com.android.settings.custom.spoofing.AppPickerSearchField) -->
+    
     <string name="search_apps">Search apps</string>
     <string name="clear_search">Clear search</string>
     
-    <!-- Lockscreen Weather (OmniJaws) -->
+    
     <string name="custom_smartspace_title">Smartspace (At a Glance)</string>
     <string name="custom_smartspace_summary">Show Google Smartspace on lock screen (disable to use OmniJaws weather)</string>
     <string name="custom_lockscreen_weather_title">Lock screen weather</string>
@@ -181,7 +165,7 @@
     <string name="custom_lockscreen_weather_wind_summary">Display wind speed and direction</string>
     <string name="custom_lockscreen_weather_humidity_title">Show humidity</string>
     <string name="custom_lockscreen_weather_humidity_summary">Display current humidity percentage</string>
-    <!-- Extra System & Spoof Tweaks -->
+    
     <string name="custom_system_tweaks_category">System &amp; Spoofing Tweaks</string>
     <string name="custom_photos_spoof_title">Unlimited Google Photos storage</string>
     <string name="custom_photos_spoof_summary">Spoof device as Pixel XL for Google Photos to allow unlimited original quality backups</string>
@@ -189,14 +173,14 @@
     <string name="custom_games_spoof_summary">Spoof device as ASUS ROG Phone 8 Pro in supported games to unlock high frame rates</string>
     <string name="custom_disable_secure_windows_title">Ignore window secure flags</string>
     <string name="custom_disable_secure_windows_summary">Allow screenshots and screen recording in apps that restrict them (FLAG_SECURE)</string>
-    <!-- App Lock & Smart Charging -->
+    
     <string name="custom_app_lock_title">App Lock</string>
     <string name="custom_app_lock_summary">Protect individual apps with biometrics or device lock screen</string>
     <string name="custom_app_lock_filter_all">All</string>
     <string name="custom_app_lock_filter_locked">Locked</string>
     <string name="custom_charging_control_title">Smart Charging</string>
     <string name="custom_charging_control_summary">Limit maximum battery charge level or schedule charging to extend battery lifespan</string>
-    <!-- LineageParts Shortcuts in Custom Enhancements -->
+    
     <string name="custom_status_bar_title">Status bar</string>
     <string name="custom_status_bar_summary">Clock position, system icons, network traffic monitor and brightness control</string>
     <string name="custom_buttons_category">Buttons &amp; Gestures</string>
@@ -215,4 +199,113 @@
     <string name="custom_battery_percent_next">Next to the icon</string>
     <string name="custom_dbe_configure_events_title">Configure Dynamic Bar events</string>
     <string name="custom_dbe_configure_events_summary">Choose which live activities and alerts appear</string>
+    
+    <string name="clear_search_query_description">Clear query</string>
+    <string name="language_picker_page">Language picker page</string>
+    <string name="search_region">Search regions</string>
+    <string name="search_region_page">Search region page</string>
+
+    
+    <string name="wifi_qr_code_animation_control">pause the animation</string>
+
+    
+    <string name="play_application_detail_indication_summary">Check for updates</string>
+    <string name="play_application_update_entry_title">App updates</string>
+    <string name="software_update_banner_checking">Checking for updates…</string>
+    <string name="software_update_banner_up_to_date">Your device is up to date</string>
+    <string name="software_update_banner_update_available">Updates available</string>
+    <string name="software_update_can_be_updated_header">Make your Pixel even better</string>
+    <string name="software_update_entry_title">Software updates</string>
+    <string name="software_update_pending_update_summary">Pending update</string>
+    <string name="software_update_settings_v2_purpose">Provides a centralized dashboard for users to monitor and initiate updates across the operating system, Google Play system components, and installed applications to ensure device security and performance.</string>
+    <string name="software_update_up_to_date_header">Your Pixel is up to date</string>
+    <string name="software_update_up_to_specific_date_summary">Updated to %1$s</string>
+    <string name="system_update_entry_title">System update</string>
+
+    
+    <string name="spoofing_title">Spoofing</string>
+    <string name="spoofing_summary">Play Integrity, device identity, and app overrides</string>
+    <string name="spoofing_integrity_category">Integrity</string>
+    <string name="spoofing_identity_category">Device identity</string>
+    <string name="spoofing_app_specific_category">App-specific overrides</string>
+    <string name="tricky_store_title">Attestation</string>
+    <string name="tricky_store_summary">Keybox and target apps for attestation</string>
+    <string name="play_integrity_fix_title">Play Integrity Fix</string>
+    <string name="play_integrity_fix_summary">Fingerprint and build fields served to DroidGuard</string>
+    <string name="spoofing_pixel_props_title">Pixel props</string>
+    <string name="spoofing_pixel_props_summary">Spoof selected apps as a Pixel</string>
+    <string name="spoofing_photos_title">Google Photos</string>
+    <string name="spoofing_photos_summary">Spoof Google Photos as a Pixel XL</string>
+    <string name="spoofing_reset_defaults_title">Reset to defaults</string>
+    <string name="spoofing_reset_defaults_dialog_title">Reset spoofing settings?</string>
+    <string name="spoofing_reset_defaults_dialog_message">This clears the Play Integrity config and the security patch override, and restores the default target list. The keybox and the enable switches are kept.</string>
+    <string name="spoofing_reset_defaults_confirm">Reset</string>
+    <string name="spoofing_reset_defaults_done">Spoofing settings reset</string>
+    <string name="pif_no_config">No configuration</string>
+    <string name="pif_active_model">Active: <ns0:g id="model" example="Pixel 6a">%1$s</ns0:g></string>
+    <string name="pif_fetch">Fetch Pixel fingerprint</string>
+    <string name="pif_import">Import configuration</string>
+    <string name="pif_delete">Delete configuration</string>
+    <string name="pif_delete_title">Delete configuration?</string>
+    <string name="pif_delete_message">The saved fingerprint is removed.</string>
+    <string name="pif_imported">Configuration imported</string>
+    <string name="pif_fetched_model">Fetched fingerprint for <ns0:g id="model" example="Pixel 6a">%1$s</ns0:g></string>
+    <string name="pif_wipe_playstore_title">Clear Play Store data?</string>
+    <string name="pif_wipe_playstore_message">Applying this fingerprint works best with a fresh Play Store session. Clear Play Store app data now? This signs you out and clears its local cache and download queue.</string>
+    <string name="pif_wipe_confirm">Clear data</string>
+    <string name="pif_failed">Failed: <ns0:g id="error" example="timeout">%1$s</ns0:g></string>
+    <string name="pif_invalid_fingerprint">Invalid fingerprint format</string>
+    <string name="pif_no_devices">No devices found</string>
+    <string name="pif_select_device">Select device</string>
+    <string name="pif_recommended">Recommended</string>
+    <string name="pif_advanced">Advanced spoofing</string>
+    <string name="pif_spoof_build_title">Spoof build fields</string>
+    <string name="pif_spoof_build_summary">Present the fingerprint Build fields to DroidGuard</string>
+    <string name="pif_spoof_props_title">Spoof system properties</string>
+    <string name="pif_spoof_props_summary">Present the fingerprint build id, patch, and product identity to DroidGuard</string>
+    <string name="pif_spoof_provider_title">Spoof keystore provider</string>
+    <string name="pif_spoof_provider_summary">Fail DroidGuard certificate-chain requests. Leave off when a keybox is in use</string>
+    <string name="pif_spoof_signature_title">Spoof ROM signature</string>
+    <string name="pif_spoof_signature_summary">Experimental signature presented to DroidGuard</string>
+    <string name="pif_vending_finger_title">Play Store fingerprint</string>
+    <string name="pif_vending_finger_summary">Also present the fingerprint to the Play Store. Leave off unless you need it</string>
+    <string name="pif_vending_finger_custom">Custom Play Store fingerprint: <ns0:g id="fingerprint" example="google/bluejay/...">%1$s</ns0:g></string>
+    <string name="pif_vending_sdk_title">Spoof Play Store SDK</string>
+    <string name="pif_vending_sdk_summary">Present SDK 32 to the Play Store. Never raised above the real SDK. Leave off unless testing</string>
+    <string name="pif_fields">Fingerprint fields</string>
+    <string name="pif_edit_value">Edit <ns0:g id="field" example="MODEL">%1$s</ns0:g></string>
+    <string name="pif_value_empty">Value cannot be empty</string>
+    <string name="pif_value_integer">Must be an integer</string>
+    <string name="ts_no_keybox">No keybox installed</string>
+    <string name="ts_keybox_installed">Keybox installed</string>
+    <string name="ts_keybox_user">Keybox imported by you</string>
+    <string name="ts_import_keybox">Import keybox</string>
+    <string name="ts_delete_keybox">Delete keybox</string>
+    <string name="ts_delete_keybox_title">Delete keybox?</string>
+    <string name="ts_delete_keybox_message">The installed keybox is removed.</string>
+    <string name="ts_keybox_imported">Keybox imported</string>
+    <string name="ts_wipe_playstore_message">Play Store caches integrity verdicts. Clear its data now so the new keybox takes effect? This signs you out and clears its local cache and download queue.</string>
+    <string name="ts_keybox_deleted">Keybox deleted</string>
+    <string name="ts_targets">Target apps</string>
+    <string name="spoof_target_count"><ns0:g id="count" example="8">%1$d</ns0:g> apps</string>
+    <string name="ts_import_targets">Import target list</string>
+    <string name="ts_targets_imported">Target list imported</string>
+    <string name="ts_patch">Security patch override</string>
+    <string name="ts_patch_summary_unset">Not set. Attestation uses the device patch</string>
+    <string name="ts_patch_stale"><ns0:g id="date" example="2024-01-01">%1$s</ns0:g> (older than a year)</string>
+    <string name="ts_patch_custom">Per-package patch</string>
+    <string name="ts_patch_invalid">Use YYYY-MM-DD, a YYYY-MM-05 template, or per-package blocks</string>
+    <string name="ts_failed">Failed: <ns0:g id="error" example="timeout">%1$s</ns0:g></string>
+    <string name="ts_choose_mode">Target mode</string>
+    <string name="ts_mode_off">Not targeted</string>
+    <string name="ts_mode_auto">Auto</string>
+    <string name="ts_mode_leaf">Leaf hack</string>
+    <string name="ts_mode_cert">Certificate generation</string>
+    <string name="ts_mode_skip">Skip</string>
+    <string name="pp_enable">Spoof Pixel props</string>
+    <string name="pp_model">Spoof as</string>
+    <string name="pp_targets">Target apps</string>
+    <string name="spoof_show_system">Show system apps</string>
+    <string name="spoof_filter">Filter</string>
+    <string name="spoof_no_apps">No matching apps</string>
 </resources>
