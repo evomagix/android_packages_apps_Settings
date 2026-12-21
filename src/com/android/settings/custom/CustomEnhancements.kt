@@ -279,7 +279,7 @@ private fun CustomEnhancementsScreen(
             LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK, 0) == 1
         )
     }
-    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 2)) }
+    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 5)) }
     var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
     var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
     var qsMediaSquiggly by remember { mutableStateOf(getSecureBool(context, "custom_qs_media_squiggly", true)) }
@@ -421,10 +421,10 @@ private fun CustomEnhancementsScreen(
     val qsTileShapeSummary = qsTileShapeEntries.getOrNull(qsTileShapeValues.indexOf(qsTileShape).coerceAtLeast(0)) ?: ""
 
     val screenOffAnimEntries = remember(isEs) {
-        if (isEs) arrayOf("Predeterminada", "CRT", "Escala")
-        else arrayOf("Default", "CRT", "Scale")
+        if (isEs) arrayOf("Predeterminada", "CRT", "Escala", "Agujero negro", "Cortina cine", "Portal OLED")
+        else arrayOf("Default", "CRT", "Scale", "Blackhole", "Cinema shutter", "OLED portal")
     }
-    val screenOffAnimValues = remember { arrayOf("0", "1", "2") }
+    val screenOffAnimValues = remember { arrayOf("0", "1", "2", "3", "4", "5") }
     val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
 
     var hasKeybox by remember {
@@ -2201,15 +2201,11 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
-                SegmentedRow(
+                NavigationRow(
                     icon = Icons.Rounded.PowerSettingsNew,
                     title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
-                    options = screenOffAnimEntries.toList(),
-                    selectedIndex = screenOffAnim.coerceIn(0, 2),
-                    onSelect = { v ->
-                        screenOffAnim = v
-                        putSystemInt(context, "screen_off_animation", v)
-                    }
+                    summary = screenOffAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.SCREEN_OFF_ANIM }
                 )
                 SectionDivider()
                 SwitchRow(
@@ -2477,7 +2473,7 @@ private fun CustomEnhancementsScreen(
                 values = screenOffAnimValues,
                 selectedValue = screenOffAnim.toString(),
                 onSelect = {
-                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 2)
+                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 5)
                     screenOffAnim = v
                     putSystemInt(context, "screen_off_animation", v)
                     activeDialog = ActiveDialog.NONE
