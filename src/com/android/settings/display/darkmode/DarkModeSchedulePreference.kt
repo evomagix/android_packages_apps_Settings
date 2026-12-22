@@ -37,7 +37,7 @@ import com.android.settingslib.preference.PreferenceBinding
 
 // LINT.IfChange
 class DarkModeSchedulePreference(
-    context: Context,
+    private val context: Context,
     val isUiOnly: Boolean,
     private val scheduleStorage: DarkModeScheduleStorage = DarkModeScheduleStorage(context),
     private val bedtimeSettings: BedtimeSettings = BedtimeSettings(context),
@@ -62,19 +62,17 @@ class DarkModeSchedulePreference(
 
     override val values: Int
         get() =
-            if (bedtimeSettings.getBedtimeSettingsIntent() != null) {
-                R.array.dark_ui_scheduler_with_bedtime_preference_titles
-            } else {
-                R.array.dark_ui_scheduler_preference_titles
-            }
+            DarkModeScheduleOptions.titlesResource(
+                context,
+                bedtimeSettings.getBedtimeSettingsIntent() != null,
+            )
 
     override val valuesDescription: Int
         get() =
-            if (bedtimeSettings.getBedtimeSettingsIntent() != null) {
-                R.array.dark_ui_scheduler_with_bedtime_preference_titles
-            } else {
-                R.array.dark_ui_scheduler_preference_titles
-            }
+            DarkModeScheduleOptions.titlesResource(
+                context,
+                bedtimeSettings.getBedtimeSettingsIntent() != null,
+            )
 
     override val valueType: Class<String>
         get() = String::class.javaObjectType

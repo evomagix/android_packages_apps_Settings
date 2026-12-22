@@ -61,6 +61,11 @@
         settings:isPreferenceVisible="@bool/config_show_wifi_hotspot_speed"/>
 
     <Preference
+        android:key="hotspot_data_limit"
+        android:title="@string/one_time_data_limit_title"
+        android:fragment="com.android.settings.wifi.tether.HotspotDataLimitSettings"/>
+
+    <Preference
         android:key="wifi_hotspot_instant"
         android:title="@string/wifi_hotspot_instant_title"
         android:summary="@string/summary_placeholder"

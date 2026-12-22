@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- PowerInsight M3 Expressive additions -->
+    <string name="power_insight_chart_scrub_hint">drag to inspect</string>
+    <string name="power_insight_inspecting">inspecting</string>
+    <string name="power_insight_plug_ac">AC</string>
+    <string name="power_insight_plug_usb">USB</string>
+    <string name="power_insight_plug_wireless">Wireless</string>
+    <string name="power_insight_refresh">Refresh</string>
+    <string name="power_insight_scrub_time">At <xliff:g id="time" example="14:32:08">%1$s</xliff:g></string>
+
+    <!-- One-time hotspot data limit -->
+    <string name="one_time_data_limit_title">One-time data limit</string>
+    <string name="one_time_data_limit_size">Size</string>
+    <string name="one_time_data_limit_when_exceeded">When exceeded</string>
+    <string name="one_time_data_limit_turn_off_notify">Turn off and notify</string>
+    <string name="one_time_data_limit_notify_only">Notify only</string>
+</resources>

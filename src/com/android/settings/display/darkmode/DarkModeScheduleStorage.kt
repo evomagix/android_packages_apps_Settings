@@ -45,12 +45,16 @@ class DarkModeScheduleStorage(private val context: Context) :
             when (uiModeManager.nightMode) {
                 UiModeManager.MODE_NIGHT_AUTO -> R.string.dark_ui_auto_mode_auto
                 UiModeManager.MODE_NIGHT_CUSTOM -> {
-                    val isCustomBedtime =
+                    when {
+                        uiModeManager.nightModeCustomType ==
+                            UiModeManager.MODE_NIGHT_CUSTOM_TYPE_AMBIENT ->
+                            R.string.dark_ui_auto_mode_ambient
                         BedtimeSettings(context).getBedtimeSettingsIntent() != null &&
-                            (uiModeManager.nightModeCustomType ==
-                                UiModeManager.MODE_NIGHT_CUSTOM_TYPE_BEDTIME)
-                    if (isCustomBedtime) R.string.dark_ui_auto_mode_custom_bedtime
-                    else R.string.dark_ui_auto_mode_custom
+                            uiModeManager.nightModeCustomType ==
+                                UiModeManager.MODE_NIGHT_CUSTOM_TYPE_BEDTIME ->
+                            R.string.dark_ui_auto_mode_custom_bedtime
+                        else -> R.string.dark_ui_auto_mode_custom
+                    }
                 }
 
                 else -> R.string.dark_ui_auto_mode_never
@@ -81,6 +85,9 @@ class DarkModeScheduleStorage(private val context: Context) :
             }
             context.getString(R.string.dark_ui_auto_mode_custom_bedtime) -> {
                 uiModeManager.nightModeCustomType = UiModeManager.MODE_NIGHT_CUSTOM_TYPE_BEDTIME
+            }
+            context.getString(R.string.dark_ui_auto_mode_ambient) -> {
+                uiModeManager.nightModeCustomType = UiModeManager.MODE_NIGHT_CUSTOM_TYPE_AMBIENT
             }
         }
     }

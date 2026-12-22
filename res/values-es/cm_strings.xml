@@ -198,6 +198,7 @@
         <item>Anillo</item>
         <item>Veleta</item>
         <item>Escáner</item>
+        <item>Anillo luminoso</item>
     </string-array>
 
     <!-- Lock screen glance stack -->

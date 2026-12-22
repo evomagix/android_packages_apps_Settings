@@ -79,6 +79,7 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
     static final String KEY_WIFI_HOTSPOT_SPEED = "wifi_hotspot_speed";
     @VisibleForTesting
     static final String KEY_INSTANT_HOTSPOT = "wifi_hotspot_instant";
+    static final String KEY_HOTSPOT_DATA_LIMIT = "hotspot_data_limit";
 
     @VisibleForTesting
     SettingsMainSwitchBar mMainSwitchBar;
@@ -293,6 +294,8 @@ public class WifiTetherSettings extends RestrictedDashboardFragment
         controllers.add(
                 new WifiTetherAutoOffPreferenceController(context, KEY_WIFI_TETHER_AUTO_OFF));
         controllers.add(new WifiTetherMaximizeCompatibilityPreferenceController(context, listener));
+        controllers.add(
+                new HotspotDataLimitEntryPreferenceController(context, KEY_HOTSPOT_DATA_LIMIT));
         return controllers;
     }
 

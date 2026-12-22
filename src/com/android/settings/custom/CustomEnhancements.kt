@@ -378,7 +378,17 @@ private fun CustomEnhancementsScreen(
             LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.ZEN_DISABLE_DUCKING_DURING_MEDIA_PLAYBACK, 0) == 1
         )
     }
-    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 5)) }
+    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 16)) }
+    var volumePanelVPos by remember { mutableIntStateOf(getSecureInt(context, Settings.Secure.VOLUME_PANEL_VERTICAL_POSITION, 50).coerceIn(0, 100)) }
+    var volStepsMusic by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_MUSIC_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_MUSIC_VOLUME, 25)).coerceIn(5, 60)) }
+    var volStepsRing by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_RING_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_RING_VOLUME, 7)).coerceIn(5, 30)) }
+    var volStepsNotif by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_NOTIFICATION_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_NOTIFICATION_VOLUME, 7)).coerceIn(5, 30)) }
+    var volStepsCall by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_CALL_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_CALL_VOLUME, 7)).coerceIn(5, 30)) }
+    var volStepsAlarm by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_ALARM_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_ALARM_VOLUME, 7)).coerceIn(5, 30)) }
+    var showVolSteps by remember { mutableStateOf(false) }
+    var lockscreenTimeoutMs by remember { mutableIntStateOf(getSystemInt(context, Settings.System.LOCKSCREEN_DISPLAY_TIMEOUT, -1)) }
+    var aodFpOnly by remember { mutableStateOf(getSecureBool(context, Settings.Secure.DOZE_FP_ONLY, false)) }
+    var pickupFpOnly by remember { mutableStateOf(getSecureBool(context, Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY, false)) }
     var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
     var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
     var qsMediaSquiggly by remember { mutableStateOf(getSecureBool(context, "custom_qs_media_squiggly", true)) }
@@ -528,10 +538,20 @@ private fun CustomEnhancementsScreen(
     val qsTileShapeSummary = qsTileShapeEntries.getOrNull(qsTileShapeValues.indexOf(qsTileShape).coerceAtLeast(0)) ?: ""
 
     val screenOffAnimEntries = remember(isEs) {
-        if (isEs) arrayOf("Predeterminada", "CRT", "Escala", "Agujero negro", "Cortina cine", "Portal OLED")
-        else arrayOf("Default", "CRT", "Scale", "Blackhole", "Cinema shutter", "OLED portal")
+        if (isEs) arrayOf(
+            "Predeterminada", "CRT", "Escala", "Agujero negro", "Cortina cine", "Portal OLED",
+            "Iris", "Desaturar", "Fuego (Burn)", "Partículas", "Cristales (Shatter)",
+            "Neón", "Semitono", "Flash", "Térmico", "Página (Peel)", "Onda (Ripple)"
+        )
+        else arrayOf(
+            "Default", "CRT", "Scale", "Blackhole", "Cinema shutter", "OLED portal",
+            "Iris", "Desaturate", "Burn", "Particle", "Shatter",
+            "Neon", "Halftone", "Flash", "Thermal", "Peel", "Ripple"
+        )
     }
-    val screenOffAnimValues = remember { arrayOf("0", "1", "2", "3", "4", "5") }
+    val screenOffAnimValues = remember {
+        arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16")
+    }
     val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
 
     var hasKeybox by remember {
@@ -1576,6 +1596,107 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Posición vertical del panel de volumen" else "Volume panel vertical position",
+                    value = volumePanelVPos.toFloat(),
+                    valueRange = 0f..100f,
+                    step = 5,
+                    valueLabel = "$volumePanelVPos%",
+                    onValueChange = {
+                        val v = ((it / 5f).toInt() * 5).coerceIn(0, 100)
+                        volumePanelVPos = v
+                        putSecureInt(context, Settings.Secure.VOLUME_PANEL_VERTICAL_POSITION, v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = if (isEs) "Pasos de volumen personalizados" else "Custom volume steps",
+                    summary = if (isEs) "Ajusta la precisión de pasos para multimedia, timbre, notificaciones, llamadas y alarmas"
+                    else "Customize step count for media, ring, notifications, call and alarm",
+                    checked = showVolSteps,
+                    onCheckedChange = { showVolSteps = it }
+                )
+                AnimatedVisibility(
+                    visible = showVolSteps,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.MusicNote,
+                            title = if (isEs) "Pasos multimedia" else "Media steps",
+                            value = volStepsMusic.toFloat(),
+                            valueRange = 10f..60f,
+                            step = 5,
+                            valueLabel = "$volStepsMusic",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(10, 60)
+                                volStepsMusic = v
+                                putSystemInt(context, Settings.System.MAX_MUSIC_VOLUME, v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = if (isEs) "Pasos timbre" else "Ring steps",
+                            value = volStepsRing.toFloat(),
+                            valueRange = 5f..30f,
+                            step = 1,
+                            valueLabel = "$volStepsRing",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(5, 30)
+                                volStepsRing = v
+                                putSystemInt(context, Settings.System.MAX_RING_VOLUME, v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = if (isEs) "Pasos notificaciones" else "Notification steps",
+                            value = volStepsNotif.toFloat(),
+                            valueRange = 5f..30f,
+                            step = 1,
+                            valueLabel = "$volStepsNotif",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(5, 30)
+                                volStepsNotif = v
+                                putSystemInt(context, Settings.System.MAX_NOTIFICATION_VOLUME, v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.PhoneAndroid,
+                            title = if (isEs) "Pasos llamada" else "Call steps",
+                            value = volStepsCall.toFloat(),
+                            valueRange = 5f..30f,
+                            step = 1,
+                            valueLabel = "$volStepsCall",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(5, 30)
+                                volStepsCall = v
+                                putSystemInt(context, Settings.System.MAX_CALL_VOLUME, v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = if (isEs) "Pasos alarma" else "Alarm steps",
+                            value = volStepsAlarm.toFloat(),
+                            valueRange = 5f..30f,
+                            step = 1,
+                            valueLabel = "$volStepsAlarm",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(5, 30)
+                                volStepsAlarm = v
+                                putSystemInt(context, Settings.System.MAX_ALARM_VOLUME, v)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.MusicNote,
                     title = stringResource(R.string.custom_adaptive_playback_title),
@@ -1977,6 +2098,44 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         pocketMode = it
                         putSecureBool(context, "custom_pocket_mode", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = if (isEs) "AOD solo huella" else "Fingerprint-only AOD",
+                    summary = if (isEs) "Muestra únicamente el icono de huella en Always-On Display"
+                    else "Show only the fingerprint icon on Always-On Display",
+                    checked = aodFpOnly,
+                    onCheckedChange = {
+                        aodFpOnly = it
+                        putSecureBool(context, Settings.Secure.DOZE_FP_ONLY, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = if (isEs) "Solo huella al levantar" else "Fingerprint-only on lift",
+                    summary = if (isEs) "Al levantar el teléfono muestra únicamente el sensor de huella"
+                    else "Show only the fingerprint icon when lifting to wake ambient display",
+                    checked = pickupFpOnly,
+                    onCheckedChange = {
+                        pickupFpOnly = it
+                        putSecureBool(context, Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY, it)
+                    }
+                )
+                SectionDivider()
+                val lsTimeoutValues = listOf(-1, 5000, 10000, 15000, 30000)
+                val lsTimeoutIdx = lsTimeoutValues.indexOf(lockscreenTimeoutMs).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Lock,
+                    title = if (isEs) "Tiempo de espera en pantalla de bloqueo" else "Lock screen display timeout",
+                    options = listOf(if (isEs) "Auto" else "Default", "5 s", "10 s", "15 s", "30 s"),
+                    selectedIndex = lsTimeoutIdx,
+                    onSelect = { idx ->
+                        val ms = lsTimeoutValues[idx]
+                        lockscreenTimeoutMs = ms
+                        putSystemInt(context, Settings.System.LOCKSCREEN_DISPLAY_TIMEOUT, ms)
                     }
                 )
                 SectionDivider()
@@ -2821,6 +2980,22 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 NavigationRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.power_insight_title),
+                    summary = stringResource(R.string.power_insight_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent().setClassName(
+                                    context.packageName,
+                                    "com.android.settings.fuelgauge.powerinsight.PowerInsightActivity"
+                                )
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
                     icon = Icons.Rounded.Refresh,
                     title = stringResource(R.string.custom_app_auto_row_title),
                     summary = stringResource(R.string.custom_app_auto_row_summary),
@@ -3274,7 +3449,7 @@ private fun CustomEnhancementsScreen(
                 values = screenOffAnimValues,
                 selectedValue = screenOffAnim.toString(),
                 onSelect = {
-                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 5)
+                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 16)
                     screenOffAnim = v
                     putSystemInt(context, "screen_off_animation", v)
                     activeDialog = ActiveDialog.NONE

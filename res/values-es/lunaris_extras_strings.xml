@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- PowerInsight M3 Expressive additions -->
+    <string name="power_insight_chart_scrub_hint">arrastra para inspeccionar</string>
+    <string name="power_insight_inspecting">inspeccionando</string>
+    <string name="power_insight_plug_ac">CA</string>
+    <string name="power_insight_plug_usb">USB</string>
+    <string name="power_insight_plug_wireless">Inalámbrico</string>
+    <string name="power_insight_refresh">Actualizar</string>
+    <string name="power_insight_scrub_time">A las <xliff:g id="time" example="14:32:08">%1$s</xliff:g></string>
+
+    <!-- One-time hotspot data limit -->
+    <string name="one_time_data_limit_title">Límite puntual de datos</string>
+    <string name="one_time_data_limit_size">Tamaño</string>
+    <string name="one_time_data_limit_when_exceeded">Al superarlo</string>
+    <string name="one_time_data_limit_turn_off_notify">Apagar y notificar</string>
+    <string name="one_time_data_limit_notify_only">Solo notificar</string>
+
+    <!-- Light sensor dark theme schedule -->
+    <string name="dark_ui_auto_mode_ambient">Según la luz ambiental</string>
+    <string name="dark_ui_summary_auto_mode_ambient">Se ajusta a la luz ambiente al encender la pantalla</string>
+</resources>
