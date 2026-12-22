@@ -60,7 +60,7 @@ public class SpoofingSettings extends DashboardFragment {
         ContentResolver cr = requireContext().getContentResolver();
         bindSystemSwitch(cr, "spoof_trickystore_enabled", SpoofStore.TRICKY_ENABLED);
         bindSystemSwitch(cr, "spoof_pif_enabled", SpoofStore.PIF_ENABLED);
-        bindSecureSwitch(cr, "pi_photos_spoof", Settings.Secure.PI_PHOTOS_SPOOF,
+        bindSecureSwitch(cr, "pi_photos_spoof", "pi_photos_spoof",
                 "com.google.android.apps.photos");
 
         Preference reset = findPreference("spoofing_reset_defaults");
@@ -78,7 +78,7 @@ public class SpoofingSettings extends DashboardFragment {
         ContentResolver cr = requireContext().getContentResolver();
         refreshSystemSwitch("spoof_trickystore_enabled", SpoofStore.TRICKY_ENABLED, 1);
         refreshSystemSwitch("spoof_pif_enabled", SpoofStore.PIF_ENABLED, 1);
-        refreshSecureSwitch("pi_photos_spoof", Settings.Secure.PI_PHOTOS_SPOOF, 1);
+        refreshSecureSwitch("pi_photos_spoof", "pi_photos_spoof", 1);
         updateStatus(cr);
     }
 

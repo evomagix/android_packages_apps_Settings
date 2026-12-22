@@ -61,7 +61,7 @@ public class PixelPropsSettings extends DashboardFragment implements DeveloperOp
         SwitchPreferenceCompat enabled = findPreference("pi_pp_spoof_switch");
         if (enabled != null) {
             enabled.setOnPreferenceChangeListener((p, value) -> {
-                SpoofStore.putInt(cr, false, Settings.Secure.PI_PP_SPOOF,
+                SpoofStore.putInt(cr, false, "pi_pp_spoof",
                         Boolean.TRUE.equals(value) ? 1 : 0);
                 stopTargets(cr);
                 return true;
@@ -103,7 +103,7 @@ public class PixelPropsSettings extends DashboardFragment implements DeveloperOp
         SwitchPreferenceCompat enabled = findPreference("pi_pp_spoof_switch");
         if (enabled != null) {
             enabled.setChecked(SpoofStore.getInt(requireContext().getContentResolver(), false,
-                    Settings.Secure.PI_PP_SPOOF, 1) != 0);
+                    "pi_pp_spoof", 1) != 0);
         }
     }
 
