@@ -2984,7 +2984,8 @@ private fun CustomEnhancementsScreen(
                 "system", "sistema", "spoof", "photos", "games", "thermal", "carga", "charging",
                 "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
-                "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria"
+                "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
+                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento"
             )
         ) {
         item {
@@ -3029,6 +3030,25 @@ private fun CustomEnhancementsScreen(
                                     context.packageName,
                                     "com.android.settings.fuelgauge.powerinsight.PowerInsightActivity"
                                 )
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_optimization_engine_title),
+                    summary = stringResource(R.string.custom_optimization_engine_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "com.lunaris.optimizer",
+                                        "com.lunaris.optimizer.MainActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
                             )
                         }
                     }

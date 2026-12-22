@@ -19,4 +19,6 @@
     <string name="custom_sound_dsp_summary">Native AIDL 20-band equalizer, AutoEQ, per-app &amp; per-device audio profiles</string>
     <string name="custom_quick_tap_title">Quick Tap</string>
     <string name="custom_quick_tap_summary">Double-tap the back of your phone to trigger actions</string>
+    <string name="custom_optimization_engine_title">System Engine</string>
+    <string name="custom_optimization_engine_summary">Usage-based &amp; per-app ART dexopt, zRAM compaction, cache cleanup &amp; live resource monitor</string>
 </resources>

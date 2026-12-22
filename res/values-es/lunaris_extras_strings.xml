@@ -23,4 +23,6 @@
     <string name="custom_sound_dsp_summary">Ecualizador AIDL nativo de 20 bandas, AutoEQ y perfiles por app y dispositivo</string>
     <string name="custom_quick_tap_title">Toque rápido</string>
     <string name="custom_quick_tap_summary">Toca dos veces la parte trasera del teléfono para lanzar acciones</string>
+    <string name="custom_optimization_engine_title">Motor del sistema</string>
+    <string name="custom_optimization_engine_summary">Dexopt ART adaptativo y por app, compactación de zRAM, limpieza de caché y monitor de recursos</string>
 </resources>
