@@ -90,6 +90,7 @@ import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Vibration
@@ -2424,7 +2425,7 @@ private fun CustomEnhancementsScreen(
 
         if (shouldShowSection(
                 EnhancementCategory.GESTURES,
-                "button", "botones", "power", "gestos", "gesture", "touch"
+                "button", "botones", "power", "gestos", "gesture", "touch", "columbus", "quick tap", "toque rapido", "trasero"
             )
         ) {
         item {
@@ -2433,6 +2434,25 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.Gesture,
                 tone = SectionTone.TERTIARY
             ) {
+                NavigationRow(
+                    icon = Icons.Rounded.TouchApp,
+                    title = stringResource(R.string.custom_quick_tap_title),
+                    summary = stringResource(R.string.custom_quick_tap_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.protonaosp.columbus",
+                                        "org.protonaosp.columbus.settings.SettingsActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Tune,
                     title = stringResource(R.string.custom_buttons_title),

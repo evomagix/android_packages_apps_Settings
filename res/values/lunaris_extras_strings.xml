@@ -17,4 +17,6 @@
     <string name="one_time_data_limit_notify_only">Notify only</string>
     <string name="custom_sound_dsp_title">CustomSound DSP</string>
     <string name="custom_sound_dsp_summary">Native AIDL 20-band equalizer, AutoEQ, per-app &amp; per-device audio profiles</string>
+    <string name="custom_quick_tap_title">Quick Tap</string>
+    <string name="custom_quick_tap_summary">Double-tap the back of your phone to trigger actions</string>
 </resources>

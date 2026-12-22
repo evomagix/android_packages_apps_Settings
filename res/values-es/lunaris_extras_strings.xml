@@ -21,4 +21,6 @@
     <string name="dark_ui_summary_auto_mode_ambient">Se ajusta a la luz ambiente al encender la pantalla</string>
     <string name="custom_sound_dsp_title">CustomSound DSP</string>
     <string name="custom_sound_dsp_summary">Ecualizador AIDL nativo de 20 bandas, AutoEQ y perfiles por app y dispositivo</string>
+    <string name="custom_quick_tap_title">Toque rápido</string>
+    <string name="custom_quick_tap_summary">Toca dos veces la parte trasera del teléfono para lanzar acciones</string>
 </resources>
