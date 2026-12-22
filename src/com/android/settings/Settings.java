@@ -671,6 +671,11 @@ public class Settings extends SettingsActivity {
      */
     public static class DoubleTapPowerSettingsActivity extends SettingsActivity { /* empty */ }
 
+    /**
+     * Activity for Fingerprint Quick Launch Settings
+     */
+    public static class QuickLaunchSettingsActivity extends SettingsActivity { /* empty */ }
+
     public static class PreviouslyConnectedDeviceActivity extends SettingsActivity { /* empty */ }
 
     public static class ScreenTimeoutActivity extends SettingsActivity { /* empty */ }

@@ -144,6 +144,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.android.settings.R
+import com.android.settings.gestures.quicklaunch.QuickLaunchHelper
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.core.SubSettingLauncher
 import com.android.settingslib.spa.framework.theme.SettingsTheme
@@ -2380,15 +2381,35 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.GESTURES,
                 "gestos", "gesture", "linterna", "torch", "3 dedos", "screenshot", "captura", "doble toque",
-                "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar"
+                "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar",
+                "huella", "fingerprint", "quick launch", "inicio rapido", "atajos"
             )
         ) {
         item {
+            val udfpsQuickLaunchSupported = remember(context) {
+                QuickLaunchHelper.getInstance(context).isUdfpsSupported()
+            }
             SectionCard(
                 title = if (isEs) "Gestos, pantalla y accesos" else "Gestures, screen & shortcuts",
                 icon = Icons.Rounded.Gesture,
                 tone = SectionTone.PRIMARY
             ) {
+                if (udfpsQuickLaunchSupported) {
+                    NavigationRow(
+                        icon = Icons.Rounded.Fingerprint,
+                        title = stringResource(R.string.quick_launch_title),
+                        summary = stringResource(R.string.quick_launch_summary),
+                        onClick = {
+                            runCatching {
+                                context.startActivity(
+                                    Intent("android.settings.QUICK_LAUNCH_SETTINGS")
+                                        .setPackage(context.packageName)
+                                )
+                            }
+                        }
+                    )
+                    SectionDivider()
+                }
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
                     title = stringResource(R.string.three_finger_gesture),
