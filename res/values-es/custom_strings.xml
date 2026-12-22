@@ -260,4 +260,9 @@
 
     <!-- Running services - Background processes tab -->
     <string name="background_processes_settings_title">Procesos en segundo plano</string>
+
+    <!-- Network traffic position -->
+    <string name="custom_net_traffic_position_title">Posición del monitor de red</string>
+    <string name="custom_net_traffic_pos_left">Izquierda</string>
+    <string name="custom_net_traffic_pos_right">Derecha (señal)</string>
 </resources>

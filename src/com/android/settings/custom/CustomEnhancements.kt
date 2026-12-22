@@ -453,6 +453,14 @@ private fun CustomEnhancementsScreen(
     var batteryBar by remember { mutableStateOf(getSystemBool(context, "custom_battery_bar", false)) }
     var batteryBarThickness by remember { mutableIntStateOf(getSystemInt(context, "custom_battery_bar_thickness", 2).coerceIn(1, 5)) }
     var netTrafficMode by remember { mutableIntStateOf(getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, 0).coerceIn(0, 3)) }
+    var netTrafficPosition by remember {
+        mutableIntStateOf(
+            when (getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_POSITION, 2)) {
+                0 -> 0 // Start (left)
+                else -> 1 // End (right, next to signal icons)
+            }
+        )
+    }
     var netTrafficAutoHide by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.NETWORK_TRAFFIC_AUTOHIDE, true)) }
     var clockPosition by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_CLOCK, 2).coerceIn(0, 2)) }
     var clockSeconds by remember { mutableStateOf(getSecureBool(context, "clock_seconds", false)) }
@@ -1399,6 +1407,10 @@ private fun CustomEnhancementsScreen(
                     onSelect = { idx ->
                         netTrafficMode = idx
                         putLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_MODE, idx)
+                        if (idx != 0 && getLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_POSITION, 2) == 1) {
+                            netTrafficPosition = 1
+                            putLineageSecureInt(context, LineageSettings.Secure.NETWORK_TRAFFIC_POSITION, 2)
+                        }
                     }
                 )
                 AnimatedVisibility(
@@ -1407,6 +1419,24 @@ private fun CustomEnhancementsScreen(
                     exit = shrinkVertically() + fadeOut()
                 ) {
                     Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.SignalCellularAlt,
+                            title = stringResource(R.string.custom_net_traffic_position_title),
+                            options = listOf(
+                                stringResource(R.string.custom_net_traffic_pos_left),
+                                stringResource(R.string.custom_net_traffic_pos_right),
+                            ),
+                            selectedIndex = netTrafficPosition,
+                            onSelect = { idx ->
+                                netTrafficPosition = idx
+                                putLineageSecureInt(
+                                    context,
+                                    LineageSettings.Secure.NETWORK_TRAFFIC_POSITION,
+                                    if (idx == 0) 0 else 2,
+                                )
+                            }
+                        )
                         SectionDivider()
                         SwitchRow(
                             icon = Icons.Rounded.Tune,

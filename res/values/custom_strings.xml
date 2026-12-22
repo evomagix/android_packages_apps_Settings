@@ -324,4 +324,9 @@
 
     <!-- Running services - Background processes tab -->
     <string name="background_processes_settings_title">Background processes</string>
+
+    <!-- Network traffic position -->
+    <string name="custom_net_traffic_position_title">Traffic indicator position</string>
+    <string name="custom_net_traffic_pos_left">Left</string>
+    <string name="custom_net_traffic_pos_right">Right (signal)</string>
 </resources>
