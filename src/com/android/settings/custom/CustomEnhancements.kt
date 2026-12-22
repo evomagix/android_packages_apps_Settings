@@ -1477,7 +1477,7 @@ private fun CustomEnhancementsScreen(
 
         if (shouldShowSection(
                 EnhancementCategory.LOOK,
-                "volume", "volumen", "axion", "panel"
+                "volume", "volumen", "axion", "panel", "sound", "sonido", "audio", "dsp", "eq", "ecualizador", "customsound", "autoeq"
             )
         ) {
         item {
@@ -1486,6 +1486,25 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.VolumeUp,
                 tone = SectionTone.TERTIARY
             ) {
+                NavigationRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_sound_dsp_title),
+                    summary = stringResource(R.string.custom_sound_dsp_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.customos.sound",
+                                        "org.customos.sound.ui.DolbyActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.VolumeUp,
                     title = stringResource(R.string.custom_axion_volume_title),

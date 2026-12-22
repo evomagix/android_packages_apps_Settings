@@ -19,4 +19,6 @@
     <!-- Light sensor dark theme schedule -->
     <string name="dark_ui_auto_mode_ambient">Según la luz ambiental</string>
     <string name="dark_ui_summary_auto_mode_ambient">Se ajusta a la luz ambiente al encender la pantalla</string>
+    <string name="custom_sound_dsp_title">CustomSound DSP</string>
+    <string name="custom_sound_dsp_summary">Ecualizador AIDL nativo de 20 bandas, AutoEQ y perfiles por app y dispositivo</string>
 </resources>
