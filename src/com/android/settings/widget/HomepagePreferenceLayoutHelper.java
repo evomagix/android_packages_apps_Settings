@@ -18,9 +18,12 @@ package com.android.settings.widget;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.graphics.drawable.AdaptiveIconDrawable;
+import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
 import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.ShapeDrawable;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
@@ -172,24 +175,53 @@ public class HomepagePreferenceLayoutHelper {
         container.setBackgroundTintList(ColorStateList.valueOf(ctx.getColor(bgColorRes)));
         View iconView = holder.findViewById(android.R.id.icon);
         if (iconView instanceof ImageView imageView) {
-            Drawable drawable = imageView.getDrawable();
-            if (drawable instanceof LayerDrawable layerDrawable
-                    && layerDrawable.getNumberOfLayers() >= 2
-                    && layerDrawable.getDrawable(0) instanceof AdaptiveIconShapeDrawable) {
-                Drawable fg = layerDrawable.getDrawable(1);
-                if (fg instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
-                    fg = wrapper.getDrawable();
-                }
-                if (fg != null) {
-                    Drawable.ConstantState cs = fg.getConstantState();
-                    Drawable unwrapped = (cs != null
-                            ? cs.newDrawable(ctx.getResources())
-                            : fg).mutate();
-                    unwrapped.setTintList(null);
-                    imageView.setImageDrawable(unwrapped);
-                }
+            Drawable drawable = unwrapAdaptiveForeground(imageView.getDrawable(), ctx);
+            if (drawable != null && drawable != imageView.getDrawable()) {
+                imageView.setImageDrawable(drawable);
             }
-            imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
+            // Never force a monochrome tint onto full-color app icons or un-unwrapped multi-layer
+            // backgrounds, which would otherwise paint the whole badge as a solid circle.
+            if (drawable instanceof BitmapDrawable
+                    || drawable instanceof AdaptiveIconDrawable
+                    || (drawable instanceof LayerDrawable ld && ld.getNumberOfLayers() >= 2)) {
+                imageView.setImageTintList(null);
+            } else {
+                imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
+            }
         }
+    }
+
+    private static Drawable unwrapAdaptiveForeground(Drawable drawable, Context ctx) {
+        Drawable current = drawable;
+        boolean unwrappedAny = false;
+        for (int depth = 0; depth < 4 && current != null; depth++) {
+            if (current instanceof LayerDrawable ld) {
+                int count = ld.getNumberOfLayers();
+                if (count >= 2 && (ld.getDrawable(0) instanceof AdaptiveIconShapeDrawable
+                        || ld.getDrawable(0) instanceof ShapeDrawable)) {
+                    current = ld.getDrawable(count - 1);
+                    unwrappedAny = true;
+                    continue;
+                }
+                if (count == 1) {
+                    current = ld.getDrawable(0);
+                    unwrappedAny = true;
+                    continue;
+                }
+            } else if (current instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
+                current = wrapper.getDrawable();
+                unwrappedAny = true;
+                continue;
+            }
+            break;
+        }
+        if (unwrappedAny && current != null) {
+            Drawable.ConstantState cs = current.getConstantState();
+            Drawable copy = (cs != null ? cs.newDrawable(ctx.getResources()) : current).mutate();
+            copy.setTintList(null);
+            copy.clearColorFilter();
+            return copy;
+        }
+        return drawable;
     }
 }
