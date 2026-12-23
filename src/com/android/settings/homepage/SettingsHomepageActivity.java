@@ -34,6 +34,9 @@ import android.content.pm.PackageManager.ApplicationInfoFlags;
 import android.content.pm.UserInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
+import android.graphics.Bitmap;
+import android.widget.ImageView;
+import com.android.settingslib.drawable.CircleFramedDrawable;
 import android.os.Bundle;
 import com.android.settings.custom.CustomEnhancements;
 import com.android.settings.core.SubSettingLauncher;
@@ -226,6 +229,15 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     .setDestination("com.android.settings.users.UserSettings")
                     .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
                     .launch());
+        }
+        ImageView avatarView = findViewById(R.id.search_bar_avatar);
+        if (avatarView != null) {
+            UserManager um = getSystemService(UserManager.class);
+            Bitmap icon = um != null ? um.getUserIcon(UserHandle.myUserId()) : null;
+            if (icon != null) {
+                avatarView.setImageTintList(null);
+                avatarView.setImageDrawable(CircleFramedDrawable.getInstance(this, icon));
+            }
         }
         heroCard.setOnClickListener(v -> new SubSettingLauncher(this)
                 .setDestination(CustomEnhancements.class.getName())
