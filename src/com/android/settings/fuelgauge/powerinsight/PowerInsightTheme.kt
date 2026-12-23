@@ -35,7 +35,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
-import com.android.settings.widget.SettingsOverscroll
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -128,7 +127,7 @@ fun PowerInsightTheme(
         CompositionLocalProvider(
             LocalPowerInsightAccents provides if (darkTheme) DarkAccents else LightAccents,
         ) {
-            SettingsOverscroll(content = content)
+            content()
         }
     }
 }
