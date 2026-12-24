@@ -76,6 +76,9 @@
     <string name="custom_volume_top_title">Volume panel at the top</string>
     <string name="custom_volume_top_summary">Show a wide volume bar across the top of the screen</string>
     <string name="custom_look_category">Look and feel</string>
+    <string name="custom_settings_home_style_title">Settings home style</string>
+    <string name="custom_settings_home_style_classic">Classic</string>
+    <string name="custom_settings_home_style_freeflow">FreeFlow Material</string>
     <string name="custom_credits_title">Credits</string>
     <string name="custom_credits_summary">Built on CustomOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
     <string name="custom_fp_icon_title">Fingerprint icon</string>

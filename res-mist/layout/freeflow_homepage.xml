@@ -134,9 +134,9 @@
             android:layout_marginEnd="10dp"
             android:background="@drawable/mist_button_bg"
             android:contentDescription="@string/ff_mist_info"
-            android:foreground="@drawable/button_ripple_radius"
-            android:padding="5dp"
-            android:src="@drawable/logo_single"
+            android:foreground="@drawable/ff_circle_ripple"
+            android:padding="12dp"
+            android:src="@drawable/ic_settings_custom_expressive"
             android:tint="@*android:color/accent_device_default" />
     </LinearLayout>
 
@@ -226,7 +226,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="@drawable/ff_sheet_bg"
-        android:elevation="8dp"
+        android:elevation="3dp"
         android:orientation="vertical"
         app:layout_behavior="com.mist.freeflow.FreeFlowSheetBehavior">
 

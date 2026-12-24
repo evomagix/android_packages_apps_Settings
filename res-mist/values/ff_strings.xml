@@ -6,7 +6,7 @@
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
 
     <string name="ff_search_settings">Search settings</string>
-    <string name="ff_mist_info">MistOS info</string>
+    <string name="ff_mist_info">CustomOS info</string>
     <string name="ff_all_settings">All settings</string>
     <string name="ff_open_all">Open all settings</string>
     <string name="ff_close_all">Close all settings</string>
@@ -14,13 +14,13 @@
     <string name="ff_close">Close</string>
 
     <string name="ff_customise">CUSTOMISE</string>
-    <string name="ff_mistify" translatable="false">Mistify</string>
+    <string name="ff_mistify" translatable="false">CustomOS</string>
     <string name="ff_about_device">ABOUT DEVICE</string>
     <string name="ff_about_device_desc">About device</string>
     <string name="ff_hero_customise">Customise</string>
     <string name="ff_hero_mistify_desc">Themes, fonts, icons and more</string>
     <string name="ff_hero_about">About phone</string>
-    <string name="ff_rom_name" translatable="false">MistOS</string>
+    <string name="ff_rom_name" translatable="false">CustomOS</string>
     <string name="ff_android_version">Android <xliff:g id="version" example="16">%1$s</xliff:g></string>
 
     <string name="ff_edit_shortcuts">Edit shortcuts</string>

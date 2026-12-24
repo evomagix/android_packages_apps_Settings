@@ -30,7 +30,8 @@ public final class FreeFlowStyle {
     }
 
     public static int getStyle(Context context) {
-        return Settings.System.getInt(context.getContentResolver(), SETTING_KEY, STYLE_TABS);
+        return Settings.System.getIntForUser(context.getContentResolver(), SETTING_KEY,
+                STYLE_FREEFLOW, android.os.UserHandle.USER_CURRENT);
     }
 
     public static boolean isFreeFlow(Context context) {

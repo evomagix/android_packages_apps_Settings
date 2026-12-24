@@ -157,9 +157,7 @@ private fun PlayIntegrityScreen() {
             }
         )
     }
-    val hasKeybox = remember {
     val hasKeybox = false
-    }
 
     val status = remember(activeConfig) { parsePifStatus(activeConfig) }
 

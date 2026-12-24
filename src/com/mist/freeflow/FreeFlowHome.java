@@ -7,6 +7,7 @@ package com.mist.freeflow;
 
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
+import android.app.settings.SettingsEnums;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
@@ -39,6 +40,8 @@ import androidx.preference.PreferenceScreen;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
+import com.android.settings.core.SubSettingLauncher;
+import com.android.settings.custom.CustomEnhancements;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settingslib.deviceinfo.PrivateStorageInfo;
@@ -64,6 +67,10 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
     private static final String PREFIX = "top_level_";
     private static final String KEY_BATTERY = "battery";
     private static final String KEY_STORAGE = "storage";
+    private static final String PREFS_HOME = "mist_home";
+    private static final String PREF_LAYOUT_VERSION = "mist_home_layout_version";
+    private static final String PREF_ACCOUNT_REMOVED = "mist_home_account_removed";
+    private static final int LAYOUT_VERSION = 2;
 
     private final SettingsHomepageActivity mActivity;
     private final Palette mPalette;
@@ -98,6 +105,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
     private int mTopInset;
     private int mBottomInset;
     private float mDividerTarget;
+    private boolean mGridIntroPending;
 
     private final OnBackPressedCallback mBack = new OnBackPressedCallback(false) {
         @Override
@@ -182,6 +190,10 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         mPalette = new Palette(activity);
     }
 
+    public TopLevelSettings getMainFragment() {
+        return mFragment;
+    }
+
     public void init(boolean animate) {
         mHasAccountProvider = isInstalled("com.google.android.gms");
         mScroll = mActivity.findViewById(R.id.ff_scroll);
@@ -210,7 +222,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         updateDots(false);
 
         mGrid.setListener(this);
-        mGrid.setOrder(CardLayout.load(mActivity, mHasAccountProvider), false);
+        mGrid.setOrder(loadLayout(), false);
 
         mActivity.findViewById(R.id.ff_edit_reset).setOnClickListener(v -> resetLayout());
         mActivity.findViewById(R.id.ff_edit_done).setOnClickListener(v -> exitEdit());
@@ -238,36 +250,74 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         }
     }
 
-    private void animateIn() {
-        View[] views = {mActivity.findViewById(R.id.ff_hero), mGrid};
-        for (int i = 0; i < views.length; i++) {
-            View v = views[i];
-            v.setAlpha(0f);
-            v.setTranslationY(FreeFlowStyle.dp(mActivity, 28));
-            v.setScaleX(0.94f);
-            v.setScaleY(0.94f);
-            v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
-                    .setStartDelay(60 + i * 90L).setDuration(650)
-                    .setInterpolator(FreeFlowStyle.SPRING).start();
+    private android.content.SharedPreferences homePrefs() {
+        return mActivity.getSharedPreferences(PREFS_HOME, Context.MODE_PRIVATE);
+    }
+
+    private List<CardLayout.Spec> loadLayout() {
+        List<CardLayout.Spec> order = CardLayout.load(mActivity, mHasAccountProvider);
+        android.content.SharedPreferences sp = homePrefs();
+        if (sp.getInt(PREF_LAYOUT_VERSION, 0) < LAYOUT_VERSION) {
+            if (mHasAccountProvider) {
+                order = CardLayout.withAccountOnTop(order);
+            }
+            CardLayout.save(mActivity, order);
+            sp.edit().putInt(PREF_LAYOUT_VERSION, LAYOUT_VERSION)
+                    .putBoolean(PREF_ACCOUNT_REMOVED, false).apply();
+        } else if (mHasAccountProvider && !sp.getBoolean(PREF_ACCOUNT_REMOVED, false)
+                && CardLayout.find(order, CardLayout.KEY_ACCOUNT) == null) {
+            order = CardLayout.withAccountOnTop(order);
+            CardLayout.save(mActivity, order);
         }
+        return order;
+    }
+
+    private void animateIn() {
+        rise(mActivity.findViewById(R.id.ff_hero), 60);
+        mGrid.setAlpha(0f);
+        mGridIntroPending = true;
+        mHandler.postDelayed(this::playGridIntro, 1200);
         View bar = mActivity.findViewById(R.id.search_action_bar);
-        View search = bar.getParent() instanceof View ? (View) bar.getParent() : bar;
+        View search = bar != null && bar.getParent() instanceof View ? (View) bar.getParent() : bar;
         View mist = mActivity.findViewById(R.id.btnMistVersion);
-        search.setAlpha(0f);
-        search.setTranslationY(FreeFlowStyle.dp(mActivity, 12));
-        search.animate().alpha(1f).translationY(0f).setStartDelay(20).setDuration(500)
-                .setInterpolator(FreeFlowStyle.SPRING).start();
+        if (search != null) {
+            search.setAlpha(0f);
+            search.setTranslationY(FreeFlowStyle.dp(mActivity, 12));
+            search.animate().alpha(1f).translationY(0f).setStartDelay(20).setDuration(500)
+                    .setInterpolator(FreeFlowStyle.SPRING).withLayer().start();
+        }
         if (mist != null) {
             mist.setAlpha(0f);
             mist.setScaleX(0.5f);
             mist.setScaleY(0.5f);
             mist.setRotation(-45f);
             mist.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(80)
-                    .setDuration(700).setInterpolator(FreeFlowStyle.SPRING).start();
+                    .setDuration(700).setInterpolator(FreeFlowStyle.SPRING).withLayer().start();
         }
         mSheet.setTranslationY(FreeFlowStyle.dp(mActivity, 120));
         mSheet.animate().translationY(0f).setStartDelay(200).setDuration(600)
                 .setInterpolator(FreeFlowStyle.SHEET).start();
+    }
+
+    private void rise(View v, long delay) {
+        v.setAlpha(0f);
+        v.setTranslationY(FreeFlowStyle.dp(mActivity, 28));
+        v.setScaleX(0.94f);
+        v.setScaleY(0.94f);
+        v.animate().alpha(1f).translationY(0f).scaleX(1f).scaleY(1f)
+                .setStartDelay(delay).setDuration(650)
+                .setInterpolator(FreeFlowStyle.SPRING).withLayer().start();
+    }
+
+    private void playGridIntro() {
+        if (!mGridIntroPending) {
+            return;
+        }
+        mGridIntroPending = false;
+        if (mActivity.isDestroyed()) {
+            return;
+        }
+        rise(mGrid, 0);
     }
 
     public void onInsets(int top, int bottom) {
@@ -349,6 +399,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         if (logo == null) {
             return;
         }
+        logo.setOnClickListener(v -> openAbout());
         logo.setOnTouchListener((v, ev) -> {
             switch (ev.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
@@ -396,11 +447,17 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
                 applySheetOffset(offset);
             }
         });
-        mSheetToggle.setOnClickListener(v -> {
+        View.OnClickListener toggle = v -> {
             boolean open = mBehavior.getState() == BottomSheetBehavior.STATE_EXPANDED;
             mBehavior.setState(open ? BottomSheetBehavior.STATE_COLLAPSED
                     : BottomSheetBehavior.STATE_EXPANDED);
-        });
+        };
+        mSheetToggle.setOnClickListener(toggle);
+        mSheet.setClickable(true);
+        View header = mActivity.findViewById(R.id.ff_sheet_header);
+        if (header != null) {
+            header.setOnClickListener(toggle);
+        }
         mScrim.setOnClickListener(v -> mBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED));
         applySheetOffset(0f);
     }
@@ -575,7 +632,8 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
                 PreferenceGroup g = (PreferenceGroup) p;
                 for (int k = 0; k < g.getPreferenceCount(); k++) {
                     Preference child = g.getPreference(k);
-                    if (available(child)) {
+                    if (child.getKey() != null
+                            && (child.isVisible() || mHiddenByUs.contains(child.getKey()))) {
                         return child;
                     }
                 }
@@ -668,22 +726,57 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         }
     }
 
+    private void dedupeAccount(PreferenceScreen screen) {
+        if (mEditing) {
+            return;
+        }
+        Preference account = accountPref(screen);
+        if (account == null) {
+            return;
+        }
+        List<CardLayout.Spec> order = mGrid.getOrder();
+        boolean hasAccount = CardLayout.find(order, CardLayout.KEY_ACCOUNT) != null;
+        boolean changed = false;
+        List<CardLayout.Spec> out = new ArrayList<>();
+        for (CardLayout.Spec s : order) {
+            if (!CardLayout.KEY_ACCOUNT.equals(s.key) && resolve(screen, s.key) == account) {
+                changed = true;
+                if (!hasAccount) {
+                    hasAccount = true;
+                    out.add(new CardLayout.Spec(CardLayout.KEY_ACCOUNT, s.col, s.row,
+                            s.colSpan, s.rowSpan));
+                }
+                continue;
+            }
+            out.add(s);
+        }
+        if (changed) {
+            out = CardLayout.pack(out);
+            mGrid.setOrder(out, false);
+            CardLayout.save(mActivity, out);
+        }
+    }
+
     private void refresh() {
         PreferenceScreen screen = screen();
         if (screen == null) {
             return;
         }
         observeAdapter();
+        dedupeAccount(screen);
         applyVisibility(screen);
         Map<String, CardData> map = new HashMap<>();
         for (CardLayout.Spec s : mGrid.getOrder()) {
             Preference p = resolve(screen, s.key);
-            if (!available(p)) {
+            if (CardLayout.KEY_ACCOUNT.equals(s.key) ? p == null : !available(p)) {
                 continue;
             }
             map.put(s.key, dataFor(s.key, p));
         }
         mGrid.setData(map);
+        if (mGridIntroPending && !map.isEmpty()) {
+            mGrid.post(this::playGridIntro);
+        }
     }
 
     private CardData dataFor(String cardKey, Preference p) {
@@ -724,6 +817,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
             return;
         }
         mEditing = true;
+        mGrid.setOrder(CardLayout.pack(mGrid.shownOrder()), false);
         mGrid.setEditing(true);
         mBehavior.setHideable(true);
         mBehavior.setState(BottomSheetBehavior.STATE_HIDDEN);
@@ -737,7 +831,13 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         }
         mEditing = false;
         mGrid.setEditing(false);
-        CardLayout.save(mActivity, mGrid.getOrder());
+        List<CardLayout.Spec> order = CardLayout.pack(mGrid.getOrder());
+        mGrid.setOrder(order, false);
+        CardLayout.save(mActivity, order);
+        if (mHasAccountProvider) {
+            homePrefs().edit().putBoolean(PREF_ACCOUNT_REMOVED,
+                    CardLayout.find(order, CardLayout.KEY_ACCOUNT) == null).apply();
+        }
         mBehavior.setState(BottomSheetBehavior.STATE_COLLAPSED);
         if (mAddDialog != null) {
             mAddDialog.dismiss();
@@ -748,6 +848,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
     }
 
     private void resetLayout() {
+        homePrefs().edit().putBoolean(PREF_ACCOUNT_REMOVED, false).apply();
         mGrid.setOrder(CardLayout.defaults(mHasAccountProvider), true);
         scheduleRefresh();
     }
@@ -894,10 +995,10 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
             openAbout();
             return;
         }
-        if (FreeFlowStyle.canOpenMistify(mActivity)) {
-            mActivity.startActivity(FreeFlowStyle.mistifyIntent(mActivity));
-            mActivity.overridePendingTransition(R.anim.ff_slide_in_end, R.anim.ff_hold);
-        }
+        new SubSettingLauncher(mActivity)
+                .setDestination(CustomEnhancements.class.getName())
+                .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                .launch();
     }
 
     private void openAbout() {

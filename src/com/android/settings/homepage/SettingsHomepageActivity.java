@@ -34,9 +34,6 @@ import android.content.pm.PackageManager.ApplicationInfoFlags;
 import android.content.pm.UserInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
-import android.graphics.Bitmap;
-import android.widget.ImageView;
-import com.android.settingslib.drawable.CircleFramedDrawable;
 import android.os.Bundle;
 import com.android.settings.custom.CustomEnhancements;
 import com.android.settings.core.SubSettingLauncher;
@@ -89,6 +86,8 @@ import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
+import com.mist.freeflow.FreeFlowHome;
+import com.mist.freeflow.FreeFlowStyle;
 
 import java.net.URISyntaxException;
 import java.util.List;
@@ -124,6 +123,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     private boolean mIsEmbeddingActivityEnabled;
     private boolean mIsTwoPane;
     private FreeFlowHome mFreeFlow;
+    private int mHomeStyle;
     // A regular layout shows icons on homepage, whereas a simplified layout doesn't.
     private boolean mIsRegularLayout = true;
 
@@ -184,7 +184,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
     /** Returns the main content fragment */
     public TopLevelSettings getMainFragment() {
-        return mMainFragment;
+        return mFreeFlow != null ? mFreeFlow.getMainFragment() : mMainFragment;
     }
 
     private void initCustomHeroCard() {
@@ -224,22 +224,6 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     .setDestination("com.android.settings.fuelgauge.batteryusage.PowerUsageSummary")
                     .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
                     .launch());
-        }
-        View avatarBtn = findViewById(R.id.search_bar_avatar_container);
-        if (avatarBtn != null) {
-            avatarBtn.setOnClickListener(v -> new SubSettingLauncher(this)
-                    .setDestination("com.android.settings.users.UserSettings")
-                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
-                    .launch());
-        }
-        ImageView avatarView = findViewById(R.id.search_bar_avatar);
-        if (avatarView != null) {
-            UserManager um = getSystemService(UserManager.class);
-            Bitmap icon = um != null ? um.getUserIcon(UserHandle.myUserId()) : null;
-            if (icon != null) {
-                avatarView.setImageTintList(null);
-                avatarView.setImageDrawable(CircleFramedDrawable.getInstance(this, icon));
-            }
         }
         heroCard.setOnClickListener(v -> new SubSettingLauncher(this)
                 .setDestination(CustomEnhancements.class.getName())
@@ -428,19 +412,24 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             final boolean scrollNeeded = mIsEmbeddingActivityEnabled
                     && !TextUtils.equals(getString(DEFAULT_HIGHLIGHT_MENU_KEY), highlightMenuKey);
             showSuggestionFragment(scrollNeeded);
-            if (!Flags.updatedSuggestionCardAosp()
+            if (!freeFlow && !Flags.updatedSuggestionCardAosp()
                     && FeatureFlagUtils.isEnabled(this, FeatureFlags.CONTEXTUAL_HOME)) {
                 showFragment(() -> new ContextualCardsFragment(), R.id.contextual_cards_content);
-                ((FrameLayout) findViewById(R.id.main_content))
-                        .getLayoutTransition().enableTransitionType(LayoutTransition.CHANGING);
+                FrameLayout mainContent = findViewById(R.id.main_content);
+                if (mainContent != null) {
+                    mainContent.getLayoutTransition()
+                            .enableTransitionType(LayoutTransition.CHANGING);
+                }
             }
         }
-        mMainFragment = showFragment(() -> {
-            final TopLevelSettings fragment = new TopLevelSettings();
-            fragment.getArguments().putString(SettingsActivity.EXTRA_FRAGMENT_ARG_KEY,
-                    highlightMenuKey);
-            return fragment;
-        }, R.id.main_content);
+        if (!freeFlow) {
+            mMainFragment = showFragment(() -> {
+                final TopLevelSettings fragment = new TopLevelSettings();
+                fragment.getArguments().putString(SettingsActivity.EXTRA_FRAGMENT_ARG_KEY,
+                        highlightMenuKey);
+                return fragment;
+            }, R.id.main_content);
+        }
 
         // Launch the intent of the embedded deep link
         if (isEmbeddedDeepLink) {

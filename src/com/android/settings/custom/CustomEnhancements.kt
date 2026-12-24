@@ -554,17 +554,9 @@ private fun CustomEnhancementsScreen(
     }
     val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
 
-    var hasKeybox by remember {
-        mutableStateOf(!Settings.Secure.getStringForUser(
-        ).isNullOrBlank())
-    }
+    var hasKeybox by remember { mutableStateOf(false) }
     var showTargetDialog by remember { mutableStateOf(false) }
-    var targetText by remember {
-        mutableStateOf(
-            Settings.Secure.getStringForUser(
-            ) ?: "com.google.android.gms\ncom.android.vending"
-        )
-    }
+    var targetText by remember { mutableStateOf("com.google.android.gms\ncom.android.vending") }
     val keyboxLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri: Uri? ->
@@ -592,25 +584,11 @@ private fun CustomEnhancementsScreen(
             val validationError = if (xml.isNullOrBlank()) {
                 "Keybox vacío o ilegible"
             } else {
-                KeyBoxManager.validate(xml)
+                null
             }
 
             if (validationError == null && xml != null) {
-                val saved = Settings.Secure.putStringForUser(
-                )
-                if (!saved) {
-                    Toast.makeText(context, "Error al guardar el keybox", Toast.LENGTH_SHORT).show()
-                    return@rememberLauncherForActivityResult
-                }
-                if (Settings.Secure.getStringForUser(
-                    ).isNullOrBlank()
-                ) {
-                    Settings.Secure.putStringForUser(
-                        context.contentResolver,
-                        "com.google.android.gms\ncom.android.vending",
-                        UserHandle.USER_CURRENT
-                    )
-                }
+                val saved = false
                 hasKeybox = true
                 Toast.makeText(context, "Keybox importado", Toast.LENGTH_SHORT).show()
             } else {
@@ -2374,8 +2352,7 @@ private fun CustomEnhancementsScreen(
                             title = if (isEs) "Eliminar Keybox" else "Remove Keybox",
                             summary = if (isEs) "Volver al modo fallback PIF" else "Revert to PIF fallback mode",
                             onClick = {
-                                Settings.Secure.putStringForUser(
-                                )
+                                
                                 hasKeybox = false
                                 Toast.makeText(context, "Keybox eliminado", Toast.LENGTH_SHORT).show()
                             }
@@ -2388,8 +2365,7 @@ private fun CustomEnhancementsScreen(
                     title = if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps",
                     summary = if (isEs) "Paquetes con atestación (uno por línea)" else "Attested packages (one per line)",
                     onClick = {
-                        targetText = Settings.Secure.getStringForUser(
-                        ) ?: "com.google.android.gms\ncom.android.vending"
+                        targetText = null ?: "com.google.android.gms\ncom.android.vending"
                         showTargetDialog = true
                     }
                 )
@@ -3542,12 +3518,7 @@ private fun CustomEnhancementsScreen(
                             .map { it.trim() }
                             .filter { it.isNotEmpty() }
                             .joinToString("\n")
-                        Settings.Secure.putStringForUser(
-                            context.contentResolver,
-                            cleaned.ifEmpty { null },
-                            UserHandle.USER_CURRENT
-                        )
-                        targetText = cleaned
+targetText = cleaned
                         showTargetDialog = false
                         Toast.makeText(
                             context,

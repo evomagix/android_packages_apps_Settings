@@ -41,6 +41,8 @@ public class HeroCarouselView extends ViewGroup {
     private float mDownX;
     private float mDownY;
     private boolean mSwiping;
+    private float mStartFraction;
+    private android.view.VelocityTracker mVelocity;
 
     public HeroCarouselView(Context context) {
         this(context, null);
@@ -51,8 +53,8 @@ public class HeroCarouselView extends ViewGroup {
         mTouchSlop = ViewConfiguration.get(context).getScaledTouchSlop();
         Palette p = new Palette(context);
         mCards[0] = new Card(context, 0, p.primaryContainer, p.onPrimaryContainer,
-                MorphBadgeView.COOKIE, p.primary, R.drawable.logo_single, p.onPrimary,
-                context.getString(R.string.ff_mistify));
+                MorphBadgeView.COOKIE, p.primary, R.drawable.ic_settings_custom_expressive,
+                p.onPrimary, context.getString(R.string.ff_mistify));
         mCards[1] = new Card(context, 1, p.tertiaryContainer, p.onTertiaryContainer,
                 MorphBadgeView.SOFT_CLOVER, p.tertiary, R.drawable.ff_ic_phone, p.onTertiary,
                 context.getString(R.string.ff_about_device_desc));
@@ -77,13 +79,23 @@ public class HeroCarouselView extends ViewGroup {
             return;
         }
         mPage = page;
+        animateTo(page, animate);
+        mCards[1 - page].hideText(animate);
+        mCards[page].showText(animate);
+        if (mListener != null) {
+            mListener.onPageChanged(page);
+        }
+    }
+
+    private void animateTo(float target, boolean animate) {
         if (mAnimator != null) {
             mAnimator.cancel();
         }
-        final float target = page;
         if (animate && FreeFlowStyle.motion()) {
+            float distance = Math.abs(target - mFraction);
             mAnimator = ValueAnimator.ofFloat(mFraction, target);
-            mAnimator.setDuration(700);
+            mAnimator.setDuration(Math.round(FreeFlowStyle.lerp(320, 700,
+                    FreeFlowStyle.clamp(distance, 0f, 1f))));
             mAnimator.setInterpolator(FreeFlowStyle.SPRING);
             mAnimator.addUpdateListener(a -> {
                 mFraction = (float) a.getAnimatedValue();
@@ -94,10 +106,41 @@ public class HeroCarouselView extends ViewGroup {
             mFraction = target;
             applyFraction();
         }
-        mCards[1 - page].hideText(animate);
-        mCards[page].showText(animate);
-        if (mListener != null) {
-            mListener.onPageChanged(page);
+    }
+
+    private float travel() {
+        int inner = getWidth() - getPaddingLeft() - getPaddingRight();
+        int gap = FreeFlowStyle.dpi(getContext(), 8);
+        int slim = FreeFlowStyle.dpi(getContext(), 64);
+        return Math.max(1, inner - gap - 2 * slim);
+    }
+
+    private void drag(MotionEvent ev) {
+        if (mAnimator != null) {
+            mAnimator.cancel();
+        }
+        float f = mStartFraction - (ev.getX() - mDownX) / travel();
+        if (f < 0f) {
+            f *= 0.3f;
+        } else if (f > 1f) {
+            f = 1f + (f - 1f) * 0.3f;
+        }
+        mFraction = f;
+        applyFraction();
+    }
+
+    private void settle(float velocityX) {
+        float fling = FreeFlowStyle.dp(getContext(), 600);
+        int target;
+        if (Math.abs(velocityX) > fling) {
+            target = velocityX < 0 ? 1 : 0;
+        } else {
+            target = mFraction > 0.5f ? 1 : 0;
+        }
+        if (target != mPage) {
+            setPage(target, true);
+        } else {
+            animateTo(target, true);
         }
     }
 
@@ -128,14 +171,37 @@ public class HeroCarouselView extends ViewGroup {
         model.setLineSpacing(0f, 1.05f);
         model.setText(SystemProperties.get("ro.product.model", Build.MODEL));
         card.text.addView(model);
-        String version = context.getString(R.string.ff_rom_name) + " · "
-                + context.getString(R.string.ff_android_version, Build.VERSION.RELEASE);
-        card.text.addView(sub(context, version, p.onTertiaryContainer), wrap(4));
+        LinearLayout chips = new LinearLayout(context);
+        chips.setOrientation(LinearLayout.HORIZONTAL);
+        TextView rom = chip(context, context.getString(R.string.ff_rom_name), p.onTertiary);
+        rom.setBackground(Ui.round(p.tertiary, FreeFlowStyle.dp(context, 999)));
+        chips.addView(rom);
+        TextView version = chip(context,
+                context.getString(R.string.ff_android_version, Build.VERSION.RELEASE),
+                p.onTertiaryContainer);
+        GradientDrawable outline = Ui.round(0, FreeFlowStyle.dp(context, 999));
+        outline.setStroke(FreeFlowStyle.dpi(context, 1.5f),
+                FreeFlowStyle.withAlpha(p.onTertiaryContainer, 0.45f));
+        version.setBackground(outline);
+        LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+        clp.setMarginStart(FreeFlowStyle.dpi(context, 6));
+        chips.addView(version, clp);
+        card.text.addView(chips, wrap(8));
     }
 
     private static TextView label(Context context, String text, int color) {
         TextView tv = Ui.line(context, 14, 500, FreeFlowStyle.withAlpha(color, 0.85f));
         tv.setText(text);
+        return tv;
+    }
+
+    private static TextView chip(Context context, String text, int color) {
+        TextView tv = Ui.line(context, 12, 500, color);
+        tv.setText(text);
+        int h = FreeFlowStyle.dpi(context, 10);
+        int v = FreeFlowStyle.dpi(context, 4);
+        tv.setPadding(h, v, h, v);
         return tv;
     }
 
@@ -196,8 +262,11 @@ public class HeroCarouselView extends ViewGroup {
                 mDownX = ev.getX();
                 mDownY = ev.getY();
                 mSwiping = false;
+                recycleVelocity();
+                track(ev);
                 break;
             case MotionEvent.ACTION_MOVE:
+                track(ev);
                 checkSwipe(ev);
                 break;
             case MotionEvent.ACTION_UP:
@@ -215,22 +284,48 @@ public class HeroCarouselView extends ViewGroup {
                 mDownX = ev.getX();
                 mDownY = ev.getY();
                 mSwiping = false;
+                recycleVelocity();
+                track(ev);
                 return true;
             case MotionEvent.ACTION_MOVE:
+                track(ev);
                 checkSwipe(ev);
+                if (mSwiping) {
+                    drag(ev);
+                }
                 return true;
             case MotionEvent.ACTION_UP:
-                float dx = ev.getX() - mDownX;
-                if (mSwiping && Math.abs(dx) > FreeFlowStyle.dp(getContext(), 36)) {
-                    setPage(dx < 0 ? 1 : 0, true);
+                track(ev);
+                if (mSwiping) {
+                    mVelocity.computeCurrentVelocity(1000);
+                    settle(mVelocity.getXVelocity());
                 }
                 mSwiping = false;
+                recycleVelocity();
                 return true;
             case MotionEvent.ACTION_CANCEL:
+                if (mSwiping) {
+                    settle(0f);
+                }
                 mSwiping = false;
+                recycleVelocity();
                 return true;
         }
         return super.onTouchEvent(ev);
+    }
+
+    private void track(MotionEvent ev) {
+        if (mVelocity == null) {
+            mVelocity = android.view.VelocityTracker.obtain();
+        }
+        mVelocity.addMovement(ev);
+    }
+
+    private void recycleVelocity() {
+        if (mVelocity != null) {
+            mVelocity.recycle();
+            mVelocity = null;
+        }
     }
 
     private void checkSwipe(MotionEvent ev) {
@@ -238,6 +333,8 @@ public class HeroCarouselView extends ViewGroup {
         float dy = ev.getY() - mDownY;
         if (!mSwiping && Math.abs(dx) > mTouchSlop && Math.abs(dx) > Math.abs(dy)) {
             mSwiping = true;
+            mDownX = ev.getX();
+            mStartFraction = mFraction;
             if (getParent() != null) {
                 getParent().requestDisallowInterceptTouchEvent(true);
             }

@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 CustomOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <string name="ff_search_settings">Buscar ajustes</string>
+    <string name="ff_mist_info">Información de CustomOS</string>
+    <string name="ff_all_settings">Todos los ajustes</string>
+    <string name="ff_open_all">Abrir todos los ajustes</string>
+    <string name="ff_close_all">Cerrar todos los ajustes</string>
+    <string name="ff_back">Atrás</string>
+    <string name="ff_close">Cerrar</string>
+
+    <string name="ff_customise">PERSONALIZAR</string>
+    <string name="ff_about_device">ACERCA DEL DISPOSITIVO</string>
+    <string name="ff_about_device_desc">Acerca del teléfono</string>
+    <string name="ff_hero_customise">Personalizar</string>
+    <string name="ff_hero_mistify_desc">Temas, fuentes, iconos y más</string>
+    <string name="ff_hero_about">Acerca del teléfono</string>
+    <string name="ff_android_version">Android <xliff:g id="version" example="17">%1$s</xliff:g></string>
+
+    <string name="ff_edit_shortcuts">Editar accesos</string>
+    <string name="ff_reset">Restablecer</string>
+    <string name="ff_done">Listo</string>
+    <string name="ff_add_card">Añadir tarjeta</string>
+    <string name="ff_add_card_title">Añadir una tarjeta</string>
+    <string name="ff_remove_card">Quitar <xliff:g id="card" example="Pantalla">%1$s</xliff:g></string>
+    <string name="ff_resize_card">Cambiar tamaño de <xliff:g id="card" example="Pantalla">%1$s</xliff:g></string>
+    <string name="ff_move_up">Mover arriba</string>
+    <string name="ff_move_down">Mover abajo</string>
+    <string name="ff_move_left">Mover a la izquierda</string>
+    <string name="ff_move_right">Mover a la derecha</string>
+    <string name="ff_make_larger">Hacer más grande</string>
+    <string name="ff_make_smaller">Hacer más pequeña</string>
+
+    <string name="ff_size_pill">Píldora</string>
+    <string name="ff_size_small">Pequeña</string>
+    <string name="ff_size_medium">Mediana</string>
+    <string name="ff_size_tall">Alta</string>
+    <string name="ff_size_wide"><xliff:g id="size" example="Píldora">%1$s</xliff:g> ancha</string>
+
+    <string name="ff_temperature"><xliff:g id="degrees" example="32">%1$d</xliff:g>°C</string>
+    <string name="ff_charging">Cargando</string>
+    <string name="ff_discharging">Descargando</string>
+    <string name="ff_full">Cargada</string>
+    <string name="ff_not_charging">Sin cargar</string>
+    <string name="ff_storage_pair"><xliff:g id="used" example="40 GB">%1$s</xliff:g> / <xliff:g id="total" example="128 GB">%2$s</xliff:g></string>
+    <string name="ff_storage_of">de <xliff:g id="total" example="128 GB">%1$s</xliff:g> usados</string>
+    <string name="ff_storage_free">Usado · <xliff:g id="free" example="88 GB">%1$s</xliff:g> libres</string>
+
+</resources>
