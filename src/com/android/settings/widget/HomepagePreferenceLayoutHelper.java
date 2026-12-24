@@ -142,36 +142,10 @@ public class HomepagePreferenceLayoutHelper {
         Context ctx = container.getContext();
         int bgColorRes;
         int fgColorRes;
-        switch (key) {
-            case "top_level_custom":
-            case "top_level_network":
-            case "top_level_connected_devices":
-            case "top_level_system":
-            case "top_level_about_device":
-                bgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorPrimaryContainer;
-                fgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorOnPrimaryContainer;
-                break;
-            case "top_level_apps":
-            case "top_level_notifications":
-            case "top_level_sound":
-            case "top_level_priority_modes":
-            case "top_level_communal":
-            case "top_level_display":
-            case "top_level_wallpaper":
-                bgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorTertiaryContainer;
-                fgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorOnTertiaryContainer;
-                break;
-            default:
-                bgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorSecondaryContainer;
-                fgColorRes = com.android.settingslib.widget.theme.R.color
-                        .settingslib_materialColorOnSecondaryContainer;
-                break;
-        }
+        bgColorRes = com.android.settingslib.widget.theme.R.color
+                .settingslib_materialColorSecondaryContainer;
+        fgColorRes = com.android.settingslib.widget.theme.R.color
+                .settingslib_materialColorOnSecondaryContainer;
         container.setBackgroundTintList(ColorStateList.valueOf(ctx.getColor(bgColorRes)));
         View iconView = holder.findViewById(android.R.id.icon);
         if (iconView instanceof ImageView imageView) {
@@ -179,15 +153,7 @@ public class HomepagePreferenceLayoutHelper {
             if (drawable != null && drawable != imageView.getDrawable()) {
                 imageView.setImageDrawable(drawable);
             }
-            // Never force a monochrome tint onto full-color app icons or un-unwrapped multi-layer
-            // backgrounds, which would otherwise paint the whole badge as a solid circle.
-            if (drawable instanceof BitmapDrawable
-                    || drawable instanceof AdaptiveIconDrawable
-                    || (drawable instanceof LayerDrawable ld && ld.getNumberOfLayers() >= 2)) {
-                imageView.setImageTintList(null);
-            } else {
-                imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
-            }
+            imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
         }
     }
 
