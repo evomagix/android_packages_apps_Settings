@@ -231,8 +231,6 @@
     <string name="tricky_store_summary">Keybox and target apps for attestation</string>
     <string name="play_integrity_fix_title">Play Integrity Fix</string>
     <string name="play_integrity_fix_summary">Fingerprint and build fields served to DroidGuard</string>
-    <string name="spoofing_pixel_props_title">Pixel props</string>
-    <string name="spoofing_pixel_props_summary">Spoof selected apps as a Pixel</string>
     <string name="spoofing_photos_title">Google Photos</string>
     <string name="spoofing_photos_summary">Spoof Google Photos as a Pixel XL</string>
     <string name="spoofing_reset_defaults_title">Reset to defaults</string>
