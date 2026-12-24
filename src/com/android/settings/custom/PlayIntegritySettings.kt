@@ -158,7 +158,7 @@ private fun PlayIntegrityScreen() {
         )
     }
     val hasKeybox = remember {
-        !Settings.Secure.getStringForUser(cr, "spoof_trickystore_keybox", UserHandle.USER_CURRENT).isNullOrBlank()
+    val hasKeybox = false
     }
 
     val status = remember(activeConfig) { parsePifStatus(activeConfig) }

@@ -19,7 +19,6 @@ import java.io.File
 import android.os.ServiceManager
 import android.os.UserHandle
 import android.provider.Settings
-import android.security.trickystore.KeyBoxManager
 import java.nio.ByteBuffer
 import java.nio.charset.CharacterCodingException
 import java.nio.charset.CodingErrorAction
@@ -557,14 +556,12 @@ private fun CustomEnhancementsScreen(
 
     var hasKeybox by remember {
         mutableStateOf(!Settings.Secure.getStringForUser(
-            context.contentResolver, "spoof_trickystore_keybox", UserHandle.USER_CURRENT
         ).isNullOrBlank())
     }
     var showTargetDialog by remember { mutableStateOf(false) }
     var targetText by remember {
         mutableStateOf(
             Settings.Secure.getStringForUser(
-                context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
             ) ?: "com.google.android.gms\ncom.android.vending"
         )
     }
@@ -600,19 +597,16 @@ private fun CustomEnhancementsScreen(
 
             if (validationError == null && xml != null) {
                 val saved = Settings.Secure.putStringForUser(
-                    context.contentResolver, "spoof_trickystore_keybox", xml, UserHandle.USER_CURRENT
                 )
                 if (!saved) {
                     Toast.makeText(context, "Error al guardar el keybox", Toast.LENGTH_SHORT).show()
                     return@rememberLauncherForActivityResult
                 }
                 if (Settings.Secure.getStringForUser(
-                        context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
                     ).isNullOrBlank()
                 ) {
                     Settings.Secure.putStringForUser(
                         context.contentResolver,
-                        "spoof_trickystore_target",
                         "com.google.android.gms\ncom.android.vending",
                         UserHandle.USER_CURRENT
                     )
@@ -2381,7 +2375,6 @@ private fun CustomEnhancementsScreen(
                             summary = if (isEs) "Volver al modo fallback PIF" else "Revert to PIF fallback mode",
                             onClick = {
                                 Settings.Secure.putStringForUser(
-                                    context.contentResolver, "spoof_trickystore_keybox", null, UserHandle.USER_CURRENT
                                 )
                                 hasKeybox = false
                                 Toast.makeText(context, "Keybox eliminado", Toast.LENGTH_SHORT).show()
@@ -2396,7 +2389,6 @@ private fun CustomEnhancementsScreen(
                     summary = if (isEs) "Paquetes con atestación (uno por línea)" else "Attested packages (one per line)",
                     onClick = {
                         targetText = Settings.Secure.getStringForUser(
-                            context.contentResolver, "spoof_trickystore_target", UserHandle.USER_CURRENT
                         ) ?: "com.google.android.gms\ncom.android.vending"
                         showTargetDialog = true
                     }
@@ -3552,7 +3544,6 @@ private fun CustomEnhancementsScreen(
                             .joinToString("\n")
                         Settings.Secure.putStringForUser(
                             context.contentResolver,
-                            "spoof_trickystore_target",
                             cleaned.ifEmpty { null },
                             UserHandle.USER_CURRENT
                         )
