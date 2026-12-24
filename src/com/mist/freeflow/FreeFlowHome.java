@@ -257,12 +257,14 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         search.setTranslationY(FreeFlowStyle.dp(mActivity, 12));
         search.animate().alpha(1f).translationY(0f).setStartDelay(20).setDuration(500)
                 .setInterpolator(FreeFlowStyle.SPRING).start();
-        mist.setAlpha(0f);
-        mist.setScaleX(0.5f);
-        mist.setScaleY(0.5f);
-        mist.setRotation(-45f);
-        mist.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(80)
-                .setDuration(700).setInterpolator(FreeFlowStyle.SPRING).start();
+        if (mist != null) {
+            mist.setAlpha(0f);
+            mist.setScaleX(0.5f);
+            mist.setScaleY(0.5f);
+            mist.setRotation(-45f);
+            mist.animate().alpha(1f).scaleX(1f).scaleY(1f).rotation(0f).setStartDelay(80)
+                    .setDuration(700).setInterpolator(FreeFlowStyle.SPRING).start();
+        }
         mSheet.setTranslationY(FreeFlowStyle.dp(mActivity, 120));
         mSheet.animate().translationY(0f).setStartDelay(200).setDuration(600)
                 .setInterpolator(FreeFlowStyle.SHEET).start();

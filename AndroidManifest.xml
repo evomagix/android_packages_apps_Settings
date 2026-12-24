@@ -6397,5 +6397,9 @@
                 android:value="true" />
         </activity>
 
+            <activity
+            android:name="com.mist.freeflow.FreeFlowMistifyActivity"
+            android:exported="false" />
+
     </application>
 </manifest>
