@@ -2311,7 +2311,7 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.PRIVACY,
                 "privacy", "privacidad", "obscura", "integrity", "play", "pif", "keybox",
-                "trickystore", "applock", "bloqueo", "firewall", "seguridad", "security"
+                "applock", "bloqueo", "firewall", "seguridad", "security"
             )
         ) {
         item {
