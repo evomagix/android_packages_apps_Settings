@@ -69,6 +69,21 @@ import androidx.window.embedding.SplitInfo;
 import androidx.window.embedding.SplitRule;
 import androidx.window.java.embedding.SplitControllerCallbackAdapter;
 
+<<<<<<< HEAD
+=======
+import androidx.viewpager.widget.ViewPager;
+import com.google.android.material.tabs.TabLayout;
+import androidx.fragment.app.FragmentPagerAdapter;
+import org.mist.settings.MistSettings;
+import com.mist.freeflow.FreeFlowHome;
+import com.mist.freeflow.FreeFlowStyle;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import java.util.ArrayList;
+
+import com.airbnb.lottie.LottieAnimationView;
+
+>>>>>>> 9e8c65acc4f (Settings: Add FreeFlow Material home style)
 import com.android.settings.PccAwareUidComparator;
 import com.android.settings.R;
 import com.android.settings.Settings;
@@ -122,6 +137,13 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     private Set<HomepageLoadedListener> mLoadedListeners;
     private boolean mIsEmbeddingActivityEnabled;
     private boolean mIsTwoPane;
+<<<<<<< HEAD
+=======
+    private TabLayout mTabLayout;
+    private ViewPager mViewPager;
+    private FreeFlowHome mFreeFlow;
+    private int mHomeStyle;
+>>>>>>> 9e8c65acc4f (Settings: Add FreeFlow Material home style)
     // A regular layout shows icons on homepage, whereas a simplified layout doesn't.
     private boolean mIsRegularLayout = true;
 
@@ -358,14 +380,69 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             return;
         }
 
+        mHomeStyle = FreeFlowStyle.getStyle(this);
+        final boolean freeFlow = mHomeStyle == FreeFlowStyle.STYLE_FREEFLOW
+                && !ActivityEmbeddingUtils.isAlreadyEmbedded(this);
         setupEdgeToEdge();
-        setContentView(R.layout.settings_homepage_container);
+        setContentView(freeFlow ? R.layout.freeflow_homepage
+                : R.layout.settings_homepage_container);
 
         mIsTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
 
         initHomepageContainer();
         updateHomepageBackground();
+<<<<<<< HEAD
         mLoadedListeners = new ArraySet<>();
+=======
+
+        if (savedInstanceState == null) {
+            TextView titleView = findViewById(R.id.homepage_title);
+            if (titleView != null) {
+                android.os.UserManager userManager = getSystemService(android.os.UserManager.class);
+                String userName = userManager != null ? userManager.getUserName() : null;
+                if (userName == null || userName.isEmpty()) {
+                    userName = "Owner";
+                } else if (userName.length() > 12) {
+                    userName = userName.substring(0, 10) + "...";
+                }
+                final String welcomeStr = "Welcome, ";
+                final String exclamation = "!!";
+                final String fullText = welcomeStr + userName + exclamation;
+                android.text.SpannableString spannableString = new android.text.SpannableString(fullText);
+                int accentColor = com.android.settingslib.Utils.getColorAttrDefaultColor(this, android.R.attr.colorAccent);
+                spannableString.setSpan(new android.text.style.ForegroundColorSpan(accentColor),
+                        welcomeStr.length(), welcomeStr.length() + userName.length(),
+                        android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                if (mFreeFlow != null) {
+                    spannableString.setSpan(
+                            new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                            welcomeStr.length(), welcomeStr.length() + userName.length(),
+                            android.text.Spannable.SPAN_EXCLUSIVE_EXCLUSIVE);
+                }
+                final String originalTitle = getString(R.string.settings_label);
+                titleView.setText(spannableString);
+                titleView.postDelayed(() -> {
+                    titleView.animate()
+                        .alpha(0f)
+                        .translationY(-50f)
+                        .setDuration(300)
+                        .withEndAction(() -> {
+                            titleView.setText(originalTitle);
+                            titleView.setTranslationY(50f);
+                            titleView.animate()
+                                .alpha(1f)
+                                .translationY(0f)
+                                .setDuration(400)
+                                .setInterpolator(new android.view.animation.OvershootInterpolator())
+                                .start();
+                        })
+                        .start();
+                }, 2000);
+            }
+        }
+
+        mLoadedListeners = new android.util.ArraySet<>();
+>>>>>>> 9e8c65acc4f (Settings: Add FreeFlow Material home style)
 
         initSearchBarView();
         initCustomHeroCard();
@@ -425,6 +502,23 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             mSplitControllerAdapter = new SplitControllerCallbackAdapter(splitController);
             mCallback = new SplitInfoCallback(this);
             mSplitControllerAdapter.addSplitListener(this, Runnable::run, mCallback);
+        }
+    }
+
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        if (FreeFlowStyle.getStyle(this) != mHomeStyle) {
+            if (mViewPager != null) {
+                mViewPager.setAdapter(null);
+            }
+            final FragmentManager fm = getSupportFragmentManager();
+            final FragmentTransaction transaction = fm.beginTransaction();
+            for (Fragment fragment : fm.getFragments()) {
+                transaction.remove(fragment);
+            }
+            transaction.commitNowAllowingStateLoss();
+            recreate();
         }
     }
 
@@ -510,6 +604,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                             R.dimen.search_bar_container_top_padding);
                     container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
                             container.getPaddingRight(), container.getPaddingBottom());
+                    if (mFreeFlow != null) {
+                        mFreeFlow.onInsets(insets.top);
+                    }
 
                     // Return CONSUMED if you don't want the window insets to keep being
                     // passed down to descendant views.
@@ -522,6 +619,117 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         FeatureFactory.getFeatureFactory().getSearchFeatureProvider()
                 .initSearchToolbar(this /* activity */, toolbar,
                         SettingsEnums.SETTINGS_HOMEPAGE);
+<<<<<<< HEAD
+=======
+
+        btnMistVersion = findViewById(R.id.btnMistVersion);
+        if (btnMistVersion != null) {
+            btnMistVersion.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    showBottomSheetDialog();
+                }
+            });
+        }
+    }
+
+    public void showMistInfoSheet() {
+        showBottomSheetDialog();
+    }
+
+    private void showBottomSheetDialog() {
+        final BottomSheetDialog bottomSheetDialog = new BottomSheetDialog(this, R.style.MistBottomSheetDialogTheme);
+        bottomSheetDialog.setContentView(R.layout.mist_bottom_sheet);
+
+        final WallpaperManager wallpaperManager = WallpaperManager.getInstance(this);
+        final Drawable wallpaperDrawable = wallpaperManager.getDrawable();
+
+        wallpaperView = bottomSheetDialog.findViewById(R.id.wallpaper_view);
+        if (wallpaperDrawable != null && wallpaperView != null) {
+            wallpaperView.setImageDrawable(wallpaperDrawable);
+            wallpaperView.setImageAlpha(140);
+        }
+
+        statusChip = bottomSheetDialog.findViewById(R.id.status_chip);
+        linearLayout = bottomSheetDialog.findViewById(R.id.frame_build_type);
+        topContent = bottomSheetDialog.findViewById(R.id.top_content_holder);
+
+        welcomeAnimation = bottomSheetDialog.findViewById(R.id.welcome_animation);
+        if (welcomeAnimation != null) playWelcomeAnim();
+
+        mistDevice = bottomSheetDialog.findViewById(R.id.mist_device);
+        mistVersion = bottomSheetDialog.findViewById(R.id.mist_version);
+        mistMaintainer = bottomSheetDialog.findViewById(R.id.mist_maintainer);
+        mistBuildDate = bottomSheetDialog.findViewById(R.id.mist_build_date);
+        mistBuildType = bottomSheetDialog.findViewById(R.id.mist_build_type);
+        checkGapps = bottomSheetDialog.findViewById(R.id.check_gapps);
+
+        String buildDate = SystemProperties.get("ro.build.date", "");
+        if (buildDate.length() >= 10) buildDate = buildDate.substring(0, 10);
+        
+        if (mistDevice != null) mistDevice.setText(SystemProperties.get("ro.mist.device", "") + "(" + SystemProperties.get("ro.product.model", "") + ")");
+        if (mistVersion != null) mistVersion.setText("MistOS_v"
+                + SystemProperties.get("ro.mist.version.base", "")
+                + "-"
+                + SystemProperties.get("ro.mist.codename", ""));
+        if (mistMaintainer != null) mistMaintainer.setText(SystemProperties.get("ro.mistos.maintainer", ""));
+        if (mistBuildDate != null) mistBuildDate.setText(buildDate);
+        String buildType = SystemProperties.get("ro.mist.buildtype", "");
+        if (mistBuildType != null) mistBuildType.setText(buildType);
+        if (checkGapps != null) checkGapps.setText(SystemProperties.get("ro.mist.packagetype", ""));
+
+        btnMistUpdater = bottomSheetDialog.findViewById(R.id.btn_updater);
+
+        if (statusChip != null && linearLayout != null) {
+            if ("OFFICIAL".equals(buildType)) {
+                if (btnMistUpdater != null) btnMistUpdater.setVisibility(View.VISIBLE);
+                statusChip.setBackgroundResource(R.drawable.icon_official);
+                linearLayout.setBackgroundTintList(ColorStateList.valueOf(getResources().getColor(R.color.mist_official_color, null)));
+            } else {
+                statusChip.setBackgroundResource(R.drawable.icon_unofficial);
+                linearLayout.setBackgroundTintList(ColorStateList.valueOf(getResources().getColor(R.color.mist_unofficial_color, null)));  
+            }
+        }
+
+        if (btnMistUpdater != null) {
+            btnMistUpdater.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    Intent nIntent = new Intent(Intent.ACTION_MAIN);
+                    nIntent.setClassName("com.mist.updater",
+                            "com.mist.updater.UpdatesActivity");
+                    startActivity(nIntent);
+                }
+            });
+        }
+        bottomSheetDialog.show();
+    }
+
+    private void playWelcomeAnim() {
+        welcomeAnimation.addAnimatorListener(new Animator.AnimatorListener() {
+            @Override
+            public void onAnimationStart(Animator animator) {
+                if (linearLayout != null) linearLayout.setVisibility(View.INVISIBLE);
+                if (topContent != null) topContent.setVisibility(View.INVISIBLE);
+                if (welcomeAnimation != null) welcomeAnimation.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onAnimationEnd(Animator animator) {
+                if (welcomeAnimation != null) welcomeAnimation.setVisibility(View.GONE);
+                if (linearLayout != null) linearLayout.setVisibility(View.VISIBLE);
+                if (topContent != null) topContent.setVisibility(View.VISIBLE);
+            }
+
+            @Override
+            public void onAnimationCancel(Animator animator) {
+            }
+
+            @Override
+            public void onAnimationRepeat(Animator animator) {
+            }
+        });
+>>>>>>> 9e8c65acc4f (Settings: Add FreeFlow Material home style)
     }
 
     private void updateHomepageUI() {
@@ -850,12 +1058,29 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     }
 
     private void initHomepageContainer() {
+<<<<<<< HEAD
         // Force scroll capture to select the NestedScrollView, instead of the non-scrollable
         // RecyclerView which is contained inside it with no height constraint.
         final View scrollableContainer = findViewById(R.id.main_content_scrollable_container);
         if (scrollableContainer != null) {
             scrollableContainer.setScrollCaptureHint(
                     View.SCROLL_CAPTURE_HINT_EXCLUDE_DESCENDANTS);
+=======
+        if (findViewById(R.id.ff_grid) != null) {
+            mFreeFlow = new FreeFlowHome(this);
+            mFreeFlow.init();
+            return;
+        }
+        mTabLayout = findViewById(R.id.tab_layout);
+        mViewPager = findViewById(R.id.viewPager);
+
+        if (mTabLayout != null && mViewPager != null) {
+            mTabLayout.setupWithViewPager(mViewPager);
+            ViewPagerAdapter viewPagerAdapter = new ViewPagerAdapter(getSupportFragmentManager(), FragmentPagerAdapter.BEHAVIOR_RESUME_ONLY_CURRENT_FRAGMENT);
+            viewPagerAdapter.addFragment(new TopLevelSettings(), "Device Settings");
+            viewPagerAdapter.addFragment(new MistSettings(), "Mistify");
+            mViewPager.setAdapter(viewPagerAdapter);
+>>>>>>> 9e8c65acc4f (Settings: Add FreeFlow Material home style)
         }
     }
 
