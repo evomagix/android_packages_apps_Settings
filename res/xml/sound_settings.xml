@@ -256,6 +256,14 @@
             android:title="@string/emergency_tone_title"
             android:summary="%s"
             android:order="-10"/>
+
+        <!-- Volume steps -->
+        <Preference
+            android:key="volume_steps"
+            android:title="@string/volume_steps_title"
+            android:summary="@string/volume_steps_summary"
+            android:fragment="com.android.settings.sound.VolumeSteps"
+            android:order="-5"/>
     </PreferenceCategory>
 
     <!-- Work profile sound category -->

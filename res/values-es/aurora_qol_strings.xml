@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Tema oscuro con Ahorro de batería -->
+    <string name="battery_saver_dark_theme_title">Activar con Ahorro de batería</string>
+    <string name="battery_saver_dark_theme_summary">Activa y mantiene el tema oscuro mientras el Ahorro de batería esté activado. Ahorra más batería en pantallas OLED.</string>
+    <string name="battery_saver_dark_theme_purpose">Controla si el Ahorro de batería activa el tema oscuro y bloquea su cambio hasta desactivarse.</string>
+
+    <!-- Tiempo de espera en pantalla de bloqueo -->
+    <string name="lockscreen_display_timeout_title">Tiempo de espera en pantalla de bloqueo</string>
+    <string name="lockscreen_display_timeout_10s">10 segundos (predeterminado)</string>
+    <string name="lockscreen_display_timeout_15s">15 segundos</string>
+    <string name="lockscreen_display_timeout_30s">30 segundos</string>
+    <string name="lockscreen_display_timeout_1m">1 minuto</string>
+    <string name="lockscreen_display_timeout_2m">2 minutos</string>
+    <string name="lockscreen_display_timeout_5m">5 minutos</string>
+    <string name="lockscreen_display_timeout_10m">10 minutos</string>
+    <string name="lockscreen_display_timeout_30m">30 minutos</string>
+
+    <!-- Pasos de volumen -->
+    <string name="volume_steps_title">Pasos de volumen</string>
+    <string name="volume_steps_summary">Ajusta la precisión de cada canal de volumen</string>
+    <string name="max_music_volume_title">Multimedia</string>
+    <string name="max_call_volume_title">Llamadas</string>
+    <string name="max_ring_volume_title">Timbre</string>
+    <string name="max_notification_volume_title">Notificaciones</string>
+    <string name="max_alarm_volume_title">Alarmas</string>
+    <string name="steps_unit">pasos</string>
+
+    <!-- Auto-borrado del portapapeles -->
+    <string name="clipboard_auto_clear_title">Auto-borrado del portapapeles</string>
+    <string name="clipboard_auto_clear_summary">Borra automáticamente el portapapeles tras el tiempo programado</string>
+    <string name="clipboard_auto_clear_enabled_title">Usar auto-borrado del portapapeles</string>
+    <string name="clipboard_auto_clear_timeout_title">Tiempo antes de borrar</string>
+    <string name="clipboard_auto_clear_timeout_disable_clipboard">Desactivar portapapeles</string>
+
+    <string name="custom_timeout_summary_15secs">15 segundos</string>
+    <string name="custom_timeout_summary_30secs">30 segundos</string>
+    <string name="custom_timeout_summary_1min">1 minuto</string>
+    <string name="custom_timeout_summary_2mins">2 minutos</string>
+    <string name="custom_timeout_summary_5mins">5 minutos</string>
+    <string name="custom_timeout_summary_10mins">10 minutos</string>
+    <string name="custom_timeout_summary_30mins">30 minutos</string>
+    <string name="custom_timeout_summary_1hour_def">1 hora (predeterminado)</string>
+    <string name="custom_timeout_summary_2hours">2 horas</string>
+    <string name="custom_timeout_summary_4hours">4 horas</string>
+    <string name="custom_timeout_summary_8hours">8 horas</string>
+    <string name="custom_timeout_summary_12hours">12 horas</string>
+    <string name="custom_timeout_summary_24hours">24 horas</string>
+    <string name="custom_timeout_summary_36hours">36 horas</string>
+    <string name="custom_timeout_summary_48hours">48 horas</string>
+    <string name="custom_timeout_summary_72hours">72 horas</string>
+
+</resources>

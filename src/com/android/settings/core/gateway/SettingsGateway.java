@@ -166,7 +166,9 @@ import com.android.settings.notification.LockScreenNotificationsPreferencePageFr
 import com.android.settings.notification.NotificationAccessSettings;
 import com.android.settings.notification.NotificationAssistantPicker;
 import com.android.settings.notification.PoliteNotificationsPreferenceFragment;
+import com.android.settings.custom.privacy.ClipboardAutoClearFragment;
 import com.android.settings.notification.SoundSettings;
+import com.android.settings.sound.VolumeSteps;
 import com.android.settings.notification.SummarizationPreferenceFragment;
 import com.android.settings.notification.app.AppBubbleNotificationSettings;
 import com.android.settings.notification.app.AppNotificationSettings;
@@ -341,6 +343,8 @@ public class SettingsGateway {
             TrustedCredentialsSettings.class.getName(),
             PhysicalKeyboardFragment.class.getName(),
             SoundSettings.class.getName(),
+            VolumeSteps.class.getName(),
+            ClipboardAutoClearFragment.class.getName(),
             ConversationListSettings.class.getName(),
             BubbleNotificationSettings.class.getName(),
             ConfigureNotificationSettings.class.getName(),
