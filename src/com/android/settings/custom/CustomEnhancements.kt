@@ -375,6 +375,7 @@ private fun CustomEnhancementsScreen(
     }
 
     var qsClassic by remember { mutableStateOf(getSecureBool(context, "custom_qs_classic", true)) }
+    var qsPanelStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_qs_panel_style", 0).coerceIn(0, 3)) }
     var qsShowBlurSlider by remember { mutableStateOf(getSystemBool(context, "custom_qs_show_blur_slider", true)) }
     var qsBlurIntensity by remember { mutableIntStateOf(getSystemInt(context, "custom_qs_blur_intensity", 100).coerceIn(0, 200)) }
     var clockAutoHide by remember { mutableStateOf(getLineageSystemBool(context, LineageSettings.System.STATUS_BAR_CLOCK_AUTO_HIDE, false)) }
@@ -1189,6 +1190,18 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.DashboardCustomize,
                 tone = SectionTone.PRIMARY
             ) {
+                SegmentedRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = if (isEs) "Estilo de Panel Rápido" else "Quick Settings panel style",
+                    options = listOf("Classic", "HyperOS", "Liquid Glass", "Pastel"),
+                    selectedIndex = qsPanelStyle,
+                    onSelect = { idx ->
+                        qsPanelStyle = idx
+                        putSecureInt(context, "custom_qs_panel_style", idx)
+                        putSecureBool(context, "liquid_glass", idx == 2)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.DashboardCustomize,
                     title = stringResource(R.string.custom_qs_classic_title),
