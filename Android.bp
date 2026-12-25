@@ -216,6 +216,7 @@ android_app {
     uses_libs: ["org.apache.http.legacy"],
     use_resource_processor: true,
     resource_dirs: [],
+    use_embedded_native_libs: true,
     jni_libs: [
         "libtensorflowlite_jni",
     ],
