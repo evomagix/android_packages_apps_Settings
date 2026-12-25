@@ -432,6 +432,7 @@ private fun CustomEnhancementsScreen(
     var flashCallIgnoreDnd by remember { mutableStateOf(getSecureBool(context, "custom_flash_on_call_ignore_dnd", false)) }
     var flashCallRate by remember { mutableIntStateOf(getSecureInt(context, "custom_flash_on_call_rate", 2).coerceIn(1, 5)) }
     var qsBrightnessPill by remember { mutableStateOf(getSystemBool(context, "qs_brightness_pill", true)) }
+    var qsExtendedBrightness by remember { mutableStateOf(getSecureBool(context, "custom_qs_extended_brightness", true)) }
     var edgeLighting by remember { mutableStateOf(getSecureBool(context, "custom_edge_lighting", true)) }
     var edgeStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_style", 0).coerceIn(0, 3)) }
     var edgeWidth by remember { mutableIntStateOf(getSecureInt(context, "custom_edge_lighting_width", 6).coerceIn(3, 10)) }
@@ -1201,6 +1202,18 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         qsBrightnessPill = it
                         putSystemBool(context, "qs_brightness_pill", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Panel de brillo extendido (Frosted Glass)" else "Extended brightness panel (Frosted Glass)",
+                    summary = if (isEs) "Mantén pulsado el botón de brillo automático para abrir el panel de cristal esmerilado"
+                    else "Long-press the auto-brightness button to open the frosted glass brightness panel",
+                    checked = qsExtendedBrightness,
+                    onCheckedChange = {
+                        qsExtendedBrightness = it
+                        putSecureBool(context, "custom_qs_extended_brightness", it)
                     }
                 )
                 SectionDivider()
