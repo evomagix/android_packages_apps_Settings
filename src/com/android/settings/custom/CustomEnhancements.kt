@@ -321,6 +321,36 @@ private fun CustomEnhancementsScreen(
             getSystemInt(context, "custom_about_phone_style", 1).coerceIn(0, 1)
         )
     }
+    var switchThumbIconEnabled by remember {
+        mutableStateOf(getSecureBool(context, "mist_switch_thumb_icon_enabled", false))
+    }
+    var switchThumbIconPath by remember {
+        mutableStateOf(
+            Settings.Secure.getStringForUser(
+                context.contentResolver, "mist_switch_thumb_icon_path", UserHandle.USER_CURRENT
+            ) ?: ""
+        )
+    }
+    val switchThumbPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val savedPath = saveCustomSwitchThumbUri(context, uri)
+            if (savedPath != null) {
+                switchThumbIconPath = savedPath
+                switchThumbIconEnabled = true
+                Settings.Secure.putStringForUser(
+                    context.contentResolver, "mist_switch_thumb_icon_path", savedPath, UserHandle.USER_CURRENT
+                )
+                putSecureBool(context, "mist_switch_thumb_icon_enabled", true)
+                Toast.makeText(
+                    context,
+                    if (isEs) "Icono de interruptor aplicado" else "Switch thumb icon applied",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
     val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
     val isDashboardHome = selectedCategory == null && normalizedQuery.isEmpty()
     val isFreeFlowHub = customEnhancementsStyle == 1
@@ -2078,6 +2108,74 @@ private fun CustomEnhancementsScreen(
                         putSystemInt(context, "custom_about_phone_style", idx)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = if (isEs) "Icono personalizado en interruptores" else "Custom switch thumb icon",
+                    summary = if (isEs) "Muestra un icono personalizado dentro del pulgar activo de los interruptores"
+                    else "Show a custom icon inside active Material 3 Expressive switch thumbs",
+                    checked = switchThumbIconEnabled,
+                    onCheckedChange = { enabled ->
+                        switchThumbIconEnabled = enabled
+                        if (enabled && switchThumbIconPath.isBlank()) {
+                            val defaultPreset = savePresetSwitchThumb(context, "customos")
+                            if (defaultPreset != null) {
+                                switchThumbIconPath = defaultPreset
+                                Settings.Secure.putStringForUser(
+                                    context.contentResolver,
+                                    "mist_switch_thumb_icon_path",
+                                    defaultPreset,
+                                    UserHandle.USER_CURRENT
+                                )
+                            }
+                        }
+                        putSecureBool(context, "mist_switch_thumb_icon_enabled", enabled)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = switchThumbIconEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        val presetIds = listOf("customos", "star", "bolt", "heart")
+                        val presetLabels = if (isEs) {
+                            listOf("CustomOS", "Estrella", "Rayo", "Corazón")
+                        } else {
+                            listOf("CustomOS", "Star", "Bolt", "Heart")
+                        }
+                        val activePresetIdx = presetIds.indexOfFirst {
+                            switchThumbIconPath.endsWith("preset_$it.png")
+                        }.coerceAtLeast(0)
+                        SegmentedRow(
+                            icon = Icons.Rounded.Palette,
+                            title = if (isEs) "Estilo de icono" else "Thumb icon preset",
+                            options = presetLabels,
+                            selectedIndex = activePresetIdx,
+                            onSelect = { idx ->
+                                val saved = savePresetSwitchThumb(context, presetIds[idx])
+                                if (saved != null) {
+                                    switchThumbIconPath = saved
+                                    Settings.Secure.putStringForUser(
+                                        context.contentResolver,
+                                        "mist_switch_thumb_icon_path",
+                                        saved,
+                                        UserHandle.USER_CURRENT
+                                    )
+                                }
+                            }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.PhotoLibrary,
+                            title = if (isEs) "Elegir imagen personalizada" else "Pick custom image",
+                            summary = if (isEs) "Importar un PNG o icono propio desde la galería"
+                            else "Import your own PNG or icon from storage",
+                            onClick = { switchThumbPicker.launch(arrayOf("image/*")) }
+                        )
+                    }
+                }
                 SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Palette,
@@ -4756,6 +4854,97 @@ private fun StatusBarIconTunerDialog(
             }
         }
     )
+}
+
+private fun savePresetSwitchThumb(context: Context, presetId: String): String? {
+    return runCatching {
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), "CustomOS/SwitchThumbIcon")
+        if (!dir.exists()) dir.mkdirs()
+        val out = File(dir, "preset_$presetId.png")
+        val size = 128
+        val bmp = android.graphics.Bitmap.createBitmap(size, size, android.graphics.Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        when (presetId) {
+            "customos" -> {
+                val d = context.getDrawable(R.drawable.ic_settings_custom_expressive)?.mutate()
+                d?.setTint(android.graphics.Color.WHITE)
+                d?.setBounds(16, 16, size - 16, size - 16)
+                d?.draw(canvas)
+            }
+            "star" -> {
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val path = android.graphics.Path()
+                val cx = size / 2f
+                val cy = size / 2f
+                for (i in 0 until 10) {
+                    val r = if (i % 2 == 0) 48f else 22f
+                    val a = Math.toRadians(i * 36.0 - 90.0)
+                    val x = cx + (r * kotlin.math.cos(a)).toFloat()
+                    val y = cy + (r * kotlin.math.sin(a)).toFloat()
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close()
+                canvas.drawPath(path, p)
+            }
+            "bolt" -> {
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val path = android.graphics.Path().apply {
+                    moveTo(74f, 14f)
+                    lineTo(30f, 70f)
+                    lineTo(60f, 70f)
+                    lineTo(52f, 114f)
+                    lineTo(98f, 56f)
+                    lineTo(68f, 56f)
+                    close()
+                }
+                canvas.drawPath(path, p)
+            }
+            else -> {
+                val p = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                    color = android.graphics.Color.WHITE
+                    style = android.graphics.Paint.Style.FILL
+                }
+                val path = android.graphics.Path().apply {
+                    moveTo(64f, 106f)
+                    cubicTo(20f, 74f, 14f, 44f, 34f, 28f)
+                    cubicTo(48f, 18f, 60f, 28f, 64f, 38f)
+                    cubicTo(68f, 28f, 80f, 18f, 94f, 28f)
+                    cubicTo(114f, 44f, 108f, 74f, 64f, 106f)
+                    close()
+                }
+                canvas.drawPath(path, p)
+            }
+        }
+        java.io.FileOutputStream(out).use { fos ->
+            bmp.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fos)
+        }
+        bmp.recycle()
+        out.absolutePath
+    }.getOrNull()
+}
+
+private fun saveCustomSwitchThumbUri(context: Context, uri: Uri): String? {
+    return runCatching {
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), "CustomOS/SwitchThumbIcon")
+        if (!dir.exists()) dir.mkdirs()
+        val out = File(dir, "custom_${System.currentTimeMillis()}.png")
+        val raw = context.contentResolver.openInputStream(uri)?.use {
+            android.graphics.BitmapFactory.decodeStream(it)
+        } ?: return null
+        val scaled = android.graphics.Bitmap.createScaledBitmap(raw, 128, 128, true)
+        java.io.FileOutputStream(out).use { fos ->
+            scaled.compress(android.graphics.Bitmap.CompressFormat.PNG, 100, fos)
+        }
+        if (scaled !== raw) scaled.recycle()
+        raw.recycle()
+        out.absolutePath
+    }.getOrNull()
 }
 
 private fun getSecureBool(context: Context, key: String, default: Boolean): Boolean =
