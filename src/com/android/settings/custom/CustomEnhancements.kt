@@ -485,6 +485,7 @@ private fun CustomEnhancementsScreen(
 
     var dynamicBarEnabled by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_enabled", true)) }
     var dynamicBarKeyguard by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_keyguard_enabled", false)) }
+    var dynamicBarHaptics by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_haptics", true)) }
 
     var batteryPercent by remember { mutableStateOf(getSystemInt(context, "status_bar_show_battery_percent", 0).toString()) }
     var fpIcon by remember { mutableStateOf(getSystemString(context, "custom_fp_icon", "0")) }
@@ -2085,6 +2086,18 @@ private fun CustomEnhancementsScreen(
                             onCheckedChange = {
                                 dynamicBarKeyguard = it
                                 putSecureBool(context, "ax_dynamic_bar_keyguard_enabled", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Vibration,
+                            title = if (isEs) "Respuesta háptica de Isla Dinámica" else "Dynamic Bar haptics",
+                            summary = if (isEs) "Vibración sutil al pulsar la píldora y los botones del panel expandido"
+                            else "Subtle haptic tick when tapping the chip or expanded panel buttons",
+                            checked = dynamicBarHaptics,
+                            onCheckedChange = {
+                                dynamicBarHaptics = it
+                                putSecureBool(context, "ax_dynamic_bar_haptics", it)
                             }
                         )
                         SectionDivider()
