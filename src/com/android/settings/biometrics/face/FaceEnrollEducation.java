@@ -363,7 +363,10 @@ public class FaceEnrollEducation extends BiometricEnrollBase {
         intent.putExtra(EXTRA_FROM_SETTINGS_SUMMARY, mFromSettingsSummary);
         BiometricUtils.copyMultiBiometricExtras(getIntent(), intent);
         final String flattenedString = getString(R.string.config_face_enroll);
-        if (!TextUtils.isEmpty(flattenedString)) {
+        final boolean useSenseEnroll = !TextUtils.isEmpty(flattenedString)
+                && (!flattenedString.startsWith("co.aospa.sense/")
+                        || android.os.SystemProperties.getBoolean("ro.face.sense_service", false));
+        if (useSenseEnroll) {
             ComponentName componentName = ComponentName.unflattenFromString(flattenedString);
             intent.setComponent(componentName);
         } else {
