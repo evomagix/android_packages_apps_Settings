@@ -49,4 +49,6 @@
     <string name="elixir_home_search_hint">Buscar tema oscuro, fuentes, privacidad…</string>
     <string name="custom_elixir_pastel_warm_title">Tonos pastel de Project Elixir</string>
     <string name="custom_elixir_pastel_warm_summary">Aplica la paleta pastel cálida crema/ámbar en Ajustes (desactivado usa Monet pastel dinámico)</string>
+    <string name="custom_media_frosted_glass_title">Reproductor multimedia Frosted Glass</string>
+    <string name="custom_media_frosted_glass_summary">Aplica desenfoque cristal esmerilado y brillo translúcido a la carátula en bloqueo y Panel Rápido</string>
 </resources>

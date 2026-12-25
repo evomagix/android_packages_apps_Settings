@@ -411,6 +411,7 @@ private fun CustomEnhancementsScreen(
     var privacyLoc by remember { mutableStateOf(getSecureBool(context, "enable_location_privacy_indicator", true)) }
     var privacyProj by remember { mutableStateOf(getSecureBool(context, "enable_projection_privacy_indicator", true)) }
     var mediaTurbulence by remember { mutableStateOf(getSecureBool(context, "custom_media_turbulence", true)) }
+    var mediaFrostedGlass by remember { mutableStateOf(getSystemBool(context, "custom_media_frosted_glass", true)) }
     var volumeTimeoutMs by remember { mutableIntStateOf(getSecureInt(context, Settings.Secure.VOLUME_DIALOG_DISMISS_TIMEOUT, 3000)) }
     var adaptivePlayback by remember { mutableStateOf(getSecureBool(context, "custom_adaptive_playback_enabled", false)) }
     var adaptivePlaybackTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_adaptive_playback_timeout_sec", 30)) }
@@ -1263,6 +1264,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         mediaTurbulence = it
                         putSecureBool(context, "custom_media_turbulence", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_media_frosted_glass_title),
+                    summary = stringResource(R.string.custom_media_frosted_glass_summary),
+                    checked = mediaFrostedGlass,
+                    onCheckedChange = {
+                        mediaFrostedGlass = it
+                        putSystemBool(context, "custom_media_frosted_glass", it)
                     }
                 )
                 SectionDivider()

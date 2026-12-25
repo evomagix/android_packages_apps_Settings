@@ -25,6 +25,7 @@ import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
 import android.text.TextUtils;
@@ -76,6 +77,7 @@ public class EntityHeaderController {
     // Required for hearing aid devices.
     private CharSequence mSecondSummary;
     private String mPackageName;
+    private String mPackageNameReal;
     private Intent mAppNotifPrefIntent;
     @UserIdInt
     private int mUid = UserHandle.USER_NULL;
@@ -134,6 +136,9 @@ public class EntityHeaderController {
      */
     public EntityHeaderController setIcon(ApplicationsState.AppEntry appEntry) {
         mIcon = Utils.getBadgedIcon(mAppContext, appEntry.info);
+        if (appEntry.info != null) {
+            mPackageNameReal = appEntry.info.packageName;
+        }
         return this;
     }
 
@@ -233,6 +238,21 @@ public class EntityHeaderController {
         if (iconView != null) {
             iconView.setImageDrawable(mIcon);
             iconView.setContentDescription(mIconContentDescription);
+            final String launchPkg = mPackageNameReal != null ? mPackageNameReal : mPackageName;
+            if (!TextUtils.isEmpty(launchPkg) && !Utils.OS_PKG.equals(launchPkg)) {
+                iconView.setOnClickListener(v -> {
+                    PackageManager pm = v.getContext().getPackageManager();
+                    Intent intent = pm.getLaunchIntentForPackage(launchPkg);
+                    if (intent == null) {
+                        return;
+                    }
+                    try {
+                        v.getContext().startActivity(intent);
+                    } catch (Exception e) {
+                        Log.w(TAG, "Unable to launch app from entity header icon: " + launchPkg, e);
+                    }
+                });
+            }
         }
         setText(R.id.entity_header_title, mLabel);
         setText(R.id.entity_header_summary, mSummary);

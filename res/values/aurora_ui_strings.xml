@@ -49,4 +49,6 @@
     <string name="elixir_home_search_hint">Search dark mode, fonts, privacy…</string>
     <string name="custom_elixir_pastel_warm_title">Project Elixir pastel tones</string>
     <string name="custom_elixir_pastel_warm_summary">Use warm cream &amp; amber pastel palette across Settings (off uses dynamic Monet pastel)</string>
+    <string name="custom_media_frosted_glass_title">Frosted Glass media player</string>
+    <string name="custom_media_frosted_glass_summary">Apply frosted glass blur and translucent glow to lockscreen and QS media artwork</string>
 </resources>
