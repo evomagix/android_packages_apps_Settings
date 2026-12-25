@@ -163,6 +163,7 @@ import com.android.settings.core.SubSettingLauncher
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import com.mist.freeflow.ElixirPastelPalette
 import com.mist.freeflow.FreeFlowStyle
+import com.mist.freeflow.VividSettingsIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -309,11 +310,14 @@ private fun CustomEnhancementsScreen(
     var freeFlowSearchExpanded by remember { mutableStateOf(false) }
     var settingsHomeStyle by remember {
         mutableIntStateOf(
-            getSystemInt(context, FreeFlowStyle.SETTING_KEY, FreeFlowStyle.STYLE_FREEFLOW).coerceIn(0, 2)
+            getSystemInt(context, FreeFlowStyle.SETTING_KEY, FreeFlowStyle.STYLE_FREEFLOW).coerceIn(0, 3)
         )
     }
     var elixirPastelWarm by remember {
         mutableStateOf(getSystemBool(context, ElixirPastelPalette.SETTING_PASTEL_WARM, true))
+    }
+    var vividSettingsIcons by remember {
+        mutableStateOf(getSystemBool(context, VividSettingsIcons.SETTING_KEY, false))
     }
     var customEnhancementsStyle by remember {
         mutableIntStateOf(
@@ -2104,7 +2108,8 @@ private fun CustomEnhancementsScreen(
                     options = listOf(
                         stringResource(R.string.custom_settings_home_style_classic),
                         stringResource(R.string.custom_settings_home_style_freeflow),
-                        stringResource(R.string.custom_settings_home_style_elixir)
+                        stringResource(R.string.custom_settings_home_style_elixir),
+                        stringResource(R.string.custom_settings_home_style_customos)
                     ),
                     selectedIndex = settingsHomeStyle,
                     onSelect = { idx ->
@@ -2121,6 +2126,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         elixirPastelWarm = it
                         putSystemBool(context, ElixirPastelPalette.SETTING_PASTEL_WARM, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_settings_vivid_icons_title),
+                    summary = stringResource(R.string.custom_settings_vivid_icons_summary),
+                    checked = vividSettingsIcons,
+                    onCheckedChange = {
+                        vividSettingsIcons = it
+                        putSystemBool(context, VividSettingsIcons.SETTING_KEY, it)
                     }
                 )
                 SectionDivider()

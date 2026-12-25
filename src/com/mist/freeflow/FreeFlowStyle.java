@@ -20,6 +20,7 @@ public final class FreeFlowStyle {
     public static final int STYLE_TABS = 0;
     public static final int STYLE_FREEFLOW = 1;
     public static final int STYLE_ELIXIR = 2;
+    public static final int STYLE_CUSTOMOS = 3;
 
     public static final String MISTIFY_ACTIVITY = "com.mist.freeflow.FreeFlowMistifyActivity";
 

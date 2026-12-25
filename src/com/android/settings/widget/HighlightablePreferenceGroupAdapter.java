@@ -49,6 +49,7 @@ import androidx.recyclerview.widget.RecyclerView.ViewHolder;
 
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
+import com.mist.freeflow.VividSettingsIcons;
 import com.android.settings.accessibility.AccessibilityUtil;
 import com.android.settingslib.widget.Expandable;
 import com.android.settingslib.widget.SettingsPreferenceGroupAdapter;
@@ -140,6 +141,7 @@ public class HighlightablePreferenceGroupAdapter extends SettingsPreferenceGroup
     @Override
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
+        VividSettingsIcons.apply(holder, getItem(position), position);
         updateBackground(holder, position);
     }
 

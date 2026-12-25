@@ -34,6 +34,11 @@
 
     <!-- Inicio de Ajustes Elixir Pastel -->
     <string name="custom_settings_home_style_elixir">Elixir Pastel</string>
+    <string name="custom_settings_home_style_customos">CustomOS</string>
+    <string name="customos_home_hero_kicker">Personalizar</string>
+    <string name="customos_home_hero_sub">Temas, fuentes, iconos y más</string>
+    <string name="custom_settings_vivid_icons_title">Iconos circulares de colores en Ajustes</string>
+    <string name="custom_settings_vivid_icons_summary">Muestra iconos circulares vibrantes con símbolo blanco en todas las pantallas de Ajustes</string>
     <string name="elixir_home_welcome">¡Bienvenido a CustomOS!</string>
     <string name="elixir_home_custom_title">Custom Settings</string>
     <string name="elixir_home_custom_tagline">Personaliza tu experiencia</string>
