@@ -35,6 +35,10 @@ import android.os.storage.VolumeInfo;
 import android.util.DataUnit;
 import android.util.Log;
 import android.util.SparseArray;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.annotation.Nullable;
@@ -60,6 +64,8 @@ import com.android.settingslib.core.AbstractPreferenceController;
 import com.android.settingslib.core.instrumentation.MetricsFeatureProvider;
 import com.android.settingslib.deviceinfo.StorageMeasurement;
 import com.android.settingslib.deviceinfo.StorageVolumeProvider;
+import com.android.settingslib.widget.LayoutPreference;
+import com.mist.freeflow.ElixirPastelPalette;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -420,6 +426,7 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
     @Override
     public void displayPreference(PreferenceScreen screen) {
         mScreen = screen;
+        mBreakdownPreference = screen.findPreference("storage_category_breakdown");
         mPublicStoragePreference = screen.findPreference(PUBLIC_STORAGE_KEY);
         mImagesPreference = screen.findPreference(IMAGES_KEY);
         mVideosPreference = screen.findPreference(VIDEOS_KEY);
@@ -478,6 +485,130 @@ public class StorageItemPreferenceController extends AbstractPreferenceControlle
 
         if (isValidPrivateVolume()) {
             setPrivateStorageCategoryPreferencesVisibility(true);
+            bindCategoryBreakdownCard(storageCache);
+        }
+    }
+
+    @Nullable private LayoutPreference mBreakdownPreference;
+
+    private void bindCategoryBreakdownCard(StorageCacheHelper.StorageCache cache) {
+        if (mBreakdownPreference == null || cache == null) return;
+        final ElixirPastelPalette p = ElixirPastelPalette.from(mContext);
+        final float r28 = ElixirPastelPalette.dpf(mContext, 28f);
+        final float rFull = ElixirPastelPalette.dpf(mContext, 99f);
+
+        View card = mBreakdownPreference.findViewById(R.id.storage_breakdown_card);
+        if (card != null) {
+            card.setBackground(ElixirPastelPalette.roundedRect(p.card, r28));
+        }
+        TextView titleView = mBreakdownPreference.findViewById(R.id.storage_breakdown_title);
+        if (titleView != null) {
+            titleView.setTextColor(p.textPrimary);
+        }
+
+        final long totalRef = Math.max(1L, mTotalSize > 0 ? mTotalSize : mUsedBytes);
+        final long sumUsed = cache.allAppsExceptGamesSize + cache.gamesSize + cache.imagesSize
+                + cache.videosSize + cache.audioSize + cache.documentsSize + cache.otherSize
+                + cache.trashSize + cache.systemSize;
+
+        TextView totalPill = mBreakdownPreference.findViewById(R.id.storage_breakdown_total_pill);
+        if (totalPill != null) {
+            totalPill.setText(StorageUtils.getStorageSizeLabel(mContext,
+                    mUsedBytes > 0 ? mUsedBytes : sumUsed));
+            totalPill.setTextColor(p.pillText);
+            totalPill.setBackground(ElixirPastelPalette.roundedRect(p.pill, rFull));
+        }
+
+        final int[] palette = new int[] {
+                p.accent,
+                ElixirPastelPalette.blend(p.accent, 0xFFD2A45A, 0.45f),
+                ElixirPastelPalette.blend(p.accent, 0xFFBC7B5A, 0.55f),
+                ElixirPastelPalette.blend(p.accent, 0xFFD99A84, 0.55f),
+                ElixirPastelPalette.blend(p.accent, 0xFF8B7968, 0.55f),
+                ElixirPastelPalette.blend(p.accent, 0xFF7B8E7E, 0.55f),
+                ElixirPastelPalette.blend(p.accent, 0xFF9C9187, 0.65f),
+                p.textSecondary
+        };
+
+        final Object[][] entries = new Object[][] {
+                { mContext.getString(R.string.storage_apps), cache.allAppsExceptGamesSize, mAppsPreference },
+                { mContext.getString(R.string.storage_games), cache.gamesSize, mGamesPreference },
+                { mContext.getString(R.string.storage_images), cache.imagesSize, mImagesPreference },
+                { mContext.getString(R.string.storage_videos), cache.videosSize, mVideosPreference },
+                { mContext.getString(R.string.storage_audio), cache.audioSize, mAudioPreference },
+                { mContext.getString(R.string.storage_documents), cache.documentsSize, mDocumentsPreference },
+                { mContext.getString(R.string.storage_other), cache.otherSize + cache.trashSize, mOtherPreference },
+                { mContext.getString(R.string.storage_os_name, Build.VERSION.RELEASE_OR_PREVIEW_DISPLAY),
+                        cache.systemSize, mSystemPreference },
+        };
+
+        List<StorageStackedBarView.Segment> segments = new ArrayList<>();
+        LinearLayout rows = mBreakdownPreference.findViewById(R.id.storage_breakdown_rows);
+        if (rows != null) {
+            rows.removeAllViews();
+            int dotSize = ElixirPastelPalette.dp(mContext, 9f);
+            int rowPadV = ElixirPastelPalette.dp(mContext, 10f);
+            for (int i = 0; i < entries.length; i++) {
+                String label = (String) entries[i][0];
+                long bytes = (Long) entries[i][1];
+                Preference targetPref = (Preference) entries[i][2];
+                int dotColor = palette[i % palette.length];
+                if (bytes > 0) {
+                    segments.add(new StorageStackedBarView.Segment((float) bytes, dotColor));
+                }
+
+                LinearLayout row = new LinearLayout(mContext);
+                row.setOrientation(LinearLayout.HORIZONTAL);
+                row.setGravity(Gravity.CENTER_VERTICAL);
+                row.setPadding(0, rowPadV, 0, rowPadV);
+                if (targetPref != null) {
+                    row.setClickable(true);
+                    row.setFocusable(true);
+                    row.setOnClickListener(v -> handlePreferenceTreeClick(targetPref));
+                }
+
+                View dot = new View(mContext);
+                LinearLayout.LayoutParams dotLp = new LinearLayout.LayoutParams(dotSize, dotSize);
+                dotLp.setMarginEnd(ElixirPastelPalette.dp(mContext, 10f));
+                dot.setLayoutParams(dotLp);
+                dot.setBackground(ElixirPastelPalette.roundedRect(dotColor, rFull));
+                row.addView(dot);
+
+                TextView nameTv = new TextView(mContext);
+                LinearLayout.LayoutParams nameLp = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                nameTv.setLayoutParams(nameLp);
+                nameTv.setText(label);
+                nameTv.setTextSize(15f);
+                nameTv.setTextColor(p.textPrimary);
+                nameTv.setMaxLines(1);
+                row.addView(nameTv);
+
+                TextView sizeTv = new TextView(mContext);
+                sizeTv.setText(StorageUtils.getStorageSizeLabel(mContext, bytes));
+                sizeTv.setTextSize(14f);
+                sizeTv.setTextColor(p.textPrimary);
+                sizeTv.setPadding(ElixirPastelPalette.dp(mContext, 8f), 0,
+                        ElixirPastelPalette.dp(mContext, 10f), 0);
+                row.addView(sizeTv);
+
+                double pct = (bytes * 100.0) / totalRef;
+                String pctStr = bytes <= 0 ? "0%" : (pct < 1.0 ? "<1%" : Math.round(pct) + "%");
+                TextView pctTv = new TextView(mContext);
+                pctTv.setText(pctStr);
+                pctTv.setTextSize(13f);
+                pctTv.setTextColor(p.textSecondary);
+                pctTv.setMinWidth(ElixirPastelPalette.dp(mContext, 34f));
+                pctTv.setGravity(Gravity.END);
+                row.addView(pctTv);
+
+                rows.addView(row);
+            }
+        }
+
+        StorageStackedBarView bar = mBreakdownPreference.findViewById(R.id.storage_stacked_bar);
+        if (bar != null) {
+            bar.setSegments(segments);
         }
     }
 

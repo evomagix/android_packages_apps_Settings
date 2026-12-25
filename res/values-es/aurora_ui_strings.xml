@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Rediseño Hero de Batería -->
+    <string name="battery_hero_full_headline">Completa</string>
+    <string name="battery_hero_full_pill">%1$d%% · Carga completa</string>
+    <string name="battery_hero_charging_pill">%1$d%% · Cargando</string>
+    <string name="battery_hero_discharging_pill">%1$d%% · En batería</string>
+    <string name="battery_hero_ready_to_unplug">Listo para desconectar</string>
+    <string name="battery_hero_since_full">Desde la última carga completa</string>
+    <string name="battery_category_power_saving">Energía y ahorro</string>
+    <string name="battery_category_charging">Carga</string>
+    <string name="battery_category_indicator_info">Indicador e información</string>
+
+    <!-- Rediseño Almacenamiento -->
+    <string name="storage_hero_used_of">usados de %1$s en total</string>
+    <string name="storage_hero_used_dot">Usado: %1$s</string>
+    <string name="storage_hero_free_dot">Libre: %1$s</string>
+    <string name="storage_management_category">Gestión de almacenamiento</string>
+    <string name="storage_category_breakdown">Desglose por categorías</string>
+
+    <!-- Rediseño Sonido y vibración -->
+    <string name="sound_header_intro">Ajusta los canales de volumen, el modo de timbre y la intensidad háptica. Algunos efectos dependen del dispositivo de salida conectado.</string>
+    <string name="sound_ringer_ring">Sonido</string>
+    <string name="sound_ringer_vibrate">Vibrar</string>
+    <string name="sound_ringer_mute">Silencio</string>
+    <string name="sound_volume_channels_category">Canales de volumen</string>
+
+    <!-- Rediseño Pantalla -->
+    <string name="display_theme_card_title">Tema</string>
+    <string name="display_theme_light">Claro</string>
+    <string name="display_theme_dark">Oscuro</string>
+    <string name="display_dark_theme_options">Opciones de tema oscuro</string>
+    <string name="display_brightness_level_label">Nivel de brillo</string>
+
+    <!-- Inicio de Ajustes Elixir Pastel -->
+    <string name="custom_settings_home_style_elixir">Elixir Pastel</string>
+    <string name="elixir_home_welcome">¡Bienvenido a CustomOS!</string>
+    <string name="elixir_home_custom_title">Custom Settings</string>
+    <string name="elixir_home_custom_tagline">Personaliza tu experiencia</string>
+    <string name="elixir_home_search_hint">Buscar tema oscuro, fuentes, privacidad…</string>
+    <string name="custom_elixir_pastel_warm_title">Tonos pastel de Project Elixir</string>
+    <string name="custom_elixir_pastel_warm_summary">Aplica la paleta pastel cálida crema/ámbar en Ajustes (desactivado usa Monet pastel dinámico)</string>
+</resources>

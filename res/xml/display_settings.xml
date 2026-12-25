@@ -21,15 +21,32 @@
     android:title="@string/display_settings"
     settings:keywords="@string/keywords_display">
 
+    <!-- Hero Light / Dark Theme Picker Card -->
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="display_theme_hero"
+        android:layout="@layout/display_theme_hero"
+        android:order="-210"
+        android:selectable="false"
+        settings:searchable="false"
+        settings:controller="com.android.settings.display.DisplayThemeHeroController" />
+
     <PreferenceCategory
         android:key="category_brightness"
         android:title="@string/category_name_brightness"
         android:order="-200">
 
+        <com.android.settingslib.widget.LayoutPreference
+            android:key="display_brightness_inline_card"
+            android:layout="@layout/display_brightness_card"
+            android:selectable="false"
+            settings:searchable="false"
+            settings:controller="com.android.settings.display.DisplayBrightnessCardController" />
+
         <com.android.settingslib.RestrictedPreference
             android:key="@string/preference_key_brightness_level"
             android:title="@string/brightness"
             android:persistent="false"
+            settings:isPreferenceVisible="false"
             settings:keywords="@string/keywords_display_brightness_level"
             settings:useAdminDisabledSummary="true"
             settings:userRestriction="no_config_brightness"/>

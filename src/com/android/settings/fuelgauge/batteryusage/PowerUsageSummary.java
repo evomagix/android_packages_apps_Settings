@@ -38,6 +38,7 @@ import androidx.preference.Preference;
 import com.android.internal.annotations.Initializer;
 import com.android.settings.R;
 import com.android.settings.Utils;
+import com.android.settings.fuelgauge.BatteryHeaderPreferenceController;
 import com.android.settings.fuelgauge.BatteryHeaderTextPreferenceController;
 import com.android.settings.fuelgauge.BatteryInfo;
 import com.android.settings.fuelgauge.BatterySettingsFeatureProvider;
@@ -220,11 +221,15 @@ public class PowerUsageSummary extends PowerUsageBase
     void initPreference() {
         if (!isCatalystEnabled()) {
             mBatteryUsagePreference = findPreference(KEY_BATTERY_USAGE);
-            mBatteryUsagePreference.setVisible(mPowerFeatureProvider.isBatteryUsageEnabled());
+            if (mBatteryUsagePreference != null) {
+                mBatteryUsagePreference.setVisible(mPowerFeatureProvider.isBatteryUsageEnabled());
+            }
         }
 
         mHelpPreference = findPreference(KEY_BATTERY_ERROR);
-        mHelpPreference.setVisible(false);
+        if (mHelpPreference != null) {
+            mHelpPreference.setVisible(false);
+        }
     }
 
     @VisibleForTesting
@@ -242,6 +247,13 @@ public class PowerUsageSummary extends PowerUsageBase
                     mBatteryHeaderTextPreferenceController.updateHeaderPreference(info);
                     mBatteryHeaderTextPreferenceController.updateHeaderByBatteryTips(
                             mBatteryTipPreferenceController.getCurrentBatteryTip(), info);
+                    BatteryHeaderPreferenceController heroCtrl =
+                            use(BatteryHeaderPreferenceController.class);
+                    if (heroCtrl != null && info != null) {
+                        CharSequence label = info.remainingLabel != null
+                                ? info.remainingLabel : info.statusLabel;
+                        heroCtrl.updateHeroSubtitle(label);
+                    }
                     mBatteryInfo = info;
                 },
                 true);
@@ -268,6 +280,6 @@ public class PowerUsageSummary extends PowerUsageBase
 
     @Override
     public @Nullable String getPreferenceScreenBindingKey(@NonNull Context context) {
-        return PowerUsageSummaryScreen.KEY;
+        return null;
     }
 }

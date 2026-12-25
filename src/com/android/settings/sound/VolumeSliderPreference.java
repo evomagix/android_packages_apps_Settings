@@ -22,10 +22,12 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.graphics.drawable.GradientDrawable;
 import android.media.AudioManager;
 import android.text.TextUtils;
 import android.util.AttributeSet;
 import android.view.View;
+import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
 
@@ -36,6 +38,7 @@ import androidx.preference.PreferenceViewHolder;
 import com.android.internal.jank.InteractionJankMonitor;
 import com.android.settings.R;
 import com.android.settingslib.RestrictedSliderPreference;
+import com.mist.freeflow.ElixirPastelPalette;
 
 import com.google.android.material.slider.Slider;
 
@@ -69,6 +72,9 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
     private ImageView mIconView;
     private TextView mSuppressionTextView;
     private TextView mTitle;
+    private View mPillTrack;
+    private View mPillFill;
+    private TextView mPercentBadge;
     private String mSuppressionText;
     private boolean mMuted;
     private boolean mZenMuted;
@@ -172,9 +178,50 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
         mIconView = (ImageView) view.findViewById(com.android.internal.R.id.icon);
         mSuppressionTextView = (TextView) view.findViewById(R.id.suppression_text);
         mTitle = (TextView) view.findViewById(com.android.internal.R.id.title);
+        mPillTrack = view.findViewById(R.id.volume_pill_track);
+        mPillFill = view.findViewById(R.id.volume_pill_fill);
+        mPercentBadge = (TextView) view.findViewById(R.id.volume_percent_badge);
         getSlider().setTickInactiveTintList(getSlider().getTickActiveTintList());
         setSliderStateDescription(formatStateDescription(getValue()));
         onBindViewHolder();
+        updatePillVisuals(getValue());
+    }
+
+    private void updatePillVisuals(int progress) {
+        if (mPillTrack == null || mPillFill == null || mPercentBadge == null) return;
+        final ElixirPastelPalette p = ElixirPastelPalette.from(getContext());
+        final float rFull = ElixirPastelPalette.dpf(getContext(), 99f);
+
+        GradientDrawable trackBg = ElixirPastelPalette.roundedRect(p.cardSubtle, rFull);
+        trackBg.setStroke(ElixirPastelPalette.dp(getContext(), 1.5f), p.pill);
+        mPillTrack.setBackground(trackBg);
+        mPillFill.setBackground(ElixirPastelPalette.roundedRect(p.pill, rFull));
+
+        if (mIconView != null) mIconView.setColorFilter(p.accent);
+        if (mTitle != null) mTitle.setTextColor(p.textPrimary);
+
+        mPercentBadge.setBackground(ElixirPastelPalette.roundedRect(p.card, rFull));
+        mPercentBadge.setTextColor(p.textPrimary);
+
+        final int min = getMin();
+        final int max = Math.max(min + 1, getMax());
+        final float frac = Math.max(0f, Math.min(1f, (progress - min) / (float) (max - min)));
+        final int pct = Math.round(frac * 100f);
+        mPercentBadge.setText(pct + "%");
+
+        final Runnable sizeFill = () -> {
+            int w = mPillTrack.getWidth();
+            if (w > 0) {
+                ViewGroup.LayoutParams lp = mPillFill.getLayoutParams();
+                lp.width = Math.round(w * frac);
+                mPillFill.setLayoutParams(lp);
+            }
+        };
+        if (mPillTrack.getWidth() > 0) {
+            sizeFill.run();
+        } else {
+            mPillTrack.post(sizeFill);
+        }
     }
 
     protected void onBindViewHolder() {
@@ -212,6 +259,7 @@ public class VolumeSliderPreference extends RestrictedSliderPreference {
                     mCallback.onStreamValueChanged(mStream, progress);
                 }
                 setSliderStateDescription(formatStateDescription(progress));
+                updatePillVisuals(progress);
             }
 
             @Override

@@ -314,6 +314,6 @@ public class SoundSettings extends DashboardFragment implements OnActivityResult
 
     @Override
     public @Nullable String getPreferenceScreenBindingKey(@NonNull Context context) {
-        return SoundScreen.KEY;
+        return null;
     }
 }

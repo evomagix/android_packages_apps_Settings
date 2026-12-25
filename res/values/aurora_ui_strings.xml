@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Battery Hero Redesign -->
+    <string name="battery_hero_full_headline">Full</string>
+    <string name="battery_hero_full_pill">%1$d%% · Fully charged</string>
+    <string name="battery_hero_charging_pill">%1$d%% · Charging</string>
+    <string name="battery_hero_discharging_pill">%1$d%% · On battery</string>
+    <string name="battery_hero_ready_to_unplug">Ready to unplug</string>
+    <string name="battery_hero_since_full">Since last full charge</string>
+    <string name="battery_category_power_saving">Power &amp; saving</string>
+    <string name="battery_category_charging">Charging</string>
+    <string name="battery_category_indicator_info">Indicator &amp; info</string>
+
+    <!-- Storage Expressive Redesign -->
+    <string name="storage_hero_used_of">used of %1$s total</string>
+    <string name="storage_hero_used_dot">Used: %1$s</string>
+    <string name="storage_hero_free_dot">Free: %1$s</string>
+    <string name="storage_management_category">Storage management</string>
+    <string name="storage_category_breakdown">Category breakdown</string>
+
+    <!-- Sound & Vibration Expressive Redesign -->
+    <string name="sound_header_intro">Adjust volume channels, ringer mode, and haptic feedback intensity. Some audio effects depend on connected output devices.</string>
+    <string name="sound_ringer_ring">Ring</string>
+    <string name="sound_ringer_vibrate">Vibrate</string>
+    <string name="sound_ringer_mute">Mute</string>
+    <string name="sound_volume_channels_category">Volume channels</string>
+
+    <!-- Display Expressive Redesign -->
+    <string name="display_theme_card_title">Theme</string>
+    <string name="display_theme_light">Light</string>
+    <string name="display_theme_dark">Dark</string>
+    <string name="display_dark_theme_options">Dark theme options</string>
+    <string name="display_brightness_level_label">Brightness level</string>
+
+    <!-- Elixir Pastel Settings Home -->
+    <string name="custom_settings_home_style_elixir">Elixir Pastel</string>
+    <string name="elixir_home_welcome">Welcome back!</string>
+    <string name="elixir_home_custom_title">Custom Settings</string>
+    <string name="elixir_home_custom_tagline">Crafted for your style</string>
+    <string name="elixir_home_search_hint">Search dark mode, fonts, privacy…</string>
+    <string name="custom_elixir_pastel_warm_title">Project Elixir pastel tones</string>
+    <string name="custom_elixir_pastel_warm_summary">Use warm cream &amp; amber pastel palette across Settings (off uses dynamic Monet pastel)</string>
+</resources>

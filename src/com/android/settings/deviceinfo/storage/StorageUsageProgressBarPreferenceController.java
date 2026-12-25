@@ -20,6 +20,9 @@ import android.app.usage.StorageStatsManager;
 import android.content.Context;
 import android.os.UserHandle;
 import android.util.Log;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
 
 import androidx.annotation.VisibleForTesting;
 import androidx.preference.Preference;
@@ -28,13 +31,14 @@ import androidx.preference.PreferenceScreen;
 import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
 import com.android.settingslib.utils.ThreadUtils;
-import com.android.settingslib.widget.UsageProgressBarPreference;
+import com.android.settingslib.widget.LayoutPreference;
+import com.mist.freeflow.ElixirPastelPalette;
 
 import java.io.File;
 import java.io.IOException;
 
 /**
- * Shows storage summary and progress.
+ * Shows Expressive Hero storage summary card and progress bar.
  */
 public class StorageUsageProgressBarPreferenceController extends BasePreferenceController {
 
@@ -45,7 +49,7 @@ public class StorageUsageProgressBarPreferenceController extends BasePreferenceC
     long mUsedBytes;
     @VisibleForTesting
     long mTotalBytes;
-    private UsageProgressBarPreference mUsageProgressBarPreference;
+    private LayoutPreference mHeroPreference;
     private StorageEntry mStorageEntry;
     boolean mIsUpdateStateFromSelectedStorageEntry;
     private StorageCacheHelper mStorageCacheHelper;
@@ -70,19 +74,20 @@ public class StorageUsageProgressBarPreferenceController extends BasePreferenceC
 
     @Override
     public void displayPreference(PreferenceScreen screen) {
-        mUsageProgressBarPreference = screen.findPreference(getPreferenceKey());
+        mHeroPreference = screen.findPreference(getPreferenceKey());
+        if (mHeroPreference != null) {
+            bindHeroCard();
+        }
     }
 
     private void getStorageStatsAndUpdateUi() {
-        // Use cached data for both total size and used size.
         if (mStorageEntry != null && mStorageEntry.isMounted() && mStorageEntry.isPrivate()) {
             StorageCacheHelper.StorageCache cachedData = mStorageCacheHelper.retrieveCachedSize();
             mTotalBytes = cachedData.totalSize;
             mUsedBytes = cachedData.totalUsedSize;
             mIsUpdateStateFromSelectedStorageEntry = true;
-            updateState(mUsageProgressBarPreference);
+            updateState(mHeroPreference);
         }
-        // Get the latest data from StorageStatsManager.
         ThreadUtils.postOnBackgroundThread(() -> {
             try {
                 if (mStorageEntry == null || !mStorageEntry.isMounted()) {
@@ -90,7 +95,6 @@ public class StorageUsageProgressBarPreferenceController extends BasePreferenceC
                 }
 
                 if (mStorageEntry.isPrivate()) {
-                    // StorageStatsManager can only query private storages.
                     mTotalBytes = mStorageStatsManager.getTotalBytes(mStorageEntry.getFsUuid());
                     mUsedBytes = mTotalBytes
                             - mStorageStatsManager.getFreeBytes(mStorageEntry.getFsUuid());
@@ -104,30 +108,99 @@ public class StorageUsageProgressBarPreferenceController extends BasePreferenceC
                     mUsedBytes = mTotalBytes - rootFile.getFreeSpace();
                 }
             } catch (IOException e) {
-                // The storage device isn't present.
                 mTotalBytes = 0;
                 mUsedBytes = 0;
             }
 
-            if (mUsageProgressBarPreference == null) {
+            if (mHeroPreference == null) {
                 return;
             }
             mIsUpdateStateFromSelectedStorageEntry = true;
-            ThreadUtils.postOnMainThread(() -> updateState(mUsageProgressBarPreference));
+            ThreadUtils.postOnMainThread(() -> updateState(mHeroPreference));
         });
     }
 
     @Override
     public void updateState(Preference preference) {
         if (!mIsUpdateStateFromSelectedStorageEntry) {
-            // Returns here to avoid jank by unnecessary UI update.
             return;
         }
         mIsUpdateStateFromSelectedStorageEntry = false;
-        mUsageProgressBarPreference.setUsageSummary(StorageUtils.getStorageSummary(
-                mContext, R.string.storage_usage_summary, mUsedBytes));
-        mUsageProgressBarPreference.setTotalSummary(StorageUtils.getStorageSummary(
-                mContext, R.string.storage_total_summary, mTotalBytes));
-        mUsageProgressBarPreference.setPercent(mUsedBytes, mTotalBytes);
+        bindHeroCard();
+    }
+
+    private void bindHeroCard() {
+        if (mHeroPreference == null) return;
+
+        final ElixirPastelPalette p = ElixirPastelPalette.from(mContext);
+        final float r28 = ElixirPastelPalette.dpf(mContext, 28f);
+        final float rFull = ElixirPastelPalette.dpf(mContext, 99f);
+
+        View card = mHeroPreference.findViewById(R.id.storage_hero_card);
+        if (card != null) {
+            card.setBackground(ElixirPastelPalette.roundedRect(p.card, r28));
+        }
+
+        final long freeBytes = Math.max(0L, mTotalBytes - mUsedBytes);
+        final int percent = mTotalBytes > 0
+                ? (int) Math.max(0, Math.min(100, Math.round((mUsedBytes * 100.0) / mTotalBytes)))
+                : 0;
+        final CharSequence usedRaw = StorageUtils.getStorageSizeLabel(mContext, mUsedBytes);
+        final CharSequence totalRaw = StorageUtils.getStorageSizeLabel(mContext, mTotalBytes);
+        final CharSequence freeRaw = StorageUtils.getStorageSizeLabel(mContext, freeBytes);
+        final String usedText = usedRaw != null ? usedRaw.toString() : "0 B";
+        final String totalText = totalRaw != null ? totalRaw.toString() : "0 B";
+        final String freeText = freeRaw != null ? freeRaw.toString() : "0 B";
+
+        TextView usedBig = mHeroPreference.findViewById(R.id.storage_hero_used_big);
+        if (usedBig != null) {
+            usedBig.setText(usedText);
+            usedBig.setTextColor(p.textPrimary);
+        }
+
+        TextView totalSub = mHeroPreference.findViewById(R.id.storage_hero_total_sub);
+        if (totalSub != null) {
+            totalSub.setText(mContext.getString(R.string.storage_hero_used_of, totalText));
+            totalSub.setTextColor(p.textSecondary);
+        }
+
+        TextView percentPill = mHeroPreference.findViewById(R.id.storage_hero_percent_pill);
+        if (percentPill != null) {
+            percentPill.setText(percent + "%");
+            percentPill.setTextColor(p.pillText);
+            percentPill.setBackground(ElixirPastelPalette.roundedRect(p.pill, rFull));
+        }
+
+        View track = mHeroPreference.findViewById(R.id.storage_hero_bar_track);
+        View fill = mHeroPreference.findViewById(R.id.storage_hero_bar_fill);
+        if (track != null && fill != null) {
+            track.setBackground(ElixirPastelPalette.roundedRect(p.accentTrack, rFull));
+            fill.setBackground(ElixirPastelPalette.roundedRect(p.accent, rFull));
+            track.post(() -> {
+                int w = track.getWidth();
+                if (w > 0) {
+                    ViewGroup.LayoutParams lp = fill.getLayoutParams();
+                    lp.width = Math.max(percent > 0 ? ElixirPastelPalette.dp(mContext, 20f) : 0,
+                            Math.round(w * (percent / 100f)));
+                    fill.setLayoutParams(lp);
+                }
+            });
+        }
+
+        View usedDot = mHeroPreference.findViewById(R.id.storage_hero_used_dot);
+        if (usedDot != null) usedDot.setBackground(ElixirPastelPalette.roundedRect(p.accent, rFull));
+        View freeDot = mHeroPreference.findViewById(R.id.storage_hero_free_dot);
+        if (freeDot != null) freeDot.setBackground(ElixirPastelPalette.roundedRect(p.pill, rFull));
+
+        TextView usedLbl = mHeroPreference.findViewById(R.id.storage_hero_used_label);
+        if (usedLbl != null) {
+            usedLbl.setText(mContext.getString(R.string.storage_hero_used_dot, usedText));
+            usedLbl.setTextColor(p.textSecondary);
+        }
+        TextView freeLbl = mHeroPreference.findViewById(R.id.storage_hero_free_label);
+        if (freeLbl != null) {
+            freeLbl.setText(mContext.getString(R.string.storage_hero_free_dot, freeText));
+            freeLbl.setTextColor(p.textSecondary);
+        }
     }
 }

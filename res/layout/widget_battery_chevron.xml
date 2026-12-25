@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="34dp"
+    android:layout_height="34dp"
+    android:background="@drawable/bg_elixir_chevron_circle">
+
+    <ImageView
+        android:layout_width="18dp"
+        android:layout_height="18dp"
+        android:layout_gravity="center"
+        android:src="@drawable/ic_chevron_right_24dp"
+        android:tint="?android:attr/textColorPrimary"
+        android:importantForAccessibility="no" />
+</FrameLayout>
