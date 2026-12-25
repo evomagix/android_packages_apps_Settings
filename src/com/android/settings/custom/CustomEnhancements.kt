@@ -5,6 +5,7 @@
 
 package com.android.settings.custom
 
+import android.animation.ValueAnimator
 import android.app.settings.SettingsEnums
 import android.content.ComponentName
 import android.content.Context
@@ -33,13 +34,18 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.activity.compose.rememberLauncherForActivityResult
 import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -47,9 +53,11 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -120,6 +128,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -132,26 +141,34 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringArrayResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.android.settings.R
 import com.android.settings.gestures.quicklaunch.QuickLaunchHelper
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.core.SubSettingLauncher
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import com.mist.freeflow.FreeFlowStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.util.Locale
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.sin
 
 class CustomEnhancements : SettingsPreferenceFragment() {
 
@@ -288,12 +305,26 @@ private fun CustomEnhancementsScreen(
     var overlayRefreshTick by remember { mutableIntStateOf(0) }
     var selectedCategory by remember { mutableStateOf<EnhancementCategory?>(null) }
     var searchQuery by remember { mutableStateOf("") }
+    var freeFlowSearchExpanded by remember { mutableStateOf(false) }
+    var settingsHomeStyle by remember {
+        mutableIntStateOf(
+            getSystemInt(context, FreeFlowStyle.SETTING_KEY, FreeFlowStyle.STYLE_FREEFLOW).coerceIn(0, 1)
+        )
+    }
+    var customEnhancementsStyle by remember {
+        mutableIntStateOf(
+            getSystemInt(context, "custom_enhancements_style", 1).coerceIn(0, 1)
+        )
+    }
     val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
     val isDashboardHome = selectedCategory == null && normalizedQuery.isEmpty()
+    val isFreeFlowHub = customEnhancementsStyle == 1
 
-    BackHandler(enabled = selectedCategory != null || searchQuery.isNotEmpty()) {
+    BackHandler(enabled = selectedCategory != null || searchQuery.isNotEmpty() || freeFlowSearchExpanded) {
         if (searchQuery.isNotEmpty()) {
             searchQuery = ""
+        } else if (freeFlowSearchExpanded) {
+            freeFlowSearchExpanded = false
         } else {
             selectedCategory = null
         }
@@ -602,7 +633,7 @@ private fun CustomEnhancementsScreen(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        if (isDashboardHome) {
+        if (isDashboardHome && !isFreeFlowHub) {
             item {
                 val heroBrush = Brush.linearGradient(
                     colors = listOf(
@@ -720,125 +751,237 @@ private fun CustomEnhancementsScreen(
             }
         }
 
-        item {
-            Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                if (selectedCategory != null && normalizedQuery.isEmpty()) {
-                    val activeCat = selectedCategory!!
+        if (isDashboardHome && isFreeFlowHub) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.SpaceBetween,
                         modifier = Modifier.fillMaxWidth()
                     ) {
+                        FilledTonalButton(
+                            onClick = {
+                                Toast.makeText(context, R.string.custom_restart_systemui_toast, Toast.LENGTH_SHORT).show()
+                                context.sendBroadcastAsUser(
+                                    Intent("org.custom.action.RESTART_SYSTEMUI").setPackage("com.android.systemui"),
+                                    UserHandle.SYSTEM
+                                )
+                            },
+                            shape = RoundedCornerShape(20.dp),
+                            contentPadding = PaddingValues(horizontal = 14.dp, vertical = 8.dp),
+                            colors = ButtonDefaults.filledTonalButtonColors(
+                                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                contentColor = MaterialTheme.colorScheme.onSurface
+                            )
+                        ) {
+                            Icon(
+                                imageVector = Icons.Rounded.Refresh,
+                                contentDescription = null,
+                                modifier = Modifier.size(16.dp)
+                            )
+                            Spacer(modifier = Modifier.width(6.dp))
+                            Text(
+                                text = "SystemUI",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold
+                            )
+                        }
                         Box(
                             contentAlignment = Alignment.Center,
                             modifier = Modifier
-                                .size(40.dp)
-                                .clip(RoundedCornerShape(14.dp))
+                                .size(42.dp)
+                                .clip(CircleShape)
                                 .background(MaterialTheme.colorScheme.surfaceContainerHigh)
-                                .clickable { selectedCategory = null }
+                                .clickable {
+                                    freeFlowSearchExpanded = !freeFlowSearchExpanded
+                                    if (!freeFlowSearchExpanded) {
+                                        searchQuery = ""
+                                    }
+                                }
                         ) {
                             Icon(
-                                imageVector = Icons.Rounded.ArrowBack,
-                                contentDescription = null,
+                                imageVector = if (freeFlowSearchExpanded) Icons.Rounded.Close else Icons.Rounded.Search,
+                                contentDescription = stringResource(R.string.ff_search_settings),
                                 tint = MaterialTheme.colorScheme.onSurface,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
-                        Spacer(modifier = Modifier.width(12.dp))
-                        Column(modifier = Modifier.weight(1f)) {
-                            Text(
-                                text = if (isEs) activeCat.labelEs else activeCat.labelEn,
-                                style = MaterialTheme.typography.titleLarge,
-                                fontWeight = FontWeight.Bold,
-                                color = MaterialTheme.colorScheme.onSurface
-                            )
-                            Text(
-                                text = if (isEs) activeCat.descEs else activeCat.descEn,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
-                                overflow = TextOverflow.Ellipsis
-                            )
-                        }
+                    }
+
+                    AnimatedVisibility(
+                        visible = freeFlowSearchExpanded,
+                        enter = expandVertically() + fadeIn(),
+                        exit = shrinkVertically() + fadeOut()
+                    ) {
+                        OutlinedTextField(
+                            value = searchQuery,
+                            onValueChange = { searchQuery = it },
+                            placeholder = {
+                                Text(
+                                    text = if (isEs) "Buscar en CustomOS (reloj, Pulse, gestos, blur…)"
+                                    else "Search CustomOS (clock, Pulse, gestures, blur…)",
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            },
+                            leadingIcon = {
+                                Icon(
+                                    imageVector = Icons.Rounded.Search,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            },
+                            trailingIcon = {
+                                if (searchQuery.isNotEmpty()) {
+                                    IconButton(onClick = { searchQuery = "" }) {
+                                        Icon(
+                                            imageVector = Icons.Rounded.Close,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(18.dp)
+                                        )
+                                    }
+                                }
+                            },
+                            singleLine = true,
+                            shape = RoundedCornerShape(24.dp),
+                            colors = OutlinedTextFieldDefaults.colors(
+                                focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                                focusedBorderColor = MaterialTheme.colorScheme.primary,
+                                unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+                            ),
+                            modifier = Modifier.fillMaxWidth()
+                        )
                     }
                 }
+            }
 
-                OutlinedTextField(
-                    value = searchQuery,
-                    onValueChange = { searchQuery = it },
-                    placeholder = {
-                        Text(
-                            text = if (isEs) "Buscar en CustomOS (reloj, Pulse, gestos, blur…)"
-                            else "Search CustomOS (clock, Pulse, gestures, blur…)",
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = Icons.Rounded.Search,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp)
-                        )
-                    },
-                    trailingIcon = {
-                        if (searchQuery.isNotEmpty()) {
-                            IconButton(onClick = { searchQuery = "" }) {
+            item {
+                FreeFlowHeroCard()
+            }
+        }
+
+        if (!isDashboardHome || !isFreeFlowHub) {
+            item {
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    if (selectedCategory != null && normalizedQuery.isEmpty()) {
+                        val activeCat = selectedCategory!!
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier
+                                    .size(40.dp)
+                                    .clip(RoundedCornerShape(14.dp))
+                                    .background(MaterialTheme.colorScheme.surfaceContainerHigh)
+                                    .clickable { selectedCategory = null }
+                            ) {
                                 Icon(
-                                    imageVector = Icons.Rounded.Close,
+                                    imageVector = Icons.Rounded.ArrowBack,
                                     contentDescription = null,
-                                    modifier = Modifier.size(18.dp)
+                                    tint = MaterialTheme.colorScheme.onSurface,
+                                    modifier = Modifier.size(20.dp)
+                                )
+                            }
+                            Spacer(modifier = Modifier.width(12.dp))
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = if (isEs) activeCat.labelEs else activeCat.labelEn,
+                                    style = MaterialTheme.typography.titleLarge,
+                                    fontWeight = FontWeight.Bold,
+                                    color = MaterialTheme.colorScheme.onSurface
+                                )
+                                Text(
+                                    text = if (isEs) activeCat.descEs else activeCat.descEn,
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    maxLines = 1,
+                                    overflow = TextOverflow.Ellipsis
                                 )
                             }
                         }
-                    },
-                    singleLine = true,
-                    shape = RoundedCornerShape(24.dp),
-                    colors = OutlinedTextFieldDefaults.colors(
-                        focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-                        unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
-                        focusedBorderColor = MaterialTheme.colorScheme.primary,
-                        unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
-                    ),
-                    modifier = Modifier.fillMaxWidth()
-                )
+                    }
 
-                if (selectedCategory != null && normalizedQuery.isEmpty()) {
-                    LazyRow(
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        modifier = Modifier.fillMaxWidth()
-                    ) {
-                        items(EnhancementCategory.entries) { cat ->
-                            val selected = selectedCategory == cat
-                            FilterChip(
-                                selected = selected,
-                                onClick = { selectedCategory = cat },
-                                label = {
-                                    Text(
-                                        text = if (isEs) cat.labelEs else cat.labelEn,
-                                        style = MaterialTheme.typography.labelMedium
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = cat.icon,
-                                        contentDescription = null,
-                                        modifier = Modifier.size(16.dp)
-                                    )
-                                },
-                                shape = RoundedCornerShape(14.dp),
-                                colors = FilterChipDefaults.filterChipColors(
-                                    selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
-                                    selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                                    selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
-                                )
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        placeholder = {
+                            Text(
+                                text = if (isEs) "Buscar en CustomOS (reloj, Pulse, gestos, blur…)"
+                                else "Search CustomOS (clock, Pulse, gestures, blur…)",
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis
                             )
+                        },
+                        leadingIcon = {
+                            Icon(
+                                imageVector = Icons.Rounded.Search,
+                                contentDescription = null,
+                                modifier = Modifier.size(20.dp)
+                            )
+                        },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) {
+                                    Icon(
+                                        imageVector = Icons.Rounded.Close,
+                                        contentDescription = null,
+                                        modifier = Modifier.size(18.dp)
+                                    )
+                                }
+                            }
+                        },
+                        singleLine = true,
+                        shape = RoundedCornerShape(24.dp),
+                        colors = OutlinedTextFieldDefaults.colors(
+                            focusedContainerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            unfocusedContainerColor = MaterialTheme.colorScheme.surfaceContainerLow,
+                            focusedBorderColor = MaterialTheme.colorScheme.primary,
+                            unfocusedBorderColor = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    )
+
+                    if (selectedCategory != null && normalizedQuery.isEmpty()) {
+                        LazyRow(
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth()
+                        ) {
+                            items(EnhancementCategory.entries) { cat ->
+                                val selected = selectedCategory == cat
+                                FilterChip(
+                                    selected = selected,
+                                    onClick = { selectedCategory = cat },
+                                    label = {
+                                        Text(
+                                            text = if (isEs) cat.labelEs else cat.labelEn,
+                                            style = MaterialTheme.typography.labelMedium
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = cat.icon,
+                                            contentDescription = null,
+                                            modifier = Modifier.size(16.dp)
+                                        )
+                                    },
+                                    shape = RoundedCornerShape(14.dp),
+                                    colors = FilterChipDefaults.filterChipColors(
+                                        selectedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                                        selectedLabelColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                                        selectedLeadingIconColor = MaterialTheme.colorScheme.onPrimaryContainer
+                                    )
+                                )
+                            }
                         }
                     }
                 }
             }
         }
 
-        if (isDashboardHome) {
+        if (isDashboardHome && !isFreeFlowHub) {
             val rows = EnhancementCategory.entries.chunked(2)
             rows.forEach { pair ->
                 item {
@@ -857,6 +1000,101 @@ private fun CustomEnhancementsScreen(
                         if (pair.size == 1) {
                             Spacer(modifier = Modifier.weight(1f))
                         }
+                    }
+                }
+            }
+        }
+
+        if (isDashboardHome && isFreeFlowHub) {
+            item {
+                val monetTitle = stringResource(R.string.monet_engine_title)
+                val monetSummary = stringResource(R.string.monet_engine_summary)
+                val openCat: (EnhancementCategory) -> Unit = { cat ->
+                    freeFlowSearchExpanded = false
+                    selectedCategory = cat
+                }
+                val groups = listOf(
+                    listOf(
+                        FreeFlowListItem(
+                            title = monetTitle,
+                            subtitle = monetSummary,
+                            icon = Icons.Rounded.ColorLens,
+                            circleColor = Color(0xFF1A73E8),
+                            onClick = {
+                                onLaunchSubSetting(
+                                    "com.android.settings.custom.MonetSettings",
+                                    R.string.monet_engine_title
+                                )
+                            }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.LOOK.labelEs else EnhancementCategory.LOOK.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.LOOK.descEs else EnhancementCategory.LOOK.descEn,
+                            icon = EnhancementCategory.LOOK.icon,
+                            circleColor = Color(0xFF1A73E8),
+                            onClick = { openCat(EnhancementCategory.LOOK) }
+                        )
+                    ),
+                    listOf(
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.LOCK.labelEs else EnhancementCategory.LOCK.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.LOCK.descEs else EnhancementCategory.LOCK.descEn,
+                            icon = EnhancementCategory.LOCK.icon,
+                            circleColor = Color(0xFFF57C00),
+                            onClick = { openCat(EnhancementCategory.LOCK) }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.STATUS_BAR.labelEs else EnhancementCategory.STATUS_BAR.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.STATUS_BAR.descEs else EnhancementCategory.STATUS_BAR.descEn,
+                            icon = EnhancementCategory.STATUS_BAR.icon,
+                            circleColor = Color(0xFFE91E63),
+                            onClick = { openCat(EnhancementCategory.STATUS_BAR) }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.QS.labelEs else EnhancementCategory.QS.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.QS.descEs else EnhancementCategory.QS.descEn,
+                            icon = EnhancementCategory.QS.icon,
+                            circleColor = Color(0xFFD81B60),
+                            onClick = { openCat(EnhancementCategory.QS) }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.NOTIFICATIONS.labelEs else EnhancementCategory.NOTIFICATIONS.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.NOTIFICATIONS.descEs else EnhancementCategory.NOTIFICATIONS.descEn,
+                            icon = EnhancementCategory.NOTIFICATIONS.icon,
+                            circleColor = Color(0xFFD99A00),
+                            onClick = { openCat(EnhancementCategory.NOTIFICATIONS) }
+                        )
+                    ),
+                    listOf(
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.GESTURES.labelEs else EnhancementCategory.GESTURES.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.GESTURES.descEs else EnhancementCategory.GESTURES.descEn,
+                            icon = EnhancementCategory.GESTURES.icon,
+                            circleColor = Color(0xFF7E57C2),
+                            onClick = { openCat(EnhancementCategory.GESTURES) }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.PRIVACY.labelEs else EnhancementCategory.PRIVACY.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.PRIVACY.descEs else EnhancementCategory.PRIVACY.descEn,
+                            icon = EnhancementCategory.PRIVACY.icon,
+                            circleColor = Color(0xFF2E8B57),
+                            onClick = { openCat(EnhancementCategory.PRIVACY) }
+                        ),
+                        FreeFlowListItem(
+                            title = if (isEs) EnhancementCategory.SYSTEM.labelEs else EnhancementCategory.SYSTEM.labelEn,
+                            subtitle = if (isEs) EnhancementCategory.SYSTEM.descEs else EnhancementCategory.SYSTEM.descEn,
+                            icon = EnhancementCategory.SYSTEM.icon,
+                            circleColor = Color(0xFFE53935),
+                            onClick = { openCat(EnhancementCategory.SYSTEM) }
+                        )
+                    )
+                )
+                Column(
+                    verticalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    groups.forEach { group ->
+                        FreeFlowGroupedSection(items = group)
                     }
                 }
             }
@@ -1778,7 +2016,8 @@ private fun CustomEnhancementsScreen(
 
         if (shouldShowSection(
                 EnhancementCategory.LOOK,
-                "monet", "font", "fuente", "fingerprint", "huella", "look", "aspecto", "tema", "theme", "color", "amoled"
+                "monet", "font", "fuente", "fingerprint", "huella", "look", "aspecto", "tema", "theme", "color", "amoled",
+                "inicio", "home", "estilo", "style", "freeflow", "bento", "clasico", "classic", "mistify", "ajustes", "settings"
             )
         ) {
         item {
@@ -1787,6 +2026,34 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.Palette,
                 tone = SectionTone.TERTIARY
             ) {
+                SegmentedRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_settings_home_style_title),
+                    options = listOf(
+                        stringResource(R.string.custom_settings_home_style_classic),
+                        stringResource(R.string.custom_settings_home_style_freeflow)
+                    ),
+                    selectedIndex = settingsHomeStyle,
+                    onSelect = { idx ->
+                        settingsHomeStyle = idx
+                        putSystemInt(context, FreeFlowStyle.SETTING_KEY, idx)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_enhancements_style_title),
+                    options = listOf(
+                        stringResource(R.string.custom_enhancements_style_bento),
+                        stringResource(R.string.custom_enhancements_style_freeflow)
+                    ),
+                    selectedIndex = customEnhancementsStyle,
+                    onSelect = { idx ->
+                        customEnhancementsStyle = idx
+                        putSystemInt(context, "custom_enhancements_style", idx)
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Palette,
                     title = stringResource(R.string.monet_engine_title),
@@ -3536,6 +3803,190 @@ targetText = cleaned
                 }
             }
         )
+    }
+}
+
+private data class FreeFlowListItem(
+    val title: String,
+    val subtitle: String,
+    val icon: ImageVector,
+    val circleColor: Color,
+    val onClick: () -> Unit
+)
+
+@Composable
+private fun FreeFlowHeroCard() {
+    val animate = remember { ValueAnimator.areAnimatorsEnabled() }
+    val badgeScale = remember { Animatable(if (animate) 0.4f else 1f) }
+    val badgeRotation = remember { Animatable(if (animate) -90f else 0f) }
+    val badgeAlpha = remember { Animatable(if (animate) 0f else 1f) }
+
+    LaunchedEffect(Unit) {
+        if (!animate) return@LaunchedEffect
+        val spec = spring<Float>(
+            dampingRatio = Spring.DampingRatioMediumBouncy,
+            stiffness = Spring.StiffnessLow
+        )
+        launch { badgeScale.animateTo(1f, spec) }
+        launch { badgeRotation.animateTo(0f, spec) }
+        launch { badgeAlpha.animateTo(1f, spec) }
+    }
+
+    val badgeColor = MaterialTheme.colorScheme.primary
+    val onBadgeColor = MaterialTheme.colorScheme.onPrimary
+
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(184.dp)
+            .clip(RoundedCornerShape(28.dp))
+            .background(MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = Modifier
+                .size(148.dp)
+                .align(Alignment.CenterEnd)
+                .offset(x = 22.dp)
+                .graphicsLayer {
+                    scaleX = badgeScale.value
+                    scaleY = badgeScale.value
+                    rotationZ = badgeRotation.value
+                    alpha = badgeAlpha.value
+                }
+        ) {
+            Canvas(modifier = Modifier.fillMaxSize()) {
+                val points = 144
+                val path = Path()
+                val cx = size.width / 2f
+                val cy = size.height / 2f
+                val half = minOf(size.width, size.height) / 2f
+                for (i in 0 until points) {
+                    val a = 2.0 * PI * i / points
+                    val r = half * (0.915 + 0.085 * cos(9.0 * a)).toFloat()
+                    val x = cx + (r * cos(a)).toFloat()
+                    val y = cy + (r * sin(a)).toFloat()
+                    if (i == 0) path.moveTo(x, y) else path.lineTo(x, y)
+                }
+                path.close()
+                drawPath(path = path, color = badgeColor)
+            }
+            Icon(
+                painter = painterResource(R.drawable.ic_settings_custom_expressive),
+                contentDescription = null,
+                tint = onBadgeColor,
+                modifier = Modifier.size(46.dp)
+            )
+        }
+
+        Column(
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(start = 24.dp, top = 22.dp, end = 140.dp, bottom = 22.dp)
+        ) {
+            Text(
+                text = stringResource(R.string.ff_hero_customise),
+                fontSize = 14.sp,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.weight(1f))
+            Text(
+                text = stringResource(R.string.ff_mistify),
+                fontSize = 36.sp,
+                lineHeight = 40.sp,
+                fontWeight = FontWeight.Normal,
+                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = stringResource(R.string.ff_hero_mistify_desc),
+                fontSize = 14.sp,
+                lineHeight = 18.sp,
+                color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.85f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 6.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun FreeFlowGroupedSection(items: List<FreeFlowListItem>) {
+    val haptic = LocalHapticFeedback.current
+    val rowBg = if (isSystemInDarkTheme()) {
+        MaterialTheme.colorScheme.surfaceContainer
+    } else {
+        MaterialTheme.colorScheme.surfaceBright
+    }
+    Column(
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        items.forEachIndexed { index, item ->
+            val top = if (index == 0) 26.dp else 4.dp
+            val bottom = if (index == items.lastIndex) 26.dp else 4.dp
+            val shape = RoundedCornerShape(
+                topStart = top,
+                topEnd = top,
+                bottomStart = bottom,
+                bottomEnd = bottom
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .defaultMinSize(minHeight = 80.dp)
+                    .clip(shape)
+                    .background(rowBg)
+                    .clickable {
+                        haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        item.onClick()
+                    }
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
+            ) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(44.dp)
+                        .clip(CircleShape)
+                        .background(item.circleColor)
+                ) {
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = null,
+                        tint = Color.White,
+                        modifier = Modifier.size(22.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(16.dp))
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = item.title,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = MaterialTheme.colorScheme.onSurface,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
+                    )
+                    if (item.subtitle.isNotEmpty()) {
+                        Text(
+                            text = item.subtitle,
+                            fontSize = 14.sp,
+                            lineHeight = 18.sp,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.padding(top = 3.dp)
+                        )
+                    }
+                }
+            }
+        }
     }
 }
 
