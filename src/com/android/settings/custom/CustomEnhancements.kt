@@ -386,6 +386,11 @@ private fun CustomEnhancementsScreen(
     var notifAlphaLock by remember { mutableIntStateOf(getSecureInt(context, "custom_notif_row_alpha_lockscreen", 100).coerceIn(30, 100)) }
     var notifKillApp by remember { mutableStateOf(getSecureBool(context, "custom_notif_guts_kill_app", false)) }
     var compactHeadsUp by remember { mutableStateOf(getSecureBool(context, "custom_compact_heads_up", false)) }
+    var liquidDropHun by remember { mutableStateOf(getSecureBool(context, "mist_heads_up_drop_enabled", false)) }
+    var liquidDropStyle by remember { mutableIntStateOf(getSecureInt(context, "mist_heads_up_drop_style", 0).coerceIn(0, 2)) }
+    var liquidDropOrigin by remember { mutableIntStateOf(getSecureInt(context, "mist_heads_up_drop_origin", 0).coerceIn(0, 5)) }
+    var liquidDropSpeed by remember { mutableIntStateOf(getSecureInt(context, "mist_heads_up_drop_speed", 75).coerceIn(25, 200)) }
+    var liquidDropExit by remember { mutableStateOf(getSecureBool(context, "mist_heads_up_drop_exit", true)) }
     var lessBoringHeadsUp by remember { mutableStateOf(getSecureBool(context, "custom_less_boring_heads_up", false)) }
     var notifSoundVibScreenOn by remember { mutableStateOf(getSecureBool(context, "custom_notif_sound_vib_screen_on", true)) }
     var showClipboardOverlay by remember { mutableStateOf(getSecureBool(context, "custom_show_clipboard_overlay", true)) }
@@ -3064,7 +3069,8 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.NOTIFICATIONS,
                 "notif", "notificaciones", "headsup", "flotante", "compact", "boring", "opacidad", "alpha",
-                "transparencia", "kill", "cerrar", "spam", "cooldown", "musica", "duck", "flip", "dnd", "molestar", "toast"
+                "transparencia", "kill", "cerrar", "spam", "cooldown", "musica", "duck", "flip", "dnd", "molestar", "toast",
+                "gota", "liquid", "drop", "animacion", "splash", "glossy"
             )
         ) {
         item {
@@ -3073,6 +3079,78 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.Notifications,
                 tone = SectionTone.SECONDARY
             ) {
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = if (isEs) "Animación gota líquida (Heads-Up)" else "Liquid drop Heads-Up animation",
+                    summary = if (isEs) "Despliega las notificaciones flotantes como una gota líquida desde la parte superior"
+                    else "Reveal heads-up notifications with a fluid liquid drop animation",
+                    checked = liquidDropHun,
+                    onCheckedChange = {
+                        liquidDropHun = it
+                        putSecureBool(context, "mist_heads_up_drop_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = liquidDropHun,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.Palette,
+                            title = if (isEs) "Estilo de gota" else "Drop style",
+                            options = if (isEs) listOf("Clásico", "Brillo", "Blur") else listOf("Classic", "Glossy", "Blur"),
+                            selectedIndex = liquidDropStyle,
+                            onSelect = { idx ->
+                                liquidDropStyle = idx
+                                putSecureInt(context, "mist_heads_up_drop_style", idx)
+                            }
+                        )
+                        SectionDivider()
+                        val originMap = listOf(0, 1, 4, 3, 5)
+                        val originIdx = originMap.indexOf(liquidDropOrigin).coerceAtLeast(0)
+                        SegmentedRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Origen de la gota" else "Drop origin",
+                            options = if (isEs) listOf("Auto", "Cámara", "Centro", "Izq.", "Der.")
+                            else listOf("Auto", "Cutout", "Center", "Left", "Right"),
+                            selectedIndex = originIdx,
+                            onSelect = { idx ->
+                                val v = originMap[idx]
+                                liquidDropOrigin = v
+                                putSecureInt(context, "mist_heads_up_drop_origin", v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Speed,
+                            title = if (isEs) "Velocidad de gota" else "Drop speed",
+                            value = liquidDropSpeed.toFloat(),
+                            valueRange = 25f..200f,
+                            step = 5,
+                            valueLabel = "$liquidDropSpeed%",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(25, 200)
+                                liquidDropSpeed = v
+                                putSecureInt(context, "mist_heads_up_drop_speed", v)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.DynamicFeed,
+                            title = if (isEs) "Animación de salida en gota" else "Liquid drop exit animation",
+                            summary = if (isEs) "Recoge la notificación flotante de vuelta hacia el origen al desaparecer"
+                            else "Retract heads-up notifications back into the origin on dismiss",
+                            checked = liquidDropExit,
+                            onCheckedChange = {
+                                liquidDropExit = it
+                                putSecureBool(context, "mist_heads_up_drop_exit", it)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
                 val headsUpCooldownOptions = listOf(0, 10, 30, 60)
                 val headsUpCooldownIndex = headsUpCooldownOptions.indexOf(headsUpCooldownSec).let { if (it >= 0) it else 0 }
                 SegmentedRow(
