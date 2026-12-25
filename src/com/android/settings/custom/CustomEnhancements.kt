@@ -2193,6 +2193,26 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Palette,
+                    title = if (isEs) "Tienda de temas (ThemeStore)" else "Theme Store",
+                    summary = if (isEs) "Descarga y aplica packs de iconos, fuentes, overlays y animaciones"
+                    else "Browse and apply icon packs, fonts, overlays, and animations",
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "com.android.axion.axthemestore",
+                                        "com.android.axion.axthemestore.MainActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = if (isEs) "Icono personalizado en interruptores" else "Custom switch thumb icon",
@@ -3806,6 +3826,46 @@ private fun CustomEnhancementsScreen(
                     summary = stringResource(R.string.custom_gamemode_row_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = "GameSpace",
+                    summary = if (isEs) "Panel flotante de juegos, Danmaku y bloqueo de tasa de refresco (Hz)"
+                    else "Floating game dashboard, Danmaku notifications & refresh rate lock",
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "io.chaldeaprjkt.gamespace",
+                                        "io.chaldeaprjkt.gamespace.settings.SettingsActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.TouchApp,
+                    title = if (isEs) "Toque rápido (Quick Tap)" else "Quick Tap (Columbus)",
+                    summary = if (isEs) "Asigna acciones al doble toque en la parte trasera del teléfono"
+                    else "Double-tap the back of your phone for quick actions",
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.protonaosp.columbus",
+                                        "org.protonaosp.columbus.settings.SettingsActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
                     }
                 )
                 SectionDivider()
