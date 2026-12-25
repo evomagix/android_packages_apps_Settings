@@ -51,4 +51,22 @@
     <string name="custom_elixir_pastel_warm_summary">Aplica la paleta pastel cálida crema/ámbar en Ajustes (desactivado usa Monet pastel dinámico)</string>
     <string name="custom_media_frosted_glass_title">Reproductor multimedia Frosted Glass</string>
     <string name="custom_media_frosted_glass_summary">Aplica desenfoque cristal esmerilado y brillo translúcido a la carátula en bloqueo y Panel Rápido</string>
+
+    <!-- Imagen de cabecera QS (OmniStyle) -->
+    <string name="custom_qs_header_image_title">Imagen de cabecera QS (OmniStyle)</string>
+    <string name="custom_qs_header_image_summary">Muestra una imagen personalizada en la cabecera del Panel Rápido</string>
+    <string name="custom_qs_header_provider_title">Origen de la imagen</string>
+    <string name="custom_qs_header_provider_static">Estática</string>
+    <string name="custom_qs_header_provider_daylight">Dinámica</string>
+    <string name="custom_qs_header_provider_file">Galería</string>
+    <string name="custom_qs_header_browse_title">Explorar imágenes (OmniStyle)</string>
+    <string name="custom_qs_header_browse_default">Abre OmniStyle para elegir una imagen de cabecera</string>
+    <string name="custom_qs_header_pack_title">Pack de cabecera dinámico</string>
+    <string name="custom_qs_header_pack_default">Nature (por defecto)</string>
+    <string name="custom_qs_header_pack_empty">No hay packs de OmniStyle instalados</string>
+    <string name="custom_qs_header_file_title">Elegir imagen de la galería</string>
+    <string name="custom_qs_header_file_default">Elige una imagen PNG, JPG, WebP o GIF animado</string>
+    <string name="custom_qs_header_file_selected">Imagen de galería aplicada</string>
+    <string name="custom_qs_header_height_title">Altura de la cabecera</string>
+    <string name="custom_qs_header_shadow_title">Sombra / oscurecimiento</string>
 </resources>

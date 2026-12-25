@@ -291,6 +291,7 @@ private enum class ActiveDialog {
     QS_BRIGHTNESS_POS,
     QS_COLUMNS,
     QS_TILE_SHAPE,
+    QS_HEADER_PACK,
     SCREEN_OFF_ANIM,
     STATUS_BAR_ICONS
 }
@@ -494,6 +495,62 @@ private fun CustomEnhancementsScreen(
     var qsHeaderBattery by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_battery", true)) }
     var qsHeaderDate by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_date", true)) }
     var qsDataUsage by remember { mutableStateOf(getSecureBool(context, "custom_qs_data_usage", true)) }
+    var qsCustomHeader by remember { mutableStateOf(getSystemBool(context, "status_bar_custom_header", false)) }
+    var qsCustomHeaderProvider by remember {
+        mutableStateOf(
+            getSystemString(context, "status_bar_custom_header_provider", "static")
+                .takeIf { it == "static" || it == "daylight" || it == "file" } ?: "static"
+        )
+    }
+    var qsCustomHeaderImage by remember {
+        mutableStateOf(getSystemString(context, "status_bar_custom_header_image", ""))
+    }
+    var qsDaylightHeaderPack by remember {
+        mutableStateOf(getSystemString(context, "status_bar_daylight_header_pack", ""))
+    }
+    var qsFileHeaderImage by remember {
+        mutableStateOf(getSystemString(context, "status_bar_file_header_image", ""))
+    }
+    var qsCustomHeaderHeight by remember {
+        mutableIntStateOf(getSystemInt(context, "status_bar_custom_header_height", 142).coerceIn(100, 240))
+    }
+    var qsCustomHeaderShadow by remember {
+        mutableIntStateOf(getSystemInt(context, "status_bar_custom_header_shadow", 0).coerceIn(0, 255))
+    }
+    val qsHeaderPacks = remember { queryOmniStyleHeaderPacks(context) }
+    val omniStyleBrowseLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) {
+        qsCustomHeaderImage = getSystemString(context, "status_bar_custom_header_image", "")
+        val latestProvider = getSystemString(context, "status_bar_custom_header_provider", qsCustomHeaderProvider)
+        if (latestProvider == "static" || latestProvider == "daylight" || latestProvider == "file") {
+            qsCustomHeaderProvider = latestProvider
+        }
+    }
+    val qsHeaderGalleryPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val outUri = copyHeaderImageToMediaStore(context, uri) ?: uri
+            runCatching {
+                context.grantUriPermission(
+                    "com.android.systemui",
+                    outUri,
+                    Intent.FLAG_GRANT_READ_URI_PERMISSION
+                )
+            }
+            val uriStr = outUri.toString()
+            qsFileHeaderImage = uriStr
+            qsCustomHeaderProvider = "file"
+            putSystemString(context, "status_bar_custom_header_provider", "file")
+            putSystemString(context, "status_bar_file_header_image", uriStr)
+            Toast.makeText(
+                context,
+                context.getString(R.string.custom_qs_header_file_selected),
+                Toast.LENGTH_SHORT
+            ).show()
+        }
+    }
     var quickPulldown by remember { mutableIntStateOf(getLineageSystemInt(context, LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN, 0).coerceIn(0, 2)) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
@@ -1152,7 +1209,7 @@ private fun CustomEnhancementsScreen(
                 "qs", "quick", "panel", "blur", "brillo", "brightness", "pill", "pildora",
                 "haptic", "tile", "media", "squiggly", "column", "shape", "forma", "opacity",
                 "opacidad", "header", "carrier", "battery", "date", "fecha", "data", "datos", "usage",
-                "pulldown", "despliegue", "lateral"
+                "pulldown", "despliegue", "lateral", "omnistyle", "cabecera", "imagen", "image", "banner", "daylight"
             )
         ) {
         item {
@@ -1371,6 +1428,145 @@ private fun CustomEnhancementsScreen(
                         putSecureInt(context, "custom_qs_panel_opacity", v)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhotoLibrary,
+                    title = stringResource(R.string.custom_qs_header_image_title),
+                    summary = stringResource(R.string.custom_qs_header_image_summary),
+                    checked = qsCustomHeader,
+                    onCheckedChange = { enabled ->
+                        qsCustomHeader = enabled
+                        if (enabled && getSystemString(context, "status_bar_custom_header_provider", "").isEmpty()) {
+                            putSystemString(context, "status_bar_custom_header_provider", qsCustomHeaderProvider)
+                        }
+                        putSystemBool(context, "status_bar_custom_header", enabled)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = qsCustomHeader,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        val providerValues = listOf("static", "daylight", "file")
+                        val providerIdx = providerValues.indexOf(qsCustomHeaderProvider).coerceAtLeast(0)
+                        SegmentedRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_qs_header_provider_title),
+                            options = listOf(
+                                stringResource(R.string.custom_qs_header_provider_static),
+                                stringResource(R.string.custom_qs_header_provider_daylight),
+                                stringResource(R.string.custom_qs_header_provider_file),
+                            ),
+                            selectedIndex = providerIdx,
+                            onSelect = { idx ->
+                                val selected = providerValues.getOrElse(idx) { "static" }
+                                qsCustomHeaderProvider = selected
+                                putSystemString(context, "status_bar_custom_header_provider", selected)
+                            }
+                        )
+                        SectionDivider()
+                        when (qsCustomHeaderProvider) {
+                            "static" -> {
+                                val browseSummary = qsCustomHeaderImage
+                                    .substringAfter('/', "")
+                                    .takeIf { it.isNotBlank() }
+                                    ?: stringResource(R.string.custom_qs_header_browse_default)
+                                NavigationRow(
+                                    icon = Icons.Rounded.PhotoLibrary,
+                                    title = stringResource(R.string.custom_qs_header_browse_title),
+                                    summary = browseSummary,
+                                    onClick = {
+                                        val intent = Intent().setComponent(
+                                            ComponentName(
+                                                "org.omnirom.omnistyle",
+                                                "org.omnirom.omnistyle.BrowseHeaderActivity"
+                                            )
+                                        )
+                                        runCatching {
+                                            omniStyleBrowseLauncher.launch(intent)
+                                        }.onFailure {
+                                            Toast.makeText(
+                                                context,
+                                                if (isEs) "OmniStyle no está disponible" else "OmniStyle is not available",
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        }
+                                    }
+                                )
+                            }
+                            "daylight" -> {
+                                val packIdx = qsHeaderPacks.second.indexOf(qsDaylightHeaderPack)
+                                val packSummary = if (packIdx >= 0) {
+                                    qsHeaderPacks.first[packIdx]
+                                } else {
+                                    stringResource(R.string.custom_qs_header_pack_default)
+                                }
+                                NavigationRow(
+                                    icon = Icons.Rounded.AutoAwesome,
+                                    title = stringResource(R.string.custom_qs_header_pack_title),
+                                    summary = packSummary,
+                                    onClick = {
+                                        if (qsHeaderPacks.first.isEmpty()) {
+                                            Toast.makeText(
+                                                context,
+                                                context.getString(R.string.custom_qs_header_pack_empty),
+                                                Toast.LENGTH_SHORT
+                                            ).show()
+                                        } else {
+                                            activeDialog = ActiveDialog.QS_HEADER_PACK
+                                        }
+                                    }
+                                )
+                            }
+                            else -> {
+                                NavigationRow(
+                                    icon = Icons.Rounded.PhotoLibrary,
+                                    title = stringResource(R.string.custom_qs_header_file_title),
+                                    summary = if (qsFileHeaderImage.isNotBlank()) {
+                                        stringResource(R.string.custom_qs_header_file_selected)
+                                    } else {
+                                        stringResource(R.string.custom_qs_header_file_default)
+                                    },
+                                    onClick = {
+                                        qsHeaderGalleryPicker.launch(arrayOf("image/*"))
+                                    }
+                                )
+                            }
+                        }
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = stringResource(R.string.custom_qs_header_height_title),
+                            value = qsCustomHeaderHeight.toFloat(),
+                            valueRange = 100f..240f,
+                            step = 4,
+                            valueLabel = "${qsCustomHeaderHeight} dp",
+                            onValueChange = {
+                                val v = ((it / 4f).toInt() * 4).coerceIn(100, 240)
+                                qsCustomHeaderHeight = v
+                                putSystemInt(context, "status_bar_custom_header_height", v)
+                            }
+                        )
+                        SectionDivider()
+                        val shadowPct = ((qsCustomHeaderShadow * 100f) / 255f).toInt().coerceIn(0, 100)
+                        SliderRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = stringResource(R.string.custom_qs_header_shadow_title),
+                            value = shadowPct.toFloat(),
+                            valueRange = 0f..100f,
+                            step = 5,
+                            valueLabel = "$shadowPct%",
+                            onValueChange = {
+                                val pct = ((it / 5f).toInt() * 5).coerceIn(0, 100)
+                                val raw = ((pct * 255) / 100).coerceIn(0, 255)
+                                qsCustomHeaderShadow = raw
+                                putSystemInt(context, "status_bar_custom_header_shadow", raw)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.SignalCellularAlt,
@@ -4354,6 +4550,22 @@ private fun CustomEnhancementsScreen(
                 onDismiss = { activeDialog = ActiveDialog.NONE }
             )
         }
+        ActiveDialog.QS_HEADER_PACK -> {
+            SingleChoiceListDialog(
+                title = stringResource(R.string.custom_qs_header_pack_title),
+                entries = qsHeaderPacks.first,
+                values = qsHeaderPacks.second,
+                selectedValue = qsDaylightHeaderPack,
+                onSelect = { selectedPack ->
+                    qsDaylightHeaderPack = selectedPack
+                    qsCustomHeaderProvider = "daylight"
+                    putSystemString(context, "status_bar_daylight_header_pack", selectedPack)
+                    putSystemString(context, "status_bar_custom_header_provider", "daylight")
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
         ActiveDialog.SCREEN_OFF_ANIM -> {
             SingleChoiceListDialog(
                 title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
@@ -5225,6 +5437,61 @@ private fun StatusBarIconTunerDialog(
             }
         }
     )
+}
+
+private fun queryOmniStyleHeaderPacks(context: Context): Pair<Array<String>, Array<String>> {
+    val pm = context.packageManager
+    val byLabel = LinkedHashMap<String, String>()
+    runCatching {
+        pm.queryIntentActivities(Intent("org.omnirom.DaylightHeaderPack"), 0).forEach { r ->
+            val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
+            byLabel[label] = r.activityInfo.packageName
+        }
+        pm.queryIntentActivities(Intent("org.omnirom.DaylightHeaderPack1"), 0).forEach { r ->
+            if (r.activityInfo.name.endsWith(".theme")) return@forEach
+            val label = r.activityInfo.loadLabel(pm)?.toString() ?: r.activityInfo.packageName
+            byLabel[label] = "${r.activityInfo.packageName}/${r.activityInfo.name}"
+        }
+    }
+    val sorted = byLabel.entries.sortedWith(compareBy(String.CASE_INSENSITIVE_ORDER) { it.key })
+    return Pair(
+        sorted.map { it.key }.toTypedArray(),
+        sorted.map { it.value }.toTypedArray()
+    )
+}
+
+private fun copyHeaderImageToMediaStore(context: Context, inUri: Uri): Uri? {
+    return runCatching {
+        val cr = context.contentResolver
+        val mime = cr.getType(inUri)?.takeIf { it.startsWith("image/") } ?: "image/jpeg"
+        val values = android.content.ContentValues().apply {
+            put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME, "qs_header_${System.currentTimeMillis()}")
+            put(android.provider.MediaStore.MediaColumns.MIME_TYPE, mime)
+            put(android.provider.MediaStore.MediaColumns.RELATIVE_PATH, "Pictures/QSHeader")
+            put(android.provider.MediaStore.MediaColumns.IS_PENDING, 1)
+        }
+        val outUri = cr.insert(
+            android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            values
+        ) ?: return null
+        try {
+            cr.openInputStream(inUri)?.use { input ->
+                cr.openOutputStream(outUri)?.use { output ->
+                    input.copyTo(output)
+                }
+            } ?: run {
+                cr.delete(outUri, null, null)
+                return null
+            }
+            values.clear()
+            values.put(android.provider.MediaStore.MediaColumns.IS_PENDING, 0)
+            cr.update(outUri, values, null, null)
+            outUri
+        } catch (e: Exception) {
+            cr.delete(outUri, null, null)
+            null
+        }
+    }.getOrNull()
 }
 
 private fun saveDepthSubjectUri(context: Context, uri: Uri): String? {

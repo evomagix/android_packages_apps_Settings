@@ -51,4 +51,22 @@
     <string name="custom_elixir_pastel_warm_summary">Use warm cream &amp; amber pastel palette across Settings (off uses dynamic Monet pastel)</string>
     <string name="custom_media_frosted_glass_title">Frosted Glass media player</string>
     <string name="custom_media_frosted_glass_summary">Apply frosted glass blur and translucent glow to lockscreen and QS media artwork</string>
+
+    <!-- OmniStyle QS Header Image -->
+    <string name="custom_qs_header_image_title">QS header image (OmniStyle)</string>
+    <string name="custom_qs_header_image_summary">Display a custom banner image behind the Quick Settings header</string>
+    <string name="custom_qs_header_provider_title">Header image source</string>
+    <string name="custom_qs_header_provider_static">Static</string>
+    <string name="custom_qs_header_provider_daylight">Dynamic</string>
+    <string name="custom_qs_header_provider_file">Gallery</string>
+    <string name="custom_qs_header_browse_title">Browse OmniStyle images</string>
+    <string name="custom_qs_header_browse_default">Open OmniStyle to choose a header image</string>
+    <string name="custom_qs_header_pack_title">Dynamic header pack</string>
+    <string name="custom_qs_header_pack_default">Nature (default)</string>
+    <string name="custom_qs_header_pack_empty">No OmniStyle header packs installed</string>
+    <string name="custom_qs_header_file_title">Choose gallery image</string>
+    <string name="custom_qs_header_file_default">Pick a PNG, JPG, WebP, or animated GIF</string>
+    <string name="custom_qs_header_file_selected">Custom gallery image applied</string>
+    <string name="custom_qs_header_height_title">Header image height</string>
+    <string name="custom_qs_header_shadow_title">Header image shadow</string>
 </resources>
