@@ -69,4 +69,22 @@
     <string name="custom_qs_header_file_selected">Custom gallery image applied</string>
     <string name="custom_qs_header_height_title">Header image height</string>
     <string name="custom_qs_header_shadow_title">Header image shadow</string>
+
+    <!-- crDroid 17.0 Features -->
+    <string name="custom_qs_dual_shade_title">Dual shade layout</string>
+    <string name="custom_qs_dual_shade_summary">Pull left for notifications, pull right for Quick Settings, and swipe horizontally to switch</string>
+    <string name="custom_qs_dual_shade_area_title">Right-side Quick Settings swipe area</string>
+    <string name="custom_qs_volume_slider_title">Volume slider in Quick Settings</string>
+    <string name="custom_qs_volume_off">Off</string>
+    <string name="custom_qs_volume_beside">Beside</string>
+    <string name="custom_qs_volume_only">Only</string>
+    <string name="custom_qs_volume_below">Below</string>
+    <string name="custom_qs_ringer_mode_title">Ringer mode button in QS</string>
+    <string name="custom_qs_ringer_mode_summary">Show Ring / Vibrate / Silent toggle next to the QS volume slider</string>
+    <string name="custom_face_swipe_title">Swipe up for Face Unlock</string>
+    <string name="custom_face_swipe_summary">Wait until you swipe up to the lockscreen bouncer before scanning your face</string>
+    <string name="custom_notif_translucency_title">Translucent notification cards</string>
+    <string name="custom_notif_translucency_summary">Use translucent frosted backgrounds on notification rows in the shade</string>
+    <string name="custom_back_gesture_arrow_title">Back gesture arrow</string>
+    <string name="custom_back_gesture_arrow_summary">Show the animated arrow indicator when swiping back from screen edges</string>
 </resources>

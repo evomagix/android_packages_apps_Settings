@@ -119,7 +119,6 @@ import androidx.core.graphics.drawable.toBitmap
 import com.android.internal.logging.nano.MetricsProto
 import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
-import com.android.settings.custom.spoofing.AppPickerSearchField
 import com.android.settingslib.spa.framework.theme.SettingsTheme
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.lifecycle.lifecycleScope

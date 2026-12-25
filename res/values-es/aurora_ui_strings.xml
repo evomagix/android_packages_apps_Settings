@@ -69,4 +69,22 @@
     <string name="custom_qs_header_file_selected">Imagen de galería aplicada</string>
     <string name="custom_qs_header_height_title">Altura de la cabecera</string>
     <string name="custom_qs_header_shadow_title">Sombra / oscurecimiento</string>
+
+    <!-- Funciones crDroid 17.0 -->
+    <string name="custom_qs_dual_shade_title">Panel dividido (Dual Shade)</string>
+    <string name="custom_qs_dual_shade_summary">Baja por la izquierda para notificaciones, derecha para Panel Rápido y desliza lateralmente para cambiar</string>
+    <string name="custom_qs_dual_shade_area_title">Zona derecha para Panel Rápido</string>
+    <string name="custom_qs_volume_slider_title">Barra de volumen en Panel Rápido</string>
+    <string name="custom_qs_volume_off">No</string>
+    <string name="custom_qs_volume_beside">Al lado</string>
+    <string name="custom_qs_volume_only">Solo vol.</string>
+    <string name="custom_qs_volume_below">Debajo</string>
+    <string name="custom_qs_ringer_mode_title">Botón de timbre en Panel Rápido</string>
+    <string name="custom_qs_ringer_mode_summary">Muestra un botón de Sonido / Vibrar / Silencio junto a la barra de volumen</string>
+    <string name="custom_face_swipe_title">Deslizar arriba para desbloqueo facial</string>
+    <string name="custom_face_swipe_summary">Espera a que deslices hacia arriba en el bloqueo antes de activar el reconocimiento facial</string>
+    <string name="custom_notif_translucency_title">Tarjetas de notificación translúcidas</string>
+    <string name="custom_notif_translucency_summary">Aplica fondo translúcido a las filas de notificaciones en la cortina</string>
+    <string name="custom_back_gesture_arrow_title">Flecha en gesto atrás</string>
+    <string name="custom_back_gesture_arrow_summary">Muestra la flecha animada al deslizar hacia atrás desde los bordes</string>
 </resources>

@@ -495,6 +495,13 @@ private fun CustomEnhancementsScreen(
     var qsHeaderBattery by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_battery", true)) }
     var qsHeaderDate by remember { mutableStateOf(getSecureBool(context, "custom_qs_header_date", true)) }
     var qsDataUsage by remember { mutableStateOf(getSecureBool(context, "custom_qs_data_usage", true)) }
+    var qsDualShade by remember { mutableStateOf(getSystemBool(context, "qs_dual_shade", false)) }
+    var qsDualShadeArea by remember { mutableIntStateOf(getSystemInt(context, "qs_dual_shade_swipe_area", 25).coerceIn(10, 50)) }
+    var qsVolumeSliderMode by remember { mutableIntStateOf(getSystemInt(context, "qs_show_volume_slider", 0).coerceIn(0, 3)) }
+    var qsShowRingerMode by remember { mutableStateOf(getSystemBool(context, "qs_show_ringer_mode", false)) }
+    var faceUnlockRequireSwipe by remember { mutableStateOf(getSecureBool(context, "face_unlock_always_require_swipe", false)) }
+    var notifRowTranslucency by remember { mutableStateOf(getSecureBool(context, "notification_row_transparency", true)) }
+    var backGestureArrow by remember { mutableStateOf(getSecureBool(context, "back_gesture_arrow", true)) }
     var qsCustomHeader by remember { mutableStateOf(getSystemBool(context, "status_bar_custom_header", false)) }
     var qsCustomHeaderProvider by remember {
         mutableStateOf(
@@ -1428,6 +1435,74 @@ private fun CustomEnhancementsScreen(
                         putSecureInt(context, "custom_qs_panel_opacity", v)
                     }
                 )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_qs_dual_shade_title),
+                    summary = stringResource(R.string.custom_qs_dual_shade_summary),
+                    checked = qsDualShade,
+                    onCheckedChange = {
+                        qsDualShade = it
+                        putSystemBool(context, "qs_dual_shade", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = qsDualShade,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Gesture,
+                            title = stringResource(R.string.custom_qs_dual_shade_area_title),
+                            value = qsDualShadeArea.toFloat(),
+                            valueRange = 10f..50f,
+                            step = 5,
+                            valueLabel = "${qsDualShadeArea}%",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(10, 50)
+                                qsDualShadeArea = v
+                                putSystemInt(context, "qs_dual_shade_swipe_area", v)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_qs_volume_slider_title),
+                    options = listOf(
+                        stringResource(R.string.custom_qs_volume_off),
+                        stringResource(R.string.custom_qs_volume_beside),
+                        stringResource(R.string.custom_qs_volume_only),
+                        stringResource(R.string.custom_qs_volume_below),
+                    ),
+                    selectedIndex = qsVolumeSliderMode,
+                    onSelect = { idx ->
+                        qsVolumeSliderMode = idx
+                        putSystemInt(context, "qs_show_volume_slider", idx)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = qsVolumeSliderMode != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Notifications,
+                            title = stringResource(R.string.custom_qs_ringer_mode_title),
+                            summary = stringResource(R.string.custom_qs_ringer_mode_summary),
+                            checked = qsShowRingerMode,
+                            onCheckedChange = {
+                                qsShowRingerMode = it
+                                putSystemBool(context, "qs_show_ringer_mode", it)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhotoLibrary,
@@ -2849,6 +2924,17 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.LockOpen,
+                    title = stringResource(R.string.custom_face_swipe_title),
+                    summary = stringResource(R.string.custom_face_swipe_summary),
+                    checked = faceUnlockRequireSwipe,
+                    onCheckedChange = {
+                        faceUnlockRequireSwipe = it
+                        putSecureBool(context, "face_unlock_always_require_swipe", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.BatteryChargingFull,
                     title = stringResource(R.string.doze_on_charge_title),
                     summary = stringResource(R.string.doze_on_charge_summary),
@@ -3640,6 +3726,17 @@ private fun CustomEnhancementsScreen(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.ArrowBack,
+                    title = stringResource(R.string.custom_back_gesture_arrow_title),
+                    summary = stringResource(R.string.custom_back_gesture_arrow_summary),
+                    checked = backGestureArrow,
+                    onCheckedChange = {
+                        backGestureArrow = it
+                        putSecureBool(context, "back_gesture_arrow", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
                     title = stringResource(R.string.custom_rotation_button_title),
                     summary = stringResource(R.string.custom_rotation_button_summary),
@@ -3876,6 +3973,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         headsUpBlockLandscape = it
                         putSecureBool(context, "custom_headsup_block_landscape", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_notif_translucency_title),
+                    summary = stringResource(R.string.custom_notif_translucency_summary),
+                    checked = notifRowTranslucency,
+                    onCheckedChange = {
+                        notifRowTranslucency = it
+                        putSecureBool(context, "notification_row_transparency", it)
                     }
                 )
                 SectionDivider()
