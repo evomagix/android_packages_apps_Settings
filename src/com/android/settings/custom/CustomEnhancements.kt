@@ -490,6 +490,10 @@ private fun CustomEnhancementsScreen(
 
     var lockGlance by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_glance", true)) }
     var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
+    var lockStackedNotifs by remember { mutableStateOf(getSecureBool(context, "lock_screen_stacked_notifications", false)) }
+    var lockNotifsBottom by remember { mutableStateOf(getSecureBool(context, "lock_screen_notifications_bottom_anchored", false)) }
+    var lockMotoCompact by remember { mutableStateOf(getSecureBool(context, "lock_screen_moto_compact_notifications", false)) }
+    var lockIconsCentered by remember { mutableStateOf(getSystemBool(context, "notification_icons_center_aligned", false)) }
     var lockBlockQs by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_qs", false)) }
     var lockChargingInfo by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_charging_info", true)) }
     var lockMediaArt by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_media_art", true)) }
@@ -2245,6 +2249,54 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         iosCapsules = it
                         putSecureBool(context, "ios_keyguard_capsules_enabled", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DynamicFeed,
+                    title = if (isEs) "Notificaciones apiladas (estilo iOS)" else "Stacked notifications (iOS style)",
+                    summary = if (isEs) "Agrupa las notificaciones en la pantalla de bloqueo en una pila expandible"
+                    else "Stack lock screen notifications into an expandable card deck",
+                    checked = lockStackedNotifs,
+                    onCheckedChange = {
+                        lockStackedNotifs = it
+                        putSecureBool(context, "lock_screen_stacked_notifications", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Anclar notificaciones abajo" else "Bottom-anchored lockscreen notifications",
+                    summary = if (isEs) "Alinea las notificaciones hacia la parte inferior de la pantalla de bloqueo"
+                    else "Anchor lock screen notifications towards the bottom of the screen",
+                    checked = lockNotifsBottom,
+                    onCheckedChange = {
+                        lockNotifsBottom = it
+                        putSecureBool(context, "lock_screen_notifications_bottom_anchored", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Notifications,
+                    title = if (isEs) "Notificaciones compactas estilo Moto" else "Moto compact notifications",
+                    summary = if (isEs) "Muestra iconos circulares translúcidos con vista previa al tocar (con vista compacta)"
+                    else "Show frosted circular app icons with tap-to-preview (requires compact mode)",
+                    checked = lockMotoCompact,
+                    onCheckedChange = {
+                        lockMotoCompact = it
+                        putSecureBool(context, "lock_screen_moto_compact_notifications", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = if (isEs) "Centrar iconos de notificación en bloqueo" else "Center lockscreen notification icons",
+                    summary = if (isEs) "Centra horizontalmente la fila de iconos compactos bajo el reloj"
+                    else "Horizontally center compact notification icons under the lock screen clock",
+                    checked = lockIconsCentered,
+                    onCheckedChange = {
+                        lockIconsCentered = it
+                        putSystemBool(context, "notification_icons_center_aligned", it)
                     }
                 )
                 SectionDivider()
