@@ -524,6 +524,7 @@ private fun CustomEnhancementsScreen(
     var lockMediaArtBlur by remember { mutableIntStateOf(getSecureInt(context, "custom_lockscreen_media_art_blur", 1).coerceIn(0, 2)) }
     var chargingPulse by remember { mutableStateOf(getSecureBool(context, "custom_charging_pulse", true)) }
     var chargingPlugAnim by remember { mutableIntStateOf(getSystemInt(context, "charging_plug_animation", 0).coerceIn(0, 4)) }
+    var glassDockEnabled by remember { mutableStateOf(getSystemBool(context, "launcher_glass_dock_enabled", true)) }
     var scramblePin by remember { mutableStateOf(getSecureBool(context, "lockscreen_scramble_pin_layout", false)) }
     var fpSuccessVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_success_vib", true)) }
     var fpErrorVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_error_vib", true)) }
@@ -2151,6 +2152,18 @@ private fun CustomEnhancementsScreen(
                     onSelect = { idx ->
                         aboutPhoneStyle = idx
                         putSystemInt(context, "custom_about_phone_style", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Dock de cristal estilo iOS" else "iOS Glass Dock",
+                    summary = if (isEs) "Píldora translúcida con brillo cristalino detrás de los iconos del dock en Launcher3"
+                    else "Frosted glass pill drawn behind Launcher3 dock icons",
+                    checked = glassDockEnabled,
+                    onCheckedChange = {
+                        glassDockEnabled = it
+                        putSystemBool(context, "launcher_glass_dock_enabled", it)
                     }
                 )
                 SectionDivider()
