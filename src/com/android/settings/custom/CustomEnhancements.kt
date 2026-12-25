@@ -523,6 +523,7 @@ private fun CustomEnhancementsScreen(
     var lockMediaArt by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_media_art", true)) }
     var lockMediaArtBlur by remember { mutableIntStateOf(getSecureInt(context, "custom_lockscreen_media_art_blur", 1).coerceIn(0, 2)) }
     var chargingPulse by remember { mutableStateOf(getSecureBool(context, "custom_charging_pulse", true)) }
+    var chargingPlugAnim by remember { mutableIntStateOf(getSystemInt(context, "charging_plug_animation", 0).coerceIn(0, 4)) }
     var scramblePin by remember { mutableStateOf(getSecureBool(context, "lockscreen_scramble_pin_layout", false)) }
     var fpSuccessVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_success_vib", true)) }
     var fpErrorVib by remember { mutableStateOf(getSecureBool(context, "custom_fp_error_vib", true)) }
@@ -2599,6 +2600,18 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         chargingPulse = it
                         putSecureBool(context, "custom_charging_pulse", it)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = if (isEs) "Animación al conectar el cargador" else "Plug-in charging animation",
+                    options = if (isEs) listOf("Stock", "One UI", "HyperOS", "OriginOS", "SuperCharge")
+                    else listOf("Default", "One UI", "HyperOS", "OriginOS", "SuperCharge"),
+                    selectedIndex = chargingPlugAnim,
+                    onSelect = { idx ->
+                        chargingPlugAnim = idx
+                        putSystemInt(context, "charging_plug_animation", idx)
                     }
                 )
                 SectionDivider()
