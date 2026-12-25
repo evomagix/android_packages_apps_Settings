@@ -37,8 +37,12 @@
     <string name="custom_settings_home_style_customos">CustomOS</string>
     <string name="customos_home_hero_kicker">Customise</string>
     <string name="customos_home_hero_sub">Themes, fonts, icons and more</string>
-    <string name="custom_settings_vivid_icons_title">Vibrant circular Settings icons</string>
-    <string name="custom_settings_vivid_icons_summary">Display colorful circular icon badges with white glyphs across all Settings screens</string>
+    <string name="custom_settings_vivid_icons_title">Settings icon style</string>
+    <string name="custom_settings_vivid_icons_summary">Choose how icons are displayed across all Settings screens</string>
+    <string name="custom_settings_icon_style_stock">Stock</string>
+    <string name="custom_settings_icon_style_circle">Circle</string>
+    <string name="custom_settings_icon_style_square">Square</string>
+    <string name="custom_settings_icon_style_pastel">Pastel</string>
     <string name="elixir_home_welcome">Welcome back!</string>
     <string name="elixir_home_custom_title">Custom Settings</string>
     <string name="elixir_home_custom_tagline">Crafted for your style</string>

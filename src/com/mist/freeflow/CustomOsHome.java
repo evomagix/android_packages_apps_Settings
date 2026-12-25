@@ -274,19 +274,18 @@ public final class CustomOsHome implements LifecycleEventObserver {
 
         final boolean dark = (mActivity.getResources().getConfiguration().uiMode
                 & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        final ElixirPastelPalette pastel = ElixirPastelPalette.from(mActivity);
         final int cardBg = dark ? 0xFF1E1E20 : Color.WHITE;
         final int titleColor = dark ? 0xFFF3F3F5 : 0xFF1C1B1F;
         final int subColor = dark ? 0xFFB0B0B6 : 0xFF5F5D64;
 
         final float outerR = ElixirPastelPalette.dpf(mActivity, 24f);
         final float innerR = ElixirPastelPalette.dpf(mActivity, 6f);
-        final float rFull = ElixirPastelPalette.dpf(mActivity, 99f);
         final int itemGap = ElixirPastelPalette.dp(mActivity, 3f);
         final int groupGap = ElixirPastelPalette.dp(mActivity, 14f);
         final int padH = ElixirPastelPalette.dp(mActivity, 16f);
         final int padV = ElixirPastelPalette.dp(mActivity, 15f);
         final int badgeSize = ElixirPastelPalette.dp(mActivity, 44f);
-        final int iconSize = ElixirPastelPalette.dp(mActivity, 22f);
 
         List<List<Preference>> groups = collectGroups(screen);
         mListContainer.removeAllViews();
@@ -316,29 +315,17 @@ public final class CustomOsHome implements LifecycleEventObserver {
                 rowLp.bottomMargin = last ? groupGap : itemGap;
                 row.setLayoutParams(rowLp);
 
-                // Left vibrant circular icon badge (exact match to screenshot)
+                // Left icon badge following global Settings icon style
                 FrameLayout badge = new FrameLayout(mActivity);
                 LinearLayout.LayoutParams badgeLp =
                         new LinearLayout.LayoutParams(badgeSize, badgeSize);
                 badgeLp.setMarginEnd(ElixirPastelPalette.dp(mActivity, 16f));
                 badge.setLayoutParams(badgeLp);
-                badge.setBackground(ElixirPastelPalette.roundedRect(
-                        VividSettingsIcons.colorForPreference(pref.getKey(), globalIndex), rFull));
 
                 ImageView iv = new ImageView(mActivity);
-                iv.setLayoutParams(new FrameLayout.LayoutParams(
-                        iconSize, iconSize, Gravity.CENTER));
-                Drawable icon = pref.getIcon();
-                if (icon != null) {
-                    Drawable copy = icon.getConstantState() != null
-                            ? icon.getConstantState().newDrawable().mutate()
-                            : icon.mutate();
-                    copy.setTint(Color.WHITE);
-                    iv.setImageDrawable(copy);
-                } else {
-                    iv.setImageResource(R.drawable.ic_chevron_right_24dp);
-                    iv.setColorFilter(Color.WHITE);
-                }
+                VividSettingsIcons.applyBadge(
+                        mActivity, badge, iv, pref.getIcon(), pref.getKey(),
+                        globalIndex, pastel, titleColor);
                 badge.addView(iv);
                 row.addView(badge);
 

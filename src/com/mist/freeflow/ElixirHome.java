@@ -321,32 +321,14 @@ public final class ElixirHome implements LifecycleEventObserver {
                 }
                 row.addView(textCol);
 
-                // Right circular icon badge (vibrant colored if global vivid icons toggle is ON, else Elixir pastel)
-                boolean vividIcons = VividSettingsIcons.isEnabled(mActivity);
-                int badgeBg = vividIcons
-                        ? VividSettingsIcons.colorForPreference(pref.getKey(), globalIndex)
-                        : p.badgeColorForIndex(globalIndex);
-                int badgeIconFg = vividIcons ? android.graphics.Color.WHITE : p.pillText;
-
+                // Right icon badge following global Settings icon style
                 FrameLayout badge = new FrameLayout(mActivity);
                 badge.setLayoutParams(new LinearLayout.LayoutParams(badgeSize, badgeSize));
-                badge.setBackground(ElixirPastelPalette.roundedRect(badgeBg, rFull));
 
                 ImageView iv = new ImageView(mActivity);
-                FrameLayout.LayoutParams ivLp = new FrameLayout.LayoutParams(
-                        iconSize, iconSize, Gravity.CENTER);
-                iv.setLayoutParams(ivLp);
-                Drawable icon = pref.getIcon();
-                if (icon != null) {
-                    Drawable copy = icon.getConstantState() != null
-                            ? icon.getConstantState().newDrawable().mutate()
-                            : icon.mutate();
-                    copy.setTint(badgeIconFg);
-                    iv.setImageDrawable(copy);
-                } else {
-                    iv.setImageResource(R.drawable.ic_chevron_right_24dp);
-                    iv.setColorFilter(badgeIconFg);
-                }
+                VividSettingsIcons.applyBadge(
+                        mActivity, badge, iv, pref.getIcon(), pref.getKey(),
+                        globalIndex, p, p.textPrimary);
                 badge.addView(iv);
                 row.addView(badge);
 

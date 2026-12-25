@@ -316,8 +316,10 @@ private fun CustomEnhancementsScreen(
     var elixirPastelWarm by remember {
         mutableStateOf(getSystemBool(context, ElixirPastelPalette.SETTING_PASTEL_WARM, true))
     }
-    var vividSettingsIcons by remember {
-        mutableStateOf(getSystemBool(context, VividSettingsIcons.SETTING_KEY, false))
+    var settingsIconStyle by remember {
+        mutableIntStateOf(
+            getSystemInt(context, VividSettingsIcons.SETTING_KEY, VividSettingsIcons.STYLE_STOCK).coerceIn(0, 3)
+        )
     }
     var customEnhancementsStyle by remember {
         mutableIntStateOf(
@@ -2129,14 +2131,19 @@ private fun CustomEnhancementsScreen(
                     }
                 )
                 SectionDivider()
-                SwitchRow(
+                SegmentedRow(
                     icon = Icons.Rounded.AutoAwesome,
                     title = stringResource(R.string.custom_settings_vivid_icons_title),
-                    summary = stringResource(R.string.custom_settings_vivid_icons_summary),
-                    checked = vividSettingsIcons,
-                    onCheckedChange = {
-                        vividSettingsIcons = it
-                        putSystemBool(context, VividSettingsIcons.SETTING_KEY, it)
+                    options = listOf(
+                        stringResource(R.string.custom_settings_icon_style_stock),
+                        stringResource(R.string.custom_settings_icon_style_circle),
+                        stringResource(R.string.custom_settings_icon_style_square),
+                        stringResource(R.string.custom_settings_icon_style_pastel)
+                    ),
+                    selectedIndex = settingsIconStyle,
+                    onSelect = { idx ->
+                        settingsIconStyle = idx
+                        putSystemInt(context, VividSettingsIcons.SETTING_KEY, idx)
                     }
                 )
                 SectionDivider()

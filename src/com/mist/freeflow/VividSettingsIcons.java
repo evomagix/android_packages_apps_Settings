@@ -1,17 +1,21 @@
 package com.mist.freeflow;
 
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
+import android.graphics.RectF;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.UserHandle;
 import android.provider.Settings;
+import android.view.Gravity;
+import android.widget.FrameLayout;
 import android.widget.ImageView;
 
 import androidx.annotation.ColorInt;
@@ -21,6 +25,7 @@ import androidx.preference.Preference;
 import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceViewHolder;
 
+import com.android.settings.R;
 import com.android.settingslib.widget.BannerMessagePreference;
 import com.android.settingslib.widget.FooterPreference;
 import com.android.settingslib.widget.LayoutPreference;
@@ -30,12 +35,21 @@ import com.android.settingslib.widget.UsageProgressBarPreference;
 import java.util.Locale;
 
 /**
- * Global toggleable vivid circular icon renderer matching the CustomOS FreeFlow hub aesthetic.
- * Controlled by Settings.System.custom_settings_vivid_icons (0 = off, 1 = on).
+ * Global Settings icon style engine.
+ * Controlled by Settings.System.custom_settings_vivid_icons:
+ *   0 = Stock (native icons without container)
+ *   1 = Circle (CustomOS vibrant colored circles with white glyphs)
+ *   2 = Square (14dp Bento Hub Monet tonal rounded squares)
+ *   3 = Pastel (Project Elixir / dynamic Monet pastel circles)
  */
 public final class VividSettingsIcons {
 
     public static final String SETTING_KEY = "custom_settings_vivid_icons";
+
+    public static final int STYLE_STOCK = 0;
+    public static final int STYLE_CIRCLE_VIVID = 1;
+    public static final int STYLE_ROUNDED_SQUARE = 2;
+    public static final int STYLE_CIRCLE_PASTEL = 3;
 
     private static final int COLOR_BLUE    = 0xFF1A73E8;
     private static final int COLOR_ORANGE  = 0xFFFB8C00;
@@ -54,13 +68,21 @@ public final class VividSettingsIcons {
     private VividSettingsIcons() {
     }
 
-    public static boolean isEnabled(Context context) {
-        if (context == null) return false;
-        return Settings.System.getIntForUser(
+    public static int getStyle(@Nullable Context context) {
+        if (context == null) return STYLE_STOCK;
+        int val = Settings.System.getIntForUser(
                 context.getContentResolver(),
                 SETTING_KEY,
-                0,
-                UserHandle.USER_CURRENT) != 0;
+                STYLE_STOCK,
+                UserHandle.USER_CURRENT);
+        if (val < STYLE_STOCK || val > STYLE_CIRCLE_PASTEL) {
+            return STYLE_STOCK;
+        }
+        return val;
+    }
+
+    public static boolean isEnabled(@Nullable Context context) {
+        return getStyle(context) != STYLE_STOCK;
     }
 
     @ColorInt
@@ -107,25 +129,133 @@ public final class VividSettingsIcons {
         return PALETTE[Math.abs(fallbackIndex) % PALETTE.length];
     }
 
+    /** Returns {bgColor, fgColor} matching Custom Settings Bento Hub Monet containers. */
+    public static int[] monetSquareColors(
+            @NonNull Context context, @Nullable String key, int fallbackIndex) {
+        boolean dark = (context.getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        int bucket = key != null ? Math.abs(key.hashCode()) % 3 : Math.abs(fallbackIndex) % 3;
+        switch (bucket) {
+            case 0:
+                return dark
+                        ? new int[] {
+                                context.getColor(android.R.color.system_accent1_700),
+                                context.getColor(android.R.color.system_accent1_100)
+                        }
+                        : new int[] {
+                                context.getColor(android.R.color.system_accent1_100),
+                                context.getColor(android.R.color.system_accent1_800)
+                        };
+            case 1:
+                return dark
+                        ? new int[] {
+                                context.getColor(android.R.color.system_accent2_700),
+                                context.getColor(android.R.color.system_accent2_100)
+                        }
+                        : new int[] {
+                                context.getColor(android.R.color.system_accent2_100),
+                                context.getColor(android.R.color.system_accent2_800)
+                        };
+            default:
+                return dark
+                        ? new int[] {
+                                context.getColor(android.R.color.system_accent3_700),
+                                context.getColor(android.R.color.system_accent3_100)
+                        }
+                        : new int[] {
+                                context.getColor(android.R.color.system_accent3_100),
+                                context.getColor(android.R.color.system_accent3_800)
+                        };
+        }
+    }
+
     public static void apply(
             @NonNull PreferenceViewHolder holder,
             @Nullable Preference pref,
             int position) {
         if (pref == null) return;
         Context context = pref.getContext();
-        if (!isEnabled(context)) return;
+        int style = getStyle(context);
+        if (style == STYLE_STOCK) return;
         if (shouldSkipPreference(pref)) return;
 
         ImageView iconView = (ImageView) holder.findViewById(android.R.id.icon);
         if (iconView == null || iconView.getVisibility() != android.view.View.VISIBLE) return;
         Drawable current = iconView.getDrawable();
-        if (current == null || current instanceof VividCircleDrawable) return;
+        if (current == null || current instanceof StyledIconDrawable) return;
         if (current instanceof AdaptiveIconDrawable || current instanceof BitmapDrawable) return;
 
-        int bg = colorForPreference(pref.getKey(), position);
+        int bg;
+        int fg;
+        boolean roundedSquare = false;
+        if (style == STYLE_ROUNDED_SQUARE) {
+            int[] pair = monetSquareColors(context, pref.getKey(), position);
+            bg = pair[0];
+            fg = pair[1];
+            roundedSquare = true;
+        } else if (style == STYLE_CIRCLE_PASTEL) {
+            ElixirPastelPalette p = ElixirPastelPalette.from(context);
+            bg = p.badgeColorForIndex(position);
+            fg = p.pillText;
+        } else {
+            bg = colorForPreference(pref.getKey(), position);
+            fg = Color.WHITE;
+        }
+
         iconView.setImageTintList(null);
         iconView.clearColorFilter();
-        iconView.setImageDrawable(new VividCircleDrawable(context, current, bg));
+        iconView.setImageDrawable(
+                new StyledIconDrawable(context, current, bg, fg, roundedSquare));
+    }
+
+    /**
+     * Styles a home-screen icon badge container (used by CustomOsHome and ElixirHome)
+     * according to the globally selected icon style (0=Stock, 1=Circle, 2=Square, 3=Pastel).
+     */
+    public static void applyBadge(
+            @NonNull Context context,
+            @NonNull FrameLayout badge,
+            @NonNull ImageView iv,
+            @Nullable Drawable icon,
+            @Nullable String key,
+            int index,
+            @NonNull ElixirPastelPalette pastel,
+            @ColorInt int stockTint) {
+        final int style = getStyle(context);
+        final float rFull = ElixirPastelPalette.dpf(context, 99f);
+        final float rSquare = ElixirPastelPalette.dpf(context, 14f);
+        final int iconPx = ElixirPastelPalette.dp(context, style == STYLE_STOCK ? 24f : 22f);
+
+        iv.setLayoutParams(new FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER));
+
+        int fg;
+        if (style == STYLE_STOCK) {
+            badge.setBackground(null);
+            fg = stockTint;
+        } else if (style == STYLE_ROUNDED_SQUARE) {
+            int[] pair = monetSquareColors(context, key, index);
+            badge.setBackground(ElixirPastelPalette.roundedRect(pair[0], rSquare));
+            fg = pair[1];
+        } else if (style == STYLE_CIRCLE_PASTEL) {
+            badge.setBackground(ElixirPastelPalette.roundedRect(
+                    pastel.badgeColorForIndex(index), rFull));
+            fg = pastel.pillText;
+        } else {
+            badge.setBackground(ElixirPastelPalette.roundedRect(
+                    colorForPreference(key, index), rFull));
+            fg = Color.WHITE;
+        }
+
+        if (icon != null) {
+            Drawable copy = icon.getConstantState() != null
+                    ? icon.getConstantState().newDrawable().mutate()
+                    : icon.mutate();
+            copy.setTint(fg);
+            iv.setImageDrawable(copy);
+        } else {
+            iv.setImageResource(R.drawable.ic_chevron_right_24dp);
+            iv.setColorFilter(fg);
+        }
     }
 
     private static boolean shouldSkipPreference(Preference pref) {
@@ -144,23 +274,33 @@ public final class VividSettingsIcons {
                 || cls.contains("Header");
     }
 
-    /** 40dp vibrant circular badge with a crisp 20dp white vector icon centered inside. */
-    public static final class VividCircleDrawable extends Drawable {
+    /** 40dp circular or 14dp rounded-square badge with a crisp 20dp centered vector glyph. */
+    public static final class StyledIconDrawable extends Drawable {
 
-        private final Paint mCirclePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final Paint mBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+        private final RectF mRectF = new RectF();
         private final Drawable mInner;
         private final int mSizePx;
         private final int mIconPx;
+        private final float mCornerRadiusPx;
+        private final boolean mRoundedSquare;
 
-        public VividCircleDrawable(Context context, Drawable inner, @ColorInt int bgColor) {
-            mCirclePaint.setColor(bgColor);
-            mCirclePaint.setStyle(Paint.Style.FILL);
+        public StyledIconDrawable(
+                Context context,
+                Drawable inner,
+                @ColorInt int bgColor,
+                @ColorInt int fgColor,
+                boolean roundedSquare) {
+            mBgPaint.setColor(bgColor);
+            mBgPaint.setStyle(Paint.Style.FILL);
             mSizePx = ElixirPastelPalette.dp(context, 40f);
             mIconPx = ElixirPastelPalette.dp(context, 20f);
+            mCornerRadiusPx = ElixirPastelPalette.dpf(context, 14f);
+            mRoundedSquare = roundedSquare;
             Drawable copy = inner.getConstantState() != null
                     ? inner.getConstantState().newDrawable().mutate()
                     : inner.mutate();
-            copy.setTint(Color.WHITE);
+            copy.setTint(fgColor);
             mInner = copy;
         }
 
@@ -170,10 +310,17 @@ public final class VividSettingsIcons {
             if (b.isEmpty()) return;
             float cx = b.exactCenterX();
             float cy = b.exactCenterY();
-            float r = Math.min(b.width(), b.height()) * 0.5f;
-            canvas.drawCircle(cx, cy, r, mCirclePaint);
+            float minDim = Math.min(b.width(), b.height());
+            if (mRoundedSquare) {
+                float halfBox = minDim * 0.5f;
+                mRectF.set(cx - halfBox, cy - halfBox, cx + halfBox, cy + halfBox);
+                float corner = Math.min(mCornerRadiusPx, minDim * 0.35f);
+                canvas.drawRoundRect(mRectF, corner, corner, mBgPaint);
+            } else {
+                canvas.drawCircle(cx, cy, minDim * 0.5f, mBgPaint);
+            }
 
-            int half = Math.round(Math.min(mIconPx, r * 1.05f) * 0.5f);
+            int half = Math.round(Math.min(mIconPx, minDim * 0.525f) * 0.5f);
             mInner.setBounds(
                     Math.round(cx) - half,
                     Math.round(cy) - half,
@@ -194,14 +341,14 @@ public final class VividSettingsIcons {
 
         @Override
         public void setAlpha(int alpha) {
-            mCirclePaint.setAlpha(alpha);
+            mBgPaint.setAlpha(alpha);
             mInner.setAlpha(alpha);
             invalidateSelf();
         }
 
         @Override
         public void setColorFilter(@Nullable ColorFilter colorFilter) {
-            // Keep vivid circle & white glyph untouched by theme tints.
+            // Preserve styled container & glyph contrast.
         }
 
         @Override

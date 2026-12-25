@@ -131,7 +131,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     private CustomOsHome mCustomOsHome;
     private int mHomeStyle;
     private boolean mPastelWarm;
-    private boolean mVividIcons;
+    private int mIconStyle;
     // A regular layout shows icons on homepage, whereas a simplified layout doesn't.
     private boolean mIsRegularLayout = true;
 
@@ -356,7 +356,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
         mHomeStyle = FreeFlowStyle.getStyle(this);
         mPastelWarm = ElixirPastelPalette.isWarmPastelEnabled(this);
-        mVividIcons = VividSettingsIcons.isEnabled(this);
+        mIconStyle = VividSettingsIcons.getStyle(this);
         final boolean embedded = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
         final boolean customOsHome = mHomeStyle == FreeFlowStyle.STYLE_CUSTOMOS && !embedded;
         final boolean elixirHome = mHomeStyle == FreeFlowStyle.STYLE_ELIXIR && !embedded;
@@ -487,7 +487,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         super.onRestart();
         if (FreeFlowStyle.getStyle(this) != mHomeStyle
                 || ElixirPastelPalette.isWarmPastelEnabled(this) != mPastelWarm
-                || VividSettingsIcons.isEnabled(this) != mVividIcons) {
+                || VividSettingsIcons.getStyle(this) != mIconStyle) {
             final Intent restart = new Intent(getIntent());
             restart.setFlags(0);
             startActivity(restart);
