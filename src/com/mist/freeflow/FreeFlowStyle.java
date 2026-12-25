@@ -19,6 +19,7 @@ public final class FreeFlowStyle {
     public static final String SETTING_KEY = "mist_settings_home_style";
     public static final int STYLE_TABS = 0;
     public static final int STYLE_FREEFLOW = 1;
+    public static final int STYLE_ELIXIR = 2;
 
     public static final String MISTIFY_ACTIVITY = "com.mist.freeflow.FreeFlowMistifyActivity";
 

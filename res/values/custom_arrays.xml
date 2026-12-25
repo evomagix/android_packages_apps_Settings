@@ -13,10 +13,12 @@
     <string-array name="custom_settings_home_style_entries" translatable="false">
         <item>@string/custom_settings_home_style_classic</item>
         <item>@string/custom_settings_home_style_freeflow</item>
+        <item>@string/custom_settings_home_style_elixir</item>
     </string-array>
     <string-array name="custom_settings_home_style_values" translatable="false">
         <item>0</item>
         <item>1</item>
+        <item>2</item>
     </string-array>
     <string-array name="custom_enhancements_style_entries" translatable="false">
         <item>@string/custom_enhancements_style_bento</item>

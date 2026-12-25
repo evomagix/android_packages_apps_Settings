@@ -161,6 +161,7 @@ import com.android.settings.gestures.quicklaunch.QuickLaunchHelper
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.core.SubSettingLauncher
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import com.mist.freeflow.ElixirPastelPalette
 import com.mist.freeflow.FreeFlowStyle
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -308,8 +309,11 @@ private fun CustomEnhancementsScreen(
     var freeFlowSearchExpanded by remember { mutableStateOf(false) }
     var settingsHomeStyle by remember {
         mutableIntStateOf(
-            getSystemInt(context, FreeFlowStyle.SETTING_KEY, FreeFlowStyle.STYLE_FREEFLOW).coerceIn(0, 1)
+            getSystemInt(context, FreeFlowStyle.SETTING_KEY, FreeFlowStyle.STYLE_FREEFLOW).coerceIn(0, 2)
         )
+    }
+    var elixirPastelWarm by remember {
+        mutableStateOf(getSystemBool(context, ElixirPastelPalette.SETTING_PASTEL_WARM, true))
     }
     var customEnhancementsStyle by remember {
         mutableIntStateOf(
@@ -2144,12 +2148,24 @@ private fun CustomEnhancementsScreen(
                     title = stringResource(R.string.custom_settings_home_style_title),
                     options = listOf(
                         stringResource(R.string.custom_settings_home_style_classic),
-                        stringResource(R.string.custom_settings_home_style_freeflow)
+                        stringResource(R.string.custom_settings_home_style_freeflow),
+                        stringResource(R.string.custom_settings_home_style_elixir)
                     ),
                     selectedIndex = settingsHomeStyle,
                     onSelect = { idx ->
                         settingsHomeStyle = idx
                         putSystemInt(context, FreeFlowStyle.SETTING_KEY, idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_elixir_pastel_warm_title),
+                    summary = stringResource(R.string.custom_elixir_pastel_warm_summary),
+                    checked = elixirPastelWarm,
+                    onCheckedChange = {
+                        elixirPastelWarm = it
+                        putSystemBool(context, ElixirPastelPalette.SETTING_PASTEL_WARM, it)
                     }
                 )
                 SectionDivider()

@@ -86,6 +86,8 @@ import com.android.settingslib.core.lifecycle.HideNonSystemOverlayMixin;
 import com.android.settingslib.widget.SettingsThemeHelper;
 
 import com.google.android.setupcompat.util.WizardManagerHelper;
+import com.mist.freeflow.ElixirHome;
+import com.mist.freeflow.ElixirPastelPalette;
 import com.mist.freeflow.FreeFlowHome;
 import com.mist.freeflow.FreeFlowStyle;
 
@@ -123,7 +125,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     private boolean mIsEmbeddingActivityEnabled;
     private boolean mIsTwoPane;
     private FreeFlowHome mFreeFlow;
+    private ElixirHome mElixirHome;
     private int mHomeStyle;
+    private boolean mPastelWarm;
     // A regular layout shows icons on homepage, whereas a simplified layout doesn't.
     private boolean mIsRegularLayout = true;
 
@@ -184,6 +188,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
     /** Returns the main content fragment */
     public TopLevelSettings getMainFragment() {
+        if (mElixirHome != null) return mElixirHome.getMainFragment();
         return mFreeFlow != null ? mFreeFlow.getMainFragment() : mMainFragment;
     }
 
@@ -345,11 +350,16 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         }
 
         mHomeStyle = FreeFlowStyle.getStyle(this);
+        mPastelWarm = ElixirPastelPalette.isWarmPastelEnabled(this);
+        final boolean elixirHome = mHomeStyle == FreeFlowStyle.STYLE_ELIXIR
+                && !ActivityEmbeddingUtils.isAlreadyEmbedded(this);
         final boolean freeFlow = mHomeStyle == FreeFlowStyle.STYLE_FREEFLOW
                 && !ActivityEmbeddingUtils.isAlreadyEmbedded(this);
+        final boolean customHome = elixirHome || freeFlow;
         setupEdgeToEdge();
-        setContentView(freeFlow ? R.layout.freeflow_homepage
-                : R.layout.settings_homepage_container);
+        setContentView(elixirHome ? R.layout.elixir_homepage
+                : (freeFlow ? R.layout.freeflow_homepage
+                : R.layout.settings_homepage_container));
 
         mIsTwoPane = ActivityEmbeddingUtils.isAlreadyEmbedded(this);
 
@@ -412,7 +422,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
             final boolean scrollNeeded = mIsEmbeddingActivityEnabled
                     && !TextUtils.equals(getString(DEFAULT_HIGHLIGHT_MENU_KEY), highlightMenuKey);
             showSuggestionFragment(scrollNeeded);
-            if (!freeFlow && !Flags.updatedSuggestionCardAosp()
+            if (!customHome && !Flags.updatedSuggestionCardAosp()
                     && FeatureFlagUtils.isEnabled(this, FeatureFlags.CONTEXTUAL_HOME)) {
                 showFragment(() -> new ContextualCardsFragment(), R.id.contextual_cards_content);
                 FrameLayout mainContent = findViewById(R.id.main_content);
@@ -422,7 +432,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                 }
             }
         }
-        if (!freeFlow) {
+        if (!customHome) {
             mMainFragment = showFragment(() -> {
                 final TopLevelSettings fragment = new TopLevelSettings();
                 fragment.getArguments().putString(SettingsActivity.EXTRA_FRAGMENT_ARG_KEY,
@@ -468,7 +478,8 @@ public class SettingsHomepageActivity extends FragmentActivity implements
     @Override
     protected void onRestart() {
         super.onRestart();
-        if (FreeFlowStyle.getStyle(this) != mHomeStyle) {
+        if (FreeFlowStyle.getStyle(this) != mHomeStyle
+                || ElixirPastelPalette.isWarmPastelEnabled(this) != mPastelWarm) {
             final Intent restart = new Intent(getIntent());
             restart.setFlags(0);
             startActivity(restart);
@@ -551,7 +562,7 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                             | WindowInsetsCompat.Type.displayCutout());
                     // Apply the insets paddings to the view.
                     v.setPadding(insets.left, 0, insets.right,
-                            mFreeFlow != null ? 0 : insets.bottom);
+                            (mFreeFlow != null || mElixirHome != null) ? 0 : insets.bottom);
 
                     // reset the top padding of search bar container to original top padding
                     // plus insets top.
@@ -562,6 +573,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                             container.getPaddingRight(), container.getPaddingBottom());
                     if (mFreeFlow != null) {
                         mFreeFlow.onInsets(insets.top, insets.bottom);
+                    }
+                    if (mElixirHome != null) {
+                        mElixirHome.onInsets(insets.top, insets.bottom);
                     }
 
                     // Return CONSUMED if you don't want the window insets to keep being
@@ -908,6 +922,11 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         if (scrollableContainer != null) {
             scrollableContainer.setScrollCaptureHint(
                     View.SCROLL_CAPTURE_HINT_EXCLUDE_DESCENDANTS);
+        }
+        if (findViewById(R.id.elixir_list_container) != null) {
+            mElixirHome = new ElixirHome(this);
+            mElixirHome.init(firstLaunch);
+            return;
         }
         if (findViewById(R.id.ff_grid) != null) {
             mFreeFlow = new FreeFlowHome(this);
