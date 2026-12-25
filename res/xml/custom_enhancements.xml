@@ -372,13 +372,6 @@
             android:fragment="com.android.settings.custom.obscura.ObscuraAppSettings"/>
 
         <Preference
-            android:key="play_integrity_settings"
-            android:title="@string/play_integrity_title"
-            android:summary="@string/play_integrity_summary"
-            android:fragment="com.android.settings.custom.PlayIntegritySettings"
-            android:icon="@drawable/ic_ce_ic_privacy_shield_24dp"/>
-
-        <Preference
             android:key="app_lock_settings"
             android:title="@string/custom_app_lock_title"
             android:summary="@string/custom_app_lock_summary"
@@ -411,24 +404,10 @@
             android:icon="@drawable/ic_fingerprint" />
     </PreferenceCategory>
 
-    <!-- System & Spoofing Tweaks -->
+    <!-- System Tweaks -->
     <PreferenceCategory
         android:key="category_key_custom_system_tweaks"
         android:title="@string/custom_system_tweaks_category">
-
-        <lineageos.preference.SecureSettingSwitchPreference
-            android:key="custom_photos_spoof"
-            android:title="@string/custom_photos_spoof_title"
-            android:summary="@string/custom_photos_spoof_summary"
-            android:defaultValue="false"
-            android:icon="@drawable/ic_ce_ic_photo_library" />
-
-        <lineageos.preference.SecureSettingSwitchPreference
-            android:key="custom_games_spoof"
-            android:title="@string/custom_games_spoof_title"
-            android:summary="@string/custom_games_spoof_summary"
-            android:defaultValue="false"
-            android:icon="@drawable/ic_ce_games" />
 
         <lineageos.preference.SecureSettingSwitchPreference
             android:key="disable_secure_windows"
@@ -454,16 +433,5 @@
             android:selectable="false"
             android:title="@string/custom_credits_title"
             android:summary="@string/custom_credits_summary" />
-    </PreferenceCategory>
-
-    <PreferenceCategory
-        android:key="spoofing_category"
-        android:title="@string/spoofing_title">
-
-        <Preference
-            android:key="spoofing_settings"
-            android:title="@string/spoofing_title"
-            android:summary="@string/spoofing_summary"
-            android:fragment="com.android.settings.development.spoof.SpoofingSettings" />
     </PreferenceCategory>
 </PreferenceScreen>

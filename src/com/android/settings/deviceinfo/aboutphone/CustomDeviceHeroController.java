@@ -57,14 +57,12 @@ public final class CustomDeviceHeroController {
         ProgressBar batteryProgress = headerPreference.findViewById(R.id.hero_battery_progress);
         TextView displayView = headerPreference.findViewById(R.id.hero_chip_display);
         TextView kernelView = headerPreference.findViewById(R.id.hero_chip_kernel);
-        TextView pifStatusView = headerPreference.findViewById(R.id.hero_pif_status);
 
         View hwTile = headerPreference.findViewById(R.id.hero_tile_hw);
         View storageTile = headerPreference.findViewById(R.id.hero_tile_storage);
         View batteryTile = headerPreference.findViewById(R.id.hero_tile_battery);
         View displayTile = headerPreference.findViewById(R.id.hero_tile_display);
         View kernelTile = headerPreference.findViewById(R.id.hero_tile_kernel);
-        View pifBanner = headerPreference.findViewById(R.id.hero_pif_banner);
 
         if (titleView != null) {
             titleView.setText("CustomOS");
@@ -90,31 +88,6 @@ public final class CustomDeviceHeroController {
         }
         if (kernelView != null) {
             kernelView.setText(getKernelSummary());
-        }
-        if (pifStatusView != null) {
-            boolean pifEnabled = Settings.Secure.getIntForUser(
-                    context.getContentResolver(), "custom_pif_enabled", 1, UserHandle.USER_CURRENT) == 1;
-            String curJson = Settings.Secure.getStringForUser(
-                    context.getContentResolver(), "spoof_pif_config", UserHandle.USER_CURRENT);
-            boolean isEs = "es".equalsIgnoreCase(Locale.getDefault().getLanguage());
-            if (!pifEnabled) {
-                pifStatusView.setText(isEs
-                        ? "Play Integrity Fix: Desactivado"
-                        : "Play Integrity Fix: Disabled");
-            } else if (!TextUtils.isEmpty(curJson)) {
-                String spoofModel = "pif.json";
-                try {
-                    JSONObject obj = new JSONObject(curJson);
-                    spoofModel = obj.optString("MODEL", obj.optString("model", "pif.json"));
-                } catch (Exception ignored) {}
-                pifStatusView.setText((isEs
-                        ? "Play Integrity Fix: Activo ("
-                        : "Play Integrity Fix: Active (") + spoofModel + ")");
-            } else {
-                pifStatusView.setText(isEs
-                        ? "Play Integrity Fix: Activo (Predeterminado)"
-                        : "Play Integrity Fix: Active (Default)");
-            }
         }
 
         if (hwTile != null) {
@@ -146,12 +119,6 @@ public final class CustomDeviceHeroController {
                     context,
                     "com.android.settings.deviceinfo.firmwareversion.FirmwareVersionSettings",
                     R.string.firmware_version));
-        }
-        if (pifBanner != null) {
-            pifBanner.setOnClickListener(v -> launchFragment(
-                    context,
-                    "com.android.settings.custom.PlayIntegritySettings",
-                    R.string.play_integrity_title));
         }
     }
 

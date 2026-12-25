@@ -243,8 +243,6 @@ public class SettingsGateway {
             "com.android.settings.custom.gamemode.GameModeSettings",
             "com.android.settings.custom.audio.AppVolumeSettings",
             "com.android.settings.custom.MonetSettings",
-            "com.android.settings.custom.PlayIntegritySettings",
-            "com.android.settings.development.spoof.SpoofingSettings",
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
             CreateShortcut.class.getName(),
             BluetoothPairingDetail.class.getName(),

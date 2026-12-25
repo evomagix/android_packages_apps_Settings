@@ -552,8 +552,6 @@ private fun CustomEnhancementsScreen(
     var lockWeatherWind by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_wind_info", false)) }
     var lockWeatherHumidity by remember { mutableStateOf(getSystemBool(context, "lockscreen_weather_humidity_info", false)) }
 
-    var photosSpoof by remember { mutableStateOf(getSecureBool(context, "custom_photos_spoof", false)) }
-    var gamesSpoof by remember { mutableStateOf(getSecureBool(context, "custom_games_spoof", false)) }
     val sensorPrivacy = remember { context.getSystemService(SensorPrivacyManager::class.java) }
     val colorDisplay = remember { context.getSystemService(ColorDisplayManager::class.java) }
     var allSensorsOff by remember { mutableStateOf(sensorPrivacy?.isAllSensorPrivacyEnabled ?: false) }
@@ -664,49 +662,6 @@ private fun CustomEnhancementsScreen(
         arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16")
     }
     val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
-
-    var hasKeybox by remember { mutableStateOf(false) }
-    var showTargetDialog by remember { mutableStateOf(false) }
-    var targetText by remember { mutableStateOf("com.google.android.gms\ncom.android.vending") }
-    val keyboxLauncher = rememberLauncherForActivityResult(
-        contract = ActivityResultContracts.OpenDocument()
-    ) { uri: Uri? ->
-        if (uri != null) {
-            val maxKeyboxBytes = 1024 * 1024
-            val xml = try {
-                val bytes = context.contentResolver.openInputStream(uri)?.use {
-                    it.readNBytes(maxKeyboxBytes + 1)
-                } ?: ByteArray(0)
-                if (bytes.size > maxKeyboxBytes) {
-                    Toast.makeText(context, "Archivo demasiado grande (máx. 1 MiB)", Toast.LENGTH_SHORT).show()
-                    return@rememberLauncherForActivityResult
-                }
-                val decoder = StandardCharsets.UTF_8.newDecoder()
-                    .onMalformedInput(CodingErrorAction.REPORT)
-                    .onUnmappableCharacter(CodingErrorAction.REPORT)
-                decoder.decode(ByteBuffer.wrap(bytes)).toString().trim()
-            } catch (_: CharacterCodingException) {
-                Toast.makeText(context, "Codificación UTF-8 no válida", Toast.LENGTH_SHORT).show()
-                return@rememberLauncherForActivityResult
-            } catch (_: Exception) {
-                null
-            }
-
-            val validationError = if (xml.isNullOrBlank()) {
-                "Keybox vacío o ilegible"
-            } else {
-                null
-            }
-
-            if (validationError == null && xml != null) {
-                val saved = false
-                hasKeybox = true
-                Toast.makeText(context, "Keybox importado", Toast.LENGTH_SHORT).show()
-            } else {
-                Toast.makeText(context, "Keybox no válido: $validationError", Toast.LENGTH_LONG).show()
-            }
-        }
-    }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -3089,7 +3044,7 @@ private fun CustomEnhancementsScreen(
 
         if (shouldShowSection(
                 EnhancementCategory.PRIVACY,
-                "privacy", "privacidad", "obscura", "integrity", "play", "pif", "keybox",
+                "privacy", "privacidad", "obscura",
                 "applock", "bloqueo", "firewall", "seguridad", "security"
             )
         ) {
@@ -3105,69 +3060,6 @@ private fun CustomEnhancementsScreen(
                     summary = stringResource(R.string.obscura_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.obscura.ObscuraAppSettings", R.string.obscura_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.VerifiedUser,
-                    title = stringResource(R.string.play_integrity_title),
-                    summary = stringResource(R.string.play_integrity_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.PlayIntegritySettings", R.string.play_integrity_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(R.string.spoofing_title),
-                    summary = stringResource(R.string.spoofing_summary),
-                    onClick = {
-                        onLaunchSubSetting(
-                            "com.android.settings.development.spoof.SpoofingSettings",
-                            R.string.spoofing_title
-                        )
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.VpnKey,
-                    title = if (isEs) "Importar Keybox (XML)" else "Import Keybox (XML)",
-                    summary = if (hasKeybox) {
-                        if (isEs) "Activo (pulsa para reemplazar)" else "Active (tap to replace)"
-                    } else {
-                        if (isEs) "Sin keybox (usando fallback PIF)" else "No keybox (using PIF fallback)"
-                    },
-                    onClick = {
-                        keyboxLauncher.launch(arrayOf("text/xml", "application/xml", "*/*"))
-                    }
-                )
-                AnimatedVisibility(
-                    visible = hasKeybox,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-                    Column {
-                        SectionDivider()
-                        NavigationRow(
-                            icon = Icons.Rounded.Security,
-                            title = if (isEs) "Eliminar Keybox" else "Remove Keybox",
-                            summary = if (isEs) "Volver al modo fallback PIF" else "Revert to PIF fallback mode",
-                            onClick = {
-                                
-                                hasKeybox = false
-                                Toast.makeText(context, "Keybox eliminado", Toast.LENGTH_SHORT).show()
-                            }
-                        )
-                    }
-                }
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.VpnKey,
-                    title = if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps",
-                    summary = if (isEs) "Paquetes con atestación (uno por línea)" else "Attested packages (one per line)",
-                    onClick = {
-                        targetText = null ?: "com.google.android.gms\ncom.android.vending"
-                        showTargetDialog = true
                     }
                 )
                 SectionDivider()
@@ -3823,7 +3715,7 @@ private fun CustomEnhancementsScreen(
 
         if (shouldShowSection(
                 EnhancementCategory.SYSTEM,
-                "system", "sistema", "spoof", "photos", "games", "thermal", "carga", "charging",
+                "system", "sistema", "thermal", "carga", "charging",
                 "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
@@ -3960,28 +3852,6 @@ private fun CustomEnhancementsScreen(
                     summary = stringResource(R.string.custom_appvol_row_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PhotoLibrary,
-                    title = stringResource(R.string.custom_photos_spoof_title),
-                    summary = stringResource(R.string.custom_photos_spoof_summary),
-                    checked = photosSpoof,
-                    onCheckedChange = {
-                        photosSpoof = it
-                        putSecureBool(context, "custom_photos_spoof", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.SportsEsports,
-                    title = stringResource(R.string.custom_games_spoof_title),
-                    summary = stringResource(R.string.custom_games_spoof_summary),
-                    checked = gamesSpoof,
-                    onCheckedChange = {
-                        gamesSpoof = it
-                        putSecureBool(context, "custom_games_spoof", it)
                     }
                 )
                 SectionDivider()
@@ -4399,57 +4269,6 @@ private fun CustomEnhancementsScreen(
             )
         }
         ActiveDialog.NONE -> Unit
-    }
-
-    if (showTargetDialog) {
-        AlertDialog(
-            onDismissRequest = { showTargetDialog = false },
-            title = {
-                Text(if (isEs) "Apps objetivo TrickyStore" else "TrickyStore Target Apps")
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(
-                        text = if (isEs) {
-                            "Un paquete por línea. Usa ! al final para modo generate o ? para leaf hack."
-                        } else {
-                            "One package per line. Append ! for generate mode or ? for leaf hack."
-                        },
-                        style = MaterialTheme.typography.bodySmall
-                    )
-                    OutlinedTextField(
-                        value = targetText,
-                        onValueChange = { targetText = it },
-                        modifier = Modifier.fillMaxWidth().height(180.dp),
-                        singleLine = false
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        val cleaned = targetText.lines()
-                            .map { it.trim() }
-                            .filter { it.isNotEmpty() }
-                            .joinToString("\n")
-targetText = cleaned
-                        showTargetDialog = false
-                        Toast.makeText(
-                            context,
-                            if (isEs) "Lista de objetivos guardada" else "Target list saved",
-                            Toast.LENGTH_SHORT
-                        ).show()
-                    }
-                ) {
-                    Text(if (isEs) "Guardar" else "Save")
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showTargetDialog = false }) {
-                    Text(if (isEs) "Cancelar" else "Cancel")
-                }
-            }
-        )
     }
 }
 
