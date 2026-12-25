@@ -498,6 +498,7 @@ private fun CustomEnhancementsScreen(
     var dynamicBarEnabled by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_enabled", true)) }
     var dynamicBarKeyguard by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_keyguard_enabled", false)) }
     var dynamicBarHaptics by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_haptics", true)) }
+    var dynamicBarMorph by remember { mutableStateOf(getSecureBool(context, "ax_dynamic_bar_chip_morph", true)) }
 
     var batteryPercent by remember { mutableStateOf(getSystemInt(context, "status_bar_show_battery_percent", 0).toString()) }
     var fpIcon by remember { mutableStateOf(getSystemString(context, "custom_fp_icon", "0")) }
@@ -2088,6 +2089,18 @@ private fun CustomEnhancementsScreen(
                             onCheckedChange = {
                                 dynamicBarHaptics = it
                                 putSecureBool(context, "ax_dynamic_bar_haptics", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = if (isEs) "Animación morph de Isla Dinámica" else "Dynamic Bar morph animation",
+                            summary = if (isEs) "Transforma la píldora fluidamente en el panel expandido y apila las tarjetas"
+                            else "Smoothly morph the chip into the expanded panel with stacked cards",
+                            checked = dynamicBarMorph,
+                            onCheckedChange = {
+                                dynamicBarMorph = it
+                                putSecureBool(context, "ax_dynamic_bar_chip_morph", it)
                             }
                         )
                         SectionDivider()
