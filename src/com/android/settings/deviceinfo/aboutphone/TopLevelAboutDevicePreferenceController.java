@@ -16,15 +16,36 @@
 
 package com.android.settings.deviceinfo.aboutphone;
 
+import android.app.settings.SettingsEnums;
 import android.content.Context;
+import android.os.UserHandle;
+import android.provider.Settings;
+import android.text.TextUtils;
 
+import androidx.preference.Preference;
+
+import com.android.settings.R;
 import com.android.settings.core.BasePreferenceController;
+import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.deviceinfo.DeviceNamePreferenceController;
+import com.mist.utils.MistAboutPhoneFragment;
 
 public class TopLevelAboutDevicePreferenceController extends BasePreferenceController {
 
+    public static final String ABOUT_STYLE_KEY = "custom_about_phone_style";
+    public static final int ABOUT_STYLE_CLASSIC = 0;
+    public static final int ABOUT_STYLE_FREEFLOW = 1;
+
     public TopLevelAboutDevicePreferenceController(Context context, String preferenceKey) {
         super(context, preferenceKey);
+    }
+
+    public static boolean isFreeFlowAboutEnabled(Context context) {
+        return Settings.System.getIntForUser(
+                context.getContentResolver(),
+                ABOUT_STYLE_KEY,
+                ABOUT_STYLE_FREEFLOW,
+                UserHandle.USER_CURRENT) == ABOUT_STYLE_FREEFLOW;
     }
 
     @Override
@@ -37,5 +58,19 @@ public class TopLevelAboutDevicePreferenceController extends BasePreferenceContr
         final DeviceNamePreferenceController deviceNamePreferenceController =
                 new DeviceNamePreferenceController(mContext, "unused_key");
         return deviceNamePreferenceController.getSummary();
+    }
+
+    @Override
+    public boolean handlePreferenceTreeClick(Preference preference) {
+        if (TextUtils.equals(preference.getKey(), getPreferenceKey())
+                && isFreeFlowAboutEnabled(mContext)) {
+            new SubSettingLauncher(mContext)
+                    .setDestination(MistAboutPhoneFragment.class.getName())
+                    .setTitleRes(R.string.about_settings)
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch();
+            return true;
+        }
+        return super.handlePreferenceTreeClick(preference);
     }
 }

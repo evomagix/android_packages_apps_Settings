@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 CustomOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<PreferenceScreen
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:settings="http://schemas.android.com/apk/res-auto"
+    android:key="mist_about_phone_screen"
+    android:title="@string/about_settings">
+
+    <com.android.settingslib.widget.LayoutPreference
+        android:key="hyper_about_layout"
+        android:layout="@layout/about_phone"
+        android:selectable="false"
+        settings:controller="com.mist.utils.HyperPreference"
+        settings:allowDividerAbove="false"
+        settings:allowDividerBelow="false"
+        settings:iconSpaceReserved="false" />
+
+    <Preference
+        android:key="mist_my_device_info"
+        android:icon="@drawable/ic_homepage_about"
+        android:title="@string/mist_my_device_info"
+        android:summary="@string/mist_my_device_info_summary" />
+
+</PreferenceScreen>

@@ -82,6 +82,9 @@
     <string name="custom_enhancements_style_title">Custom Settings style</string>
     <string name="custom_enhancements_style_bento">Bento Hub</string>
     <string name="custom_enhancements_style_freeflow">FreeFlow</string>
+    <string name="custom_about_phone_style_title">About phone style</string>
+    <string name="custom_about_phone_style_classic">Classic</string>
+    <string name="custom_about_phone_style_freeflow">FreeFlow</string>
     <string name="custom_credits_title">Credits</string>
     <string name="custom_credits_summary">Built on CustomOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
     <string name="custom_fp_icon_title">Fingerprint icon</string>

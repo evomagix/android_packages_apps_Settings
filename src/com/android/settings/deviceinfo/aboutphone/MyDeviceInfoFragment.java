@@ -71,6 +71,7 @@ import java.util.function.Consumer;
 public class MyDeviceInfoFragment extends DashboardFragment
         implements DeviceNamePreferenceController.DeviceNamePreferenceHost {
 
+    public static final String EXTRA_HIDE_CUSTOM_HERO = "custom_hide_about_hero";
     private static final String LOG_TAG = "MyDeviceInfoFragment";
     private static final String KEY_EID_INFO = "eid_info";
     private static final String KEY_MY_DEVICE_INFO_HEADER = "my_device_info_header";
@@ -207,7 +208,13 @@ public class MyDeviceInfoFragment extends DashboardFragment
         final LayoutPreference headerPreference =
                 getPreferenceScreen().findPreference(KEY_MY_DEVICE_INFO_HEADER);
         if (headerPreference != null) {
-            CustomDeviceHeroController.bind(this, headerPreference);
+            boolean hideHero = getArguments() != null
+                    && getArguments().getBoolean(EXTRA_HIDE_CUSTOM_HERO, false);
+            if (hideHero) {
+                headerPreference.setVisible(false);
+            } else {
+                CustomDeviceHeroController.bind(this, headerPreference);
+            }
         }
     }
 

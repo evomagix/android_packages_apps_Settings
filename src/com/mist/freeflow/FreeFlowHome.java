@@ -7,18 +7,24 @@ package com.mist.freeflow;
 
 import android.animation.ArgbEvaluator;
 import android.animation.ValueAnimator;
+import android.app.WallpaperManager;
 import android.app.settings.SettingsEnums;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.pm.PackageManager;
+import android.content.res.ColorStateList;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.BatteryManager;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemProperties;
 import android.os.storage.StorageManager;
+import android.text.TextUtils;
 import android.text.format.Formatter;
 import android.view.View;
 import android.view.ViewGroup;
@@ -42,8 +48,10 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.android.settings.R;
 import com.android.settings.core.SubSettingLauncher;
 import com.android.settings.custom.CustomEnhancements;
+import com.android.settings.deviceinfo.aboutphone.TopLevelAboutDevicePreferenceController;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
+import com.mist.utils.MistAboutPhoneFragment;
 import com.android.settingslib.deviceinfo.PrivateStorageInfo;
 import com.android.settingslib.deviceinfo.StorageManagerVolumeProvider;
 import com.android.settingslib.utils.ThreadUtils;
@@ -399,7 +407,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         if (logo == null) {
             return;
         }
-        logo.setOnClickListener(v -> openAbout());
+        logo.setOnClickListener(v -> showCustomInfoSheet());
         logo.setOnTouchListener((v, ev) -> {
             switch (ev.getActionMasked()) {
                 case android.view.MotionEvent.ACTION_DOWN:
@@ -1001,7 +1009,120 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
                 .launch();
     }
 
+    private void showCustomInfoSheet() {
+        final BottomSheetDialog dialog = new BottomSheetDialog(
+                mActivity, R.style.MistBottomSheetDialogTheme);
+        dialog.setContentView(R.layout.mist_bottom_sheet);
+
+        ImageView wallpaperView = dialog.findViewById(R.id.wallpaper_view);
+        if (wallpaperView != null) {
+            try {
+                Drawable wp = WallpaperManager.getInstance(mActivity).getDrawable();
+                if (wp != null) {
+                    wallpaperView.setImageDrawable(wp);
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+
+        String model = SystemProperties.get("ro.product.model", Build.MODEL);
+        String codename = !TextUtils.isEmpty(SystemProperties.get("ro.custom.device", ""))
+                ? SystemProperties.get("ro.custom.device", "")
+                : Build.DEVICE;
+        TextView deviceTv = dialog.findViewById(R.id.mist_device);
+        if (deviceTv != null) {
+            deviceTv.setText(model);
+        }
+        TextView androidTv = dialog.findViewById(R.id.mist_android_ver);
+        if (androidTv != null) {
+            androidTv.setText(mActivity.getString(R.string.mist_about_android_value,
+                    Build.VERSION.RELEASE_OR_CODENAME) + " · " + codename);
+        }
+
+        String version = SystemProperties.get("ro.custom.version", "");
+        if (TextUtils.isEmpty(version)) {
+            version = SystemProperties.get("ro.lineage.display.version", Build.DISPLAY);
+        }
+        TextView versionTv = dialog.findViewById(R.id.mist_version);
+        if (versionTv != null) {
+            versionTv.setText(version);
+        }
+
+        String maintainer = SystemProperties.get("ro.custom.maintainer", "");
+        if (TextUtils.isEmpty(maintainer)) {
+            maintainer = SystemProperties.get("ro.lineage.maintainer",
+                    mActivity.getString(R.string.maintainer_string));
+        }
+        TextView maintainerTv = dialog.findViewById(R.id.mist_maintainer);
+        if (maintainerTv != null) {
+            maintainerTv.setText(maintainer);
+        }
+
+        String buildDate = SystemProperties.get("ro.build.date", "");
+        TextView dateTv = dialog.findViewById(R.id.mist_build_date);
+        if (dateTv != null) {
+            dateTv.setText(buildDate);
+        }
+
+        String buildType = SystemProperties.get("ro.custom.buildtype", "");
+        if (TextUtils.isEmpty(buildType)) {
+            buildType = SystemProperties.get("ro.lineage.releasetype", "OFFICIAL");
+        }
+        boolean official = "OFFICIAL".equalsIgnoreCase(buildType);
+        View chipFrame = dialog.findViewById(R.id.frame_build_type);
+        ImageView chipIcon = dialog.findViewById(R.id.status_chip);
+        TextView chipText = dialog.findViewById(R.id.mist_build_type);
+        int chipBg = mActivity.getColor(official ? R.color.mist_about_official_container
+                : R.color.mist_about_unofficial_container);
+        int chipFg = mActivity.getColor(official ? R.color.mist_about_on_official_container
+                : R.color.mist_about_on_unofficial_container);
+        if (chipFrame != null) {
+            chipFrame.setBackgroundTintList(ColorStateList.valueOf(chipBg));
+        }
+        if (chipIcon != null) {
+            chipIcon.setImageResource(official ? R.drawable.mist_about_ic_verified
+                    : R.drawable.mist_about_ic_unverified);
+            chipIcon.setImageTintList(ColorStateList.valueOf(chipFg));
+        }
+        if (chipText != null) {
+            chipText.setText(official ? R.string.mist_about_official
+                    : R.string.mist_about_unofficial);
+            chipText.setTextColor(chipFg);
+        }
+
+        View openAboutBtn = dialog.findViewById(R.id.btn_open_about);
+        if (openAboutBtn != null) {
+            openAboutBtn.setOnClickListener(v -> {
+                dialog.dismiss();
+                openAbout();
+            });
+        }
+
+        View updaterBtn = dialog.findViewById(R.id.btn_updater);
+        if (updaterBtn != null) {
+            Intent updaterIntent = new Intent(Intent.ACTION_MAIN)
+                    .setClassName("org.lineageos.updater", "org.lineageos.updater.UpdatesActivity");
+            if (updaterIntent.resolveActivity(mActivity.getPackageManager()) != null) {
+                updaterBtn.setVisibility(View.VISIBLE);
+                updaterBtn.setOnClickListener(v -> {
+                    dialog.dismiss();
+                    mActivity.startActivity(updaterIntent);
+                });
+            }
+        }
+
+        dialog.show();
+    }
+
     private void openAbout() {
+        if (TopLevelAboutDevicePreferenceController.isFreeFlowAboutEnabled(mActivity)) {
+            new SubSettingLauncher(mActivity)
+                    .setDestination(MistAboutPhoneFragment.class.getName())
+                    .setTitleRes(R.string.about_settings)
+                    .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
+                    .launch();
+            return;
+        }
         PreferenceScreen screen = screen();
         Preference about = screen != null ? screen.findPreference(KEY_ABOUT) : null;
         if (about != null && about.isEnabled()) {

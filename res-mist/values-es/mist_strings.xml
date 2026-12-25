@@ -1,0 +1,55 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 CustomOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+
+    <!-- Quick info bottom sheet -->
+    <string name="open_updater">Actualizaciones</string>
+    <string name="bottomsheet_title">CustomOS</string>
+    <string name="maintainer">Mantenedor</string>
+    <string name="mist_build_date">Fecha de compilación</string>
+    <string name="build_type">Tipo de compilación</string>
+    <string name="device">Dispositivo</string>
+    <string name="version">Versión</string>
+    <string name="android">Versión de Android</string>
+    <string name="firmware_info">Firmware</string>
+    <string name="maintainer_string">CustomOS</string>
+
+    <!-- About Phone (Material 3 Expressive) -->
+    <string name="text_processor">Procesador</string>
+    <string name="text_display">Resolución</string>
+    <string name="text_battery">Capacidad de batería</string>
+    <string name="text_camera_rear">Cámara trasera</string>
+    <string name="screen_size">Tamaño de pantalla</string>
+    <string name="platform_title">Plataforma</string>
+    <string name="build_date">Fecha de compilación</string>
+    <string name="text_build_number">Número de compilación</string>
+    <string name="front_camer">Cámara frontal</string>
+    <string name="ram_active_label">Activa</string>
+
+    <string name="mist_about_switch_header">Cambiar estilo de cabecera</string>
+    <string name="mist_about_official">OFICIAL</string>
+    <string name="mist_about_unofficial">CUSTOM</string>
+    <string name="mist_about_device_sub"><xliff:g id="model" example="Pixel 10">%1$s</xliff:g> · <xliff:g id="codename" example="blazer">%2$s</xliff:g></string>
+    <string name="mist_about_version_chip"><xliff:g id="version" example="17.0">%1$s</xliff:g> · <xliff:g id="codename" example="CustomOS">%2$s</xliff:g></string>
+    <string name="mist_about_mist_version">Versión de CustomOS</string>
+    <string name="mist_about_maintainer">Mantenedor</string>
+    <string name="mist_about_android_version">Versión de Android</string>
+    <string name="mist_about_android_value">Android <xliff:g id="release" example="17">%1$s</xliff:g></string>
+    <string name="mist_about_android_dessert">CustomOS</string>
+    <string name="mist_about_security_update">Parche de seguridad</string>
+    <string name="mist_about_memory_storage">Memoria y almacenamiento</string>
+    <string name="mist_about_ram">RAM</string>
+    <string name="mist_about_ram_value"><xliff:g id="size" example="12">%1$d</xliff:g> GB · <xliff:g id="label" example="Activa">%2$s</xliff:g></string>
+    <string name="mist_about_storage">Almacenamiento</string>
+    <string name="mist_about_storage_value"><xliff:g id="used" example="74 GB">%1$s</xliff:g> de <xliff:g id="total" example="128 GB">%2$s</xliff:g> usados</string>
+    <string name="mist_about_percent"><xliff:g id="percent" example="58">%1$d</xliff:g>%%</string>
+    <string name="mist_about_specifications">Especificaciones</string>
+    <string name="mist_about_battery">Batería</string>
+    <string name="mist_about_build">Compilación</string>
+    <string name="mist_about_kernel_version">Versión del kernel</string>
+    <string name="mist_my_device_info">Información del dispositivo</string>
+    <string name="mist_my_device_info_summary">Nombre del dispositivo, modelo, IMEI, estado e información legal</string>
+</resources>

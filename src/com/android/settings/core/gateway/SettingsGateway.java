@@ -273,6 +273,7 @@ public class SettingsGateway {
             UserDictionarySettings.class.getName(),
             DisplaySettings.class.getName(),
             com.android.settings.custom.CustomEnhancements.class.getName(),
+            com.mist.utils.MistAboutPhoneFragment.class.getName(),
             MyDeviceInfoFragment.class.getName(),
             ModuleLicensesDashboard.class.getName(),
             ManageApplications.class.getName(),

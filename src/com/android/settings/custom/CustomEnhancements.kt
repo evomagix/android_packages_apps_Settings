@@ -316,6 +316,11 @@ private fun CustomEnhancementsScreen(
             getSystemInt(context, "custom_enhancements_style", 1).coerceIn(0, 1)
         )
     }
+    var aboutPhoneStyle by remember {
+        mutableIntStateOf(
+            getSystemInt(context, "custom_about_phone_style", 1).coerceIn(0, 1)
+        )
+    }
     val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
     val isDashboardHome = selectedCategory == null && normalizedQuery.isEmpty()
     val isFreeFlowHub = customEnhancementsStyle == 1
@@ -2017,7 +2022,8 @@ private fun CustomEnhancementsScreen(
         if (shouldShowSection(
                 EnhancementCategory.LOOK,
                 "monet", "font", "fuente", "fingerprint", "huella", "look", "aspecto", "tema", "theme", "color", "amoled",
-                "inicio", "home", "estilo", "style", "freeflow", "bento", "clasico", "classic", "mistify", "ajustes", "settings"
+                "inicio", "home", "estilo", "style", "freeflow", "bento", "clasico", "classic", "mistify", "ajustes", "settings",
+                "about", "acerca", "telefono", "phone", "dispositivo"
             )
         ) {
         item {
@@ -2051,6 +2057,20 @@ private fun CustomEnhancementsScreen(
                     onSelect = { idx ->
                         customEnhancementsStyle = idx
                         putSystemInt(context, "custom_enhancements_style", idx)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_about_phone_style_title),
+                    options = listOf(
+                        stringResource(R.string.custom_about_phone_style_classic),
+                        stringResource(R.string.custom_about_phone_style_freeflow)
+                    ),
+                    selectedIndex = aboutPhoneStyle,
+                    onSelect = { idx ->
+                        aboutPhoneStyle = idx
+                        putSystemInt(context, "custom_about_phone_style", idx)
                     }
                 )
                 SectionDivider()

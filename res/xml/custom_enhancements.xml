@@ -264,6 +264,15 @@
             android:defaultValue="1"
             android:icon="@drawable/ic_settings_custom_expressive" />
 
+        <com.android.settings.custom.SystemSettingListPreference
+            android:key="custom_about_phone_style"
+            android:title="@string/custom_about_phone_style_title"
+            android:dialogTitle="@string/custom_about_phone_style_title"
+            android:entries="@array/custom_about_phone_style_entries"
+            android:entryValues="@array/custom_about_phone_style_values"
+            android:defaultValue="1"
+            android:icon="@drawable/ic_homepage_about" />
+
         <Preference
             android:key="monet_settings"
             android:title="@string/monet_engine_title"

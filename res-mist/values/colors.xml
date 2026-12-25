@@ -5,4 +5,14 @@
 -->
 <resources>
     <color name="ff_scrim">#52000000</color>
+
+    <!-- About phone (Material 3 Expressive) -->
+    <color name="mist_about_official_container">#C3EFCF</color>
+    <color name="mist_about_on_official_container">#0B3A1C</color>
+    <color name="mist_about_unofficial_container">#FFDAD6</color>
+    <color name="mist_about_on_unofficial_container">#410002</color>
+
+    <!-- Quick info bottom sheet -->
+    <color name="mist_official_color">#1AA260</color>
+    <color name="mist_unofficial_color">#DB4437</color>
 </resources>
