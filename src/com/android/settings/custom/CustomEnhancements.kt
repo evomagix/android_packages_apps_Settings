@@ -420,6 +420,10 @@ private fun CustomEnhancementsScreen(
     var unlockAnimStyle by remember { mutableIntStateOf(getSystemInt(context, "lockscreen_unlock_animation", 0).coerceIn(0, 4)) }
     var unlockWaterFullscreen by remember { mutableStateOf(getSystemBool(context, "lockscreen_water_ripple_fullscreen", false)) }
     var unlockEffectHfr by remember { mutableStateOf(getSystemBool(context, "lockscreen_unlock_effect_hfr", false)) }
+    var lsClockStyle by remember { mutableIntStateOf(getSystemInt(context, "custom_ls_clock_style", 0).coerceIn(0, 2)) }
+    var lsClockGlass by remember { mutableStateOf(getSystemBool(context, "custom_ls_clock_glass", false)) }
+    var lsClockShadow by remember { mutableStateOf(getSystemBool(context, "custom_ls_clock_shadow", false)) }
+    var lsClockTilt by remember { mutableIntStateOf(getSystemInt(context, "custom_ls_clock_tilt", 0).coerceIn(-12, 12)) }
     val lockPatternUtils = remember { com.android.internal.widget.LockPatternUtils(context) }
     val canAutoPinConfirm = remember { runCatching { lockPatternUtils.getPinLength(UserHandle.myUserId()) >= 4 }.getOrDefault(false) }
     var autoPinConfirm by remember { mutableStateOf(runCatching { lockPatternUtils.isAutoPinConfirmEnabled(UserHandle.myUserId()) }.getOrDefault(false)) }
@@ -2823,6 +2827,55 @@ private fun CustomEnhancementsScreen(
                                 }
                             )
                         }
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.Schedule,
+                            title = if (isEs) "Estilo de reloj de bloqueo" else "Lockscreen clock style",
+                            options = listOf("Stock", "HyperOS", "Graffiti"),
+                            selectedIndex = lsClockStyle,
+                            onSelect = { idx ->
+                                lsClockStyle = idx
+                                putSystemInt(context, "custom_ls_clock_style", idx)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = if (isEs) "Texto cristal (Glass) en reloj" else "Clock glass text effect",
+                            summary = if (isEs) "Degradado translúcido luminoso sobre los dígitos del reloj"
+                            else "Apply luminous translucent glass shader to lockscreen clock digits",
+                            checked = lsClockGlass,
+                            onCheckedChange = {
+                                lsClockGlass = it
+                                putSystemBool(context, "custom_ls_clock_glass", it)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Contrast,
+                            title = if (isEs) "Sombra en reloj de bloqueo" else "Lockscreen clock shadow",
+                            summary = if (isEs) "Añade sombra proyectada suave para mejorar la legibilidad"
+                            else "Add crisp soft drop shadow to lockscreen clock text",
+                            checked = lsClockShadow,
+                            onCheckedChange = {
+                                lsClockShadow = it
+                                putSystemBool(context, "custom_ls_clock_shadow", it)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Inclinación del reloj" else "Clock tilt angle",
+                            value = lsClockTilt.toFloat(),
+                            valueRange = -12f..12f,
+                            step = 1,
+                            valueLabel = "${lsClockTilt}°",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(-12, 12)
+                                lsClockTilt = v
+                                putSystemInt(context, "custom_ls_clock_tilt", v)
+                            }
+                        )
                     }
                 }
                 SectionDivider()
