@@ -490,6 +490,29 @@ private fun CustomEnhancementsScreen(
     var fpIcon by remember { mutableStateOf(getSystemString(context, "custom_fp_icon", "0")) }
 
     var lockGlance by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_glance", true)) }
+    var depthWallpaperEnabled by remember { mutableStateOf(getSystemBool(context, "depth_wallpaper_enabled", false)) }
+    var depthAutoSubject by remember { mutableStateOf(getSystemBool(context, "depth_wallpaper_auto_subject", false)) }
+    var depthSpatialEffect by remember { mutableStateOf(getSystemBool(context, "depth_wallpaper_spatial_effect", false)) }
+    var depthSpatialSensitivity by remember { mutableIntStateOf(getSystemInt(context, "depth_wallpaper_spatial_sensitivity", 100).coerceIn(0, 100)) }
+    var depthOpacity by remember { mutableIntStateOf(getSystemInt(context, "depth_wallpaper_opacity", 100).coerceIn(1, 100)) }
+    var depthBottomFade by remember { mutableIntStateOf(getSystemInt(context, "depth_wallpaper_bottom_fade", 100).coerceIn(0, 600)) }
+    var depthFadeCurve by remember { mutableIntStateOf(getSystemInt(context, "depth_wallpaper_fade_curve", 50).coerceIn(0, 100)) }
+    var depthBottomInset by remember { mutableIntStateOf(getSystemInt(context, "depth_wallpaper_bottom_inset", 180).coerceIn(0, 400)) }
+    val depthSubjectPicker = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val savedPath = saveDepthSubjectUri(context, uri)
+            if (savedPath != null) {
+                putSystemString(context, "depth_wallpaper_subject_image_uri", savedPath)
+                Toast.makeText(
+                    context,
+                    if (isEs) "Sujeto de profundidad aplicado" else "Depth subject image applied",
+                    Toast.LENGTH_SHORT
+                ).show()
+            }
+        }
+    }
     var iosCapsules by remember { mutableStateOf(getSecureBool(context, "ios_keyguard_capsules_enabled", false)) }
     var lockStackedNotifs by remember { mutableStateOf(getSecureBool(context, "lock_screen_stacked_notifications", false)) }
     var lockNotifsBottom by remember { mutableStateOf(getSecureBool(context, "lock_screen_notifications_bottom_anchored", false)) }
@@ -2222,7 +2245,8 @@ private fun CustomEnhancementsScreen(
                 "lock", "bloqueo", "glance", "capsule", "capsul", "wifi", "datos", "mobile",
                 "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws",
                 "fingerprint", "huella", "udfps", "anillo", "ring", "qs", "carga", "charging", "watts",
-                "album", "caratula", "media", "blur", "pulso", "pulse", "pin", "scramble", "aleatorio", "bolsillo", "pocket"
+                "album", "caratula", "media", "blur", "pulso", "pulse", "pin", "scramble", "aleatorio", "bolsillo", "pocket",
+                "depth", "profundidad", "espacial", "spatial", "3d", "parallax", "wallpaper", "fondo"
             )
         ) {
         item {
@@ -2231,6 +2255,176 @@ private fun CustomEnhancementsScreen(
                 icon = Icons.Rounded.PhoneAndroid,
                 tone = SectionTone.PRIMARY
             ) {
+                SwitchRow(
+                    icon = Icons.Rounded.PhotoLibrary,
+                    title = if (isEs) "Fondo con profundidad (Depth Wallpaper)" else "Depth wallpaper",
+                    summary = if (isEs) "Superpone el sujeto del fondo delante del reloj en la pantalla de bloqueo"
+                    else "Layer the wallpaper foreground subject over the lock screen clock",
+                    checked = depthWallpaperEnabled,
+                    onCheckedChange = { enabled ->
+                        depthWallpaperEnabled = enabled
+                        putSystemBool(context, "depth_wallpaper_enabled", enabled)
+                        val svc = Intent(context, com.android.settings.custom.depth.WallpaperSubjectExtractorService::class.java)
+                        if (enabled && depthAutoSubject) {
+                            runCatching { context.startService(svc) }
+                        } else if (!enabled) {
+                            runCatching { context.stopService(svc) }
+                        }
+                    }
+                )
+                AnimatedVisibility(
+                    visible = depthWallpaperEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = if (isEs) "Recorte automático con IA" else "Automatic AI subject extraction",
+                            summary = if (isEs) "Extrae automáticamente el sujeto con TensorFlow Lite al cambiar el fondo"
+                            else "Automatically extract the foreground subject with TensorFlow Lite on wallpaper change",
+                            checked = depthAutoSubject,
+                            onCheckedChange = { enabled ->
+                                depthAutoSubject = enabled
+                                putSystemBool(context, "depth_wallpaper_auto_subject", enabled)
+                                val svc = Intent(context, com.android.settings.custom.depth.WallpaperSubjectExtractorService::class.java)
+                                if (enabled) {
+                                    svc.action = com.android.settings.custom.depth.WallpaperSubjectExtractorService.ACTION_EXTRACT_NOW
+                                    runCatching { context.startService(svc) }
+                                } else {
+                                    runCatching { context.stopService(svc) }
+                                }
+                            }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.Refresh,
+                            title = if (isEs) "Extraer sujeto ahora" else "Extract subject now",
+                            summary = if (isEs) "Ejecutar el modelo IA sobre el fondo actual de bloqueo"
+                            else "Run the AI segmentation model on the current lock screen wallpaper",
+                            onClick = {
+                                val svc = Intent(context, com.android.settings.custom.depth.WallpaperSubjectExtractorService::class.java).apply {
+                                    action = com.android.settings.custom.depth.WallpaperSubjectExtractorService.ACTION_EXTRACT_NOW
+                                }
+                                runCatching { context.startService(svc) }
+                                Toast.makeText(
+                                    context,
+                                    if (isEs) "Extrayendo sujeto con IA…" else "Extracting subject with AI…",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.PhotoLibrary,
+                            title = if (isEs) "Elegir recorte manual (PNG)" else "Select manual subject PNG",
+                            summary = if (isEs) "Importar una imagen transparente de primer plano desde la galería"
+                            else "Import a transparent foreground cutout image from storage",
+                            onClick = { depthSubjectPicker.launch(arrayOf("image/*")) }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.Close,
+                            title = if (isEs) "Limpiar sujeto actual" else "Clear current subject",
+                            summary = if (isEs) "Quitar el recorte guardado del fondo de profundidad"
+                            else "Remove the saved depth wallpaper subject cutout",
+                            onClick = {
+                                putSystemString(context, "depth_wallpaper_subject_image_uri", "")
+                                Toast.makeText(
+                                    context,
+                                    if (isEs) "Sujeto eliminado" else "Subject cleared",
+                                    Toast.LENGTH_SHORT
+                                ).show()
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Gesture,
+                            title = if (isEs) "Efecto espacial 3D (Giroscopio)" else "3D spatial parallax effect",
+                            summary = if (isEs) "Desplaza suavemente el fondo y el sujeto al inclinar el teléfono"
+                            else "Subtly shift foreground and background layers as you tilt the phone",
+                            checked = depthSpatialEffect,
+                            onCheckedChange = {
+                                depthSpatialEffect = it
+                                putSystemBool(context, "depth_wallpaper_spatial_effect", it)
+                            }
+                        )
+                        if (depthSpatialEffect) {
+                            SectionDivider()
+                            SliderRow(
+                                icon = Icons.Rounded.Tune,
+                                title = if (isEs) "Sensibilidad espacial 3D" else "Spatial 3D sensitivity",
+                                value = depthSpatialSensitivity.toFloat(),
+                                valueRange = 0f..100f,
+                                step = 5,
+                                valueLabel = "$depthSpatialSensitivity%",
+                                onValueChange = {
+                                    val v = ((it / 5f).toInt() * 5).coerceIn(0, 100)
+                                    depthSpatialSensitivity = v
+                                    putSystemInt(context, "depth_wallpaper_spatial_sensitivity", v)
+                                }
+                            )
+                        }
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = if (isEs) "Opacidad de profundidad" else "Depth layer opacity",
+                            value = depthOpacity.toFloat(),
+                            valueRange = 1f..100f,
+                            step = 5,
+                            valueLabel = "$depthOpacity%",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(1, 100)
+                                depthOpacity = v
+                                putSystemInt(context, "depth_wallpaper_opacity", v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Degradado inferior" else "Bottom fade height",
+                            value = depthBottomFade.toFloat(),
+                            valueRange = 0f..600f,
+                            step = 20,
+                            valueLabel = "$depthBottomFade dp",
+                            onValueChange = {
+                                val v = ((it / 20f).toInt() * 20).coerceIn(0, 600)
+                                depthBottomFade = v
+                                putSystemInt(context, "depth_wallpaper_bottom_fade", v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Curva del degradado" else "Bottom fade curve",
+                            value = depthFadeCurve.toFloat(),
+                            valueRange = 0f..100f,
+                            step = 5,
+                            valueLabel = "$depthFadeCurve%",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(0, 100)
+                                depthFadeCurve = v
+                                putSystemInt(context, "depth_wallpaper_fade_curve", v)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Margen inferior" else "Bottom inset",
+                            value = depthBottomInset.toFloat(),
+                            valueRange = 0f..400f,
+                            step = 10,
+                            valueLabel = "$depthBottomInset dp",
+                            onValueChange = {
+                                val v = ((it / 10f).toInt() * 10).coerceIn(0, 400)
+                                depthBottomInset = v
+                                putSystemInt(context, "depth_wallpaper_bottom_inset", v)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
                     title = stringResource(R.string.custom_glance_title),
@@ -4983,6 +5177,20 @@ private fun StatusBarIconTunerDialog(
             }
         }
     )
+}
+
+private fun saveDepthSubjectUri(context: Context, uri: Uri): String? {
+    return runCatching {
+        val dir = File(android.os.Environment.getExternalStorageDirectory(), "CustomOS/DepthWallpaper")
+        if (!dir.exists()) dir.mkdirs()
+        val out = File(dir, "manual_subject_${System.currentTimeMillis()}.png")
+        context.contentResolver.openInputStream(uri)?.use { input ->
+            java.io.FileOutputStream(out).use { fos ->
+                input.copyTo(fos)
+            }
+        } ?: return null
+        out.absolutePath
+    }.getOrNull()
 }
 
 private fun savePresetSwitchThumb(context: Context, presetId: String): String? {

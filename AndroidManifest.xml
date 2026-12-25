@@ -6397,5 +6397,10 @@
                 android:value="true" />
         </activity>
 
+        <service
+            android:name="com.android.settings.custom.depth.WallpaperSubjectExtractorService"
+            android:exported="false"
+            android:permission="android.permission.MANAGE_USERS" />
+
     </application>
 </manifest>

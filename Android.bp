@@ -97,6 +97,8 @@ android_library {
         "//frameworks/libs/systemui:com_android_systemui_shared_flags_lib",
         "//frameworks/libs/systemui:msdl",
         "WindowManager-Shell-shared-desktopMode",
+        "tensorflowlite_java",
+        "tflite_support_java",
 
         // Settings dependencies
         "FingerprintManagerInteractor",
@@ -214,6 +216,12 @@ android_app {
     uses_libs: ["org.apache.http.legacy"],
     use_resource_processor: true,
     resource_dirs: [],
+    jni_libs: [
+        "libtensorflowlite_jni",
+    ],
+    aaptflags: [
+        "-0 .tflite",
+    ],
     flags_packages: [
         "android.app.flags-aconfig",
     ],
