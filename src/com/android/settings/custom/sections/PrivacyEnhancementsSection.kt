@@ -1,0 +1,204 @@
+/*
+ * SPDX-FileCopyrightText: 2026 CustomOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.settings.custom
+
+import android.hardware.SensorPrivacyManager
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Lock
+import androidx.compose.material.icons.rounded.Security
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.android.settings.R
+import java.util.Locale
+import androidx.compose.foundation.lazy.LazyListScope
+
+private val PRIVACY_KEYWORDS_0 = arrayOf(
+    "privacy", "privacidad", "obscura",
+                "applock", "bloqueo", "firewall", "seguridad", "security"
+)
+private val PRIVACY_KEYWORDS_1 = arrayOf(
+    "privacy", "privacidad", "sensor", "usb", "clipboard", "portapapeles", "power", "bloqueo", "secure", "captura"
+)
+
+internal fun LazyListScope.privacyEnhancementsSection(
+    shouldShowSection: (EnhancementCategory, Array<out String>) -> Boolean,
+    onLaunchSubSetting: (String, Int) -> Unit,
+) {
+    val showCard0 = shouldShowSection(EnhancementCategory.PRIVACY, PRIVACY_KEYWORDS_0)
+    val showCard1 = shouldShowSection(EnhancementCategory.PRIVACY, PRIVACY_KEYWORDS_1)
+    if (!showCard0 && !showCard1) return
+    item(key = "section_privacy") {
+        PrivacyEnhancementsSectionContent(
+            showCard0 = showCard0,
+            showCard1 = showCard1,
+            onLaunchSubSetting = onLaunchSubSetting,
+        )
+    }
+}
+
+@Composable
+private fun PrivacyEnhancementsSectionContent(
+    showCard0: Boolean,
+    showCard1: Boolean,
+    onLaunchSubSetting: (String, Int) -> Unit,
+) {
+    val context = LocalContext.current
+    val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
+
+    var showClipboardOverlay by remember { mutableStateOf(getSecureBool(context, "custom_show_clipboard_overlay", true)) }
+    var clipboardAutoClearSec by remember { mutableIntStateOf(getSecureInt(context, "custom_clipboard_auto_clear_sec", 0)) }
+    val sensorPrivacy = remember { context.getSystemService(SensorPrivacyManager::class.java) }
+    var allSensorsOff by remember { mutableStateOf(sensorPrivacy?.isAllSensorPrivacyEnabled ?: false) }
+    var clipNotify by remember { mutableStateOf(getSecureBool(context, "clipboard_show_access_notifications", true)) }
+    var usbBlockLocked by remember { mutableStateOf(getSecureBool(context, "custom_usb_block_locked", false)) }
+    var lockBlockPower by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_power", false)) }
+    var disableSecureWin by remember { mutableStateOf(getSecureBool(context, "disable_secure_windows", false)) }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (showCard0) {
+            SectionCard(
+                title = stringResource(R.string.obscura_title),
+                icon = Icons.Rounded.Shield,
+                tone = SectionTone.SECONDARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.obscura_title),
+                    summary = stringResource(R.string.obscura_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.obscura.ObscuraAppSettings", R.string.obscura_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.custom_app_lock_title),
+                    summary = stringResource(R.string.custom_app_lock_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.applock.AppLockSettings", R.string.custom_app_lock_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_firewall_row_title),
+                    summary = stringResource(R.string.custom_firewall_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.custom_firewall_row_title)
+                    }
+                )
+            }
+        }
+        if (showCard1) {
+            SectionCard(
+                title = if (isEs) "Privacidad y protección" else "Privacy & protection",
+                icon = Icons.Rounded.Shield,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_disable_secure_windows_title),
+                    summary = stringResource(R.string.custom_disable_secure_windows_summary),
+                    checked = disableSecureWin,
+                    onCheckedChange = {
+                        disableSecureWin = it
+                        putSecureBool(context, "disable_secure_windows", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_sensor_off_title),
+                    summary = stringResource(R.string.custom_sensor_off_summary),
+                    checked = allSensorsOff,
+                    onCheckedChange = {
+                        allSensorsOff = it
+                        sensorPrivacy?.setAllSensorPrivacy(it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_usb_lock_title),
+                    summary = stringResource(R.string.custom_usb_lock_summary),
+                    checked = usbBlockLocked,
+                    onCheckedChange = {
+                        usbBlockLocked = it
+                        putSecureBool(context, "custom_usb_block_locked", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.custom_power_lock_title),
+                    summary = stringResource(R.string.custom_power_lock_summary),
+                    checked = lockBlockPower,
+                    onCheckedChange = {
+                        lockBlockPower = it
+                        putSecureBool(context, "custom_lockscreen_block_power", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_clip_notify_title),
+                    summary = stringResource(R.string.custom_clip_notify_summary),
+                    checked = clipNotify,
+                    onCheckedChange = {
+                        clipNotify = it
+                        putSecureBool(context, "clipboard_show_access_notifications", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_show_clipboard_overlay_title),
+                    summary = stringResource(R.string.custom_show_clipboard_overlay_summary),
+                    checked = showClipboardOverlay,
+                    onCheckedChange = {
+                        showClipboardOverlay = it
+                        putSecureBool(context, "custom_show_clipboard_overlay", it)
+                    }
+                )
+                SectionDivider()
+                val clipClearOptions = listOf(0, 30, 60, 120)
+                val clipClearIndex = clipClearOptions.indexOf(clipboardAutoClearSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_clipboard_auto_clear_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "30 s",
+                        "60 s",
+                        "2 min",
+                    ),
+                    selectedIndex = clipClearIndex,
+                    onSelect = { idx ->
+                        val sec = clipClearOptions[idx]
+                        clipboardAutoClearSec = sec
+                        putSecureInt(context, "custom_clipboard_auto_clear_sec", sec)
+                    }
+                )
+            }
+        }
+    }
+}

@@ -1,0 +1,497 @@
+/*
+ * SPDX-FileCopyrightText: 2026 CustomOS
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
+package com.android.settings.custom
+
+import android.content.ComponentName
+import android.content.Intent
+import android.os.BatteryManager
+import java.io.File
+import android.provider.Settings
+import lineageos.providers.LineageSettings
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.expandVertically
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.BatteryChargingFull
+import androidx.compose.material.icons.rounded.Bolt
+import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.PowerSettingsNew
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Shield
+import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.SportsEsports
+import androidx.compose.material.icons.rounded.TouchApp
+import androidx.compose.material.icons.rounded.Tune
+import androidx.compose.material.icons.rounded.Vibration
+import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import com.android.settings.R
+import java.util.Locale
+import androidx.compose.foundation.lazy.LazyListScope
+
+private val SYSTEM_KEYWORDS_0 = arrayOf(
+    "system", "sistema", "thermal", "carga", "charging",
+                "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
+                "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
+                "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
+                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento"
+)
+
+internal fun LazyListScope.systemEnhancementsSection(
+    shouldShowSection: (EnhancementCategory, Array<out String>) -> Boolean,
+    onLaunchSubSetting: (String, Int) -> Unit,
+    onLaunchLineagePart: (String) -> Unit,
+) {
+    val showCard0 = shouldShowSection(EnhancementCategory.SYSTEM, SYSTEM_KEYWORDS_0)
+    if (!showCard0) return
+    item(key = "section_system") {
+        SystemEnhancementsSectionContent(
+            showCard0 = showCard0,
+            onLaunchSubSetting = onLaunchSubSetting,
+            onLaunchLineagePart = onLaunchLineagePart,
+        )
+    }
+}
+
+@Composable
+private fun SystemEnhancementsSectionContent(
+    showCard0: Boolean,
+    onLaunchSubSetting: (String, Int) -> Unit,
+    onLaunchLineagePart: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
+
+    var activeDialog by remember { mutableStateOf(ActiveDialog.NONE) }
+    var flashCallMode by remember { mutableIntStateOf(getSecureInt(context, "custom_flash_on_call_mode", 0).coerceIn(0, 3)) }
+    var flashCallIgnoreDnd by remember { mutableStateOf(getSecureBool(context, "custom_flash_on_call_ignore_dnd", false)) }
+    var flashCallRate by remember { mutableIntStateOf(getSecureInt(context, "custom_flash_on_call_rate", 2).coerceIn(1, 5)) }
+    var wakeOnPlug by remember {
+        mutableStateOf(
+            LineageSettings.Global.getInt(context.contentResolver, LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED, 1) == 1
+        )
+    }
+    var batterySaver60Hz by remember { mutableStateOf(getSystemBool(context, "low_power_refresh_rate", true)) }
+    var advancedReboot by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, false)) }
+    var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 16)) }
+    var incallVibConnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_connect", true)) }
+    var incallVibDisconnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_disconnect", true)) }
+    var aggressiveDoze by remember { mutableStateOf(getSecureBool(context, "custom_aggressive_doze", false)) }
+    var btTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_bt_off_timeout_min", 0)) }
+    var hotspotTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_hotspot_off_timeout_min", 0)) }
+    var monetChroma by remember {
+        mutableIntStateOf(
+            getSecureInt(context, "custom_monet_chroma_factor", 100).coerceIn(50, 200)
+        )
+    }
+    var forceThemedIcons by remember { mutableStateOf(getSecureBool(context, "custom_force_themed_icons", false)) }
+    var animScale by remember {
+        mutableStateOf(
+            Settings.Global.getFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, 1.0f)
+        )
+    }
+    val batteryStats = remember {
+        val bm = context.getSystemService(BatteryManager::class.java)
+        val tempC = runCatching { File("/sys/class/power_supply/battery/temp").readText().trim().toFloat() / 10f }.getOrNull()
+        val currentMa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.div(1000)
+        val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
+        context.getString(R.string.custom_battery_telemetry_fmt, cap?.toString() ?: "--", tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "--", currentMa?.toString() ?: "--")
+    }
+    val screenOffAnimEntries = remember(isEs) {
+        if (isEs) arrayOf(
+            "Predeterminada", "CRT", "Escala", "Agujero negro", "Cortina cine", "Portal OLED",
+            "Iris", "Desaturar", "Fuego (Burn)", "Partículas", "Cristales (Shatter)",
+            "Neón", "Semitono", "Flash", "Térmico", "Página (Peel)", "Onda (Ripple)"
+        )
+        else arrayOf(
+            "Default", "CRT", "Scale", "Blackhole", "Cinema shutter", "OLED portal",
+            "Iris", "Desaturate", "Burn", "Particle", "Shatter",
+            "Neon", "Halftone", "Flash", "Thermal", "Peel", "Ripple"
+        )
+    }
+    val screenOffAnimValues = remember {
+        arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16")
+    }
+    val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
+
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
+    ) {
+        if (showCard0) {
+            SectionCard(
+                title = stringResource(R.string.custom_system_tweaks_category),
+                icon = Icons.Rounded.Speed,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = stringResource(R.string.custom_gamemode_title),
+                    summary = stringResource(R.string.custom_gamemode_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.gamemode.GameModeSettings", R.string.custom_gamemode_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.SportsEsports,
+                    title = "GameSpace",
+                    summary = if (isEs) "Panel flotante de juegos, Danmaku y bloqueo de tasa de refresco (Hz)"
+                    else "Floating game dashboard, Danmaku notifications & refresh rate lock",
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "io.chaldeaprjkt.gamespace",
+                                        "io.chaldeaprjkt.gamespace.settings.SettingsActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.TouchApp,
+                    title = if (isEs) "Toque rápido (Quick Tap)" else "Quick Tap (Columbus)",
+                    summary = if (isEs) "Asigna acciones al doble toque en la parte trasera del teléfono"
+                    else "Double-tap the back of your phone for quick actions",
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.protonaosp.columbus",
+                                        "org.protonaosp.columbus.settings.SettingsActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_thermal_row_title),
+                    summary = stringResource(R.string.custom_thermal_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.thermal.ThermalProfilesSettings", R.string.custom_thermal_row_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_charging_control_title),
+                    summary = stringResource(R.string.custom_charging_control_summary),
+                    onClick = { onLaunchLineagePart("charging_control") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.power_insight_title),
+                    summary = stringResource(R.string.power_insight_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent().setClassName(
+                                    context.packageName,
+                                    "com.android.settings.fuelgauge.powerinsight.PowerInsightActivity"
+                                )
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_optimization_engine_title),
+                    summary = stringResource(R.string.custom_optimization_engine_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "com.lunaris.optimizer",
+                                        "com.lunaris.optimizer.MainActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = stringResource(R.string.custom_app_auto_row_title),
+                    summary = stringResource(R.string.custom_app_auto_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.automation.AppAutomationSettings", R.string.custom_app_auto_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_autostart_row_title),
+                    summary = stringResource(R.string.custom_autostart_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.autostart.AutostartSettings", R.string.custom_autostart_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_appvol_row_title),
+                    summary = stringResource(R.string.custom_appvol_row_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_flash_call_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_flash_call_ringer),
+                        stringResource(R.string.custom_flash_call_silent),
+                        stringResource(R.string.custom_flash_call_always),
+                    ),
+                    selectedIndex = flashCallMode,
+                    onSelect = { idx ->
+                        flashCallMode = idx
+                        putSecureInt(context, "custom_flash_on_call_mode", idx)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = flashCallMode != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.Shield,
+                            title = stringResource(R.string.custom_flash_call_ignore_dnd_title),
+                            summary = stringResource(R.string.custom_flash_call_ignore_dnd_summary),
+                            checked = flashCallIgnoreDnd,
+                            onCheckedChange = {
+                                flashCallIgnoreDnd = it
+                                putSecureBool(context, "custom_flash_on_call_ignore_dnd", it)
+                            }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Speed,
+                            title = stringResource(R.string.custom_flash_call_rate_title),
+                            value = flashCallRate.toFloat(),
+                            valueRange = 1f..5f,
+                            step = 1,
+                            valueLabel = "$flashCallRate Hz",
+                            onValueChange = {
+                                val v = it.toInt().coerceIn(1, 5)
+                                flashCallRate = v
+                                putSecureInt(context, "custom_flash_on_call_rate", v)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_wake_on_plug_title),
+                    summary = stringResource(R.string.custom_wake_on_plug_summary),
+                    checked = wakeOnPlug,
+                    onCheckedChange = {
+                        wakeOnPlug = it
+                        LineageSettings.Global.putInt(
+                            context.contentResolver,
+                            LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED,
+                            if (it) 1 else 0
+                        )
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_advanced_reboot_title),
+                    summary = stringResource(R.string.custom_advanced_reboot_summary),
+                    checked = advancedReboot,
+                    onCheckedChange = {
+                        advancedReboot = it
+                        putLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_doze_title),
+                    summary = stringResource(R.string.custom_doze_summary),
+                    checked = aggressiveDoze,
+                    onCheckedChange = {
+                        aggressiveDoze = it
+                        putSecureBool(context, "custom_aggressive_doze", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.battery_saver_refresh_rate_title),
+                    summary = stringResource(R.string.battery_saver_refresh_rate_summary),
+                    checked = batterySaver60Hz,
+                    onCheckedChange = {
+                        batterySaver60Hz = it
+                        putSystemBool(context, "low_power_refresh_rate", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_bt_timeout_title),
+                    value = btTimeout.toFloat(),
+                    valueRange = 0f..30f,
+                    step = 5,
+                    valueLabel = if (btTimeout == 0) stringResource(R.string.custom_never) else "$btTimeout min",
+                    onValueChange = {
+                        btTimeout = it.toInt()
+                        putSecureInt(context, "custom_bt_off_timeout_min", btTimeout)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = stringResource(R.string.custom_hotspot_timeout_title),
+                    value = hotspotTimeout.toFloat(),
+                    valueRange = 0f..30f,
+                    step = 5,
+                    valueLabel = if (hotspotTimeout == 0) stringResource(R.string.custom_never) else "$hotspotTimeout min",
+                    onValueChange = {
+                        hotspotTimeout = it.toInt()
+                        putSecureInt(context, "custom_hotspot_off_timeout_min", hotspotTimeout)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_battery_telemetry_title),
+                    summary = batteryStats,
+                    onClick = { onLaunchLineagePart("charging_control") }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_monet_chroma_title),
+                    value = monetChroma.toFloat(),
+                    valueRange = 50f..200f,
+                    step = 5,
+                    valueLabel = "$monetChroma%",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(50, 200)
+                        monetChroma = v
+                        putSecureInt(context, "custom_monet_chroma_factor", v)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
+                    summary = screenOffAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.SCREEN_OFF_ANIM }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_force_themed_icons_title),
+                    summary = stringResource(R.string.custom_force_themed_icons_summary),
+                    checked = forceThemedIcons,
+                    onCheckedChange = {
+                        forceThemedIcons = it
+                        putSecureBool(context, "custom_force_themed_icons", it)
+                    }
+                )
+                SectionDivider()
+                val animScales = listOf(0f, 0.5f, 0.75f, 1.0f)
+                val animScaleIdx = animScales.indices.minByOrNull { kotlin.math.abs(animScales[it] - animScale) } ?: 3
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_anim_scale_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "0.5x",
+                        "0.75x",
+                        "1.0x",
+                    ),
+                    selectedIndex = animScaleIdx,
+                    onSelect = { idx ->
+                        val v = animScales[idx]
+                        animScale = v
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_connect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_connect_summary),
+                    checked = incallVibConnect,
+                    onCheckedChange = {
+                        incallVibConnect = it
+                        putSecureBool(context, "custom_incall_vibrate_connect", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_disconnect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_disconnect_summary),
+                    checked = incallVibDisconnect,
+                    onCheckedChange = {
+                        incallVibDisconnect = it
+                        putSecureBool(context, "custom_incall_vibrate_disconnect", it)
+                    }
+                )
+            }
+        }
+    }
+    when (activeDialog) {
+        ActiveDialog.SCREEN_OFF_ANIM -> {
+            SingleChoiceListDialog(
+                title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
+                entries = screenOffAnimEntries,
+                values = screenOffAnimValues,
+                selectedValue = screenOffAnim.toString(),
+                onSelect = {
+                    val v = (it.toIntOrNull() ?: 0).coerceIn(0, 16)
+                    screenOffAnim = v
+                    putSystemInt(context, "screen_off_animation", v)
+                    activeDialog = ActiveDialog.NONE
+                },
+                onDismiss = { activeDialog = ActiveDialog.NONE }
+            )
+        }
+        else -> Unit
+    }
+}
