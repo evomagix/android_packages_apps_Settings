@@ -463,6 +463,7 @@ private fun CustomEnhancementsScreen(
     var showVolSteps by remember { mutableStateOf(false) }
     var lockscreenTimeoutMs by remember { mutableIntStateOf(getSystemInt(context, Settings.System.LOCKSCREEN_DISPLAY_TIMEOUT, -1)) }
     var aodFpOnly by remember { mutableStateOf(getSecureBool(context, Settings.Secure.DOZE_FP_ONLY, false)) }
+    var dozeOnCharge by remember { mutableStateOf(getSecureBool(context, "doze_on_charge", false)) }
     var pickupFpOnly by remember { mutableStateOf(getSecureBool(context, Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY, false)) }
     var qsTileHaptic by remember { mutableStateOf(getSecureBool(context, "custom_qs_tile_haptic", true)) }
     var qsTileAnimStyle by remember { mutableStateOf(getSecureInt(context, "custom_qs_tile_anim_style", 0).toString()) }
@@ -2371,6 +2372,17 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         lockBlockQs = it
                         putSecureBool(context, "custom_lockscreen_block_qs", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.doze_on_charge_title),
+                    summary = stringResource(R.string.doze_on_charge_summary),
+                    checked = dozeOnCharge,
+                    onCheckedChange = {
+                        dozeOnCharge = it
+                        putSecureBool(context, "doze_on_charge", it)
                     }
                 )
                 SectionDivider()

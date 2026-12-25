@@ -114,6 +114,13 @@
         settings:controller="com.android.settings.display.AmbientDisplayWhenToShowPreferenceController"
         android:order="1000">
 
+        <lineageos.preference.SecureSettingSwitchPreference
+            android:key="doze_on_charge"
+            android:icon="@drawable/ic_custom_battery_charging"
+            android:title="@string/doze_on_charge_title"
+            android:summary="@string/doze_on_charge_summary"
+            android:defaultValue="false" />
+
         <Preference
             android:key="ambient_display_tap"
             android:title="@string/ambient_display_tap_screen_title"

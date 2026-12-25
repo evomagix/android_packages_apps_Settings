@@ -85,6 +85,9 @@
     <string name="custom_about_phone_style_title">About phone style</string>
     <string name="custom_about_phone_style_classic">Classic</string>
     <string name="custom_about_phone_style_freeflow">FreeFlow</string>
+    <string name="doze_on_charge_title">Always show when charging</string>
+    <string name="doze_on_charge_summary">Enable Always-on Display automatically while charging</string>
+    <string name="radio_info_title">Radio info</string>
     <string name="custom_credits_title">Credits</string>
     <string name="custom_credits_summary">Built on CustomOS. Dynamic bar from crDroid / AxionAOSP. Volume styles inspired by RisingOS (minaripenguin). Status bar icon packs by DrDisagree, Advaith Bhat, rdx420 and F5LAYD, battery styles from Iconify, all via crDroid / AxionOS.</string>
     <string name="custom_fp_icon_title">Fingerprint icon</string>

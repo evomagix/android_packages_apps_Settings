@@ -9,6 +9,9 @@
     <string name="custom_about_phone_style_title">Estilo de Acerca del teléfono</string>
     <string name="custom_about_phone_style_classic">Clásico</string>
     <string name="custom_about_phone_style_freeflow">FreeFlow</string>
+    <string name="doze_on_charge_title">Pantalla siempre activa al cargar</string>
+    <string name="doze_on_charge_summary">Activa Always-on Display automáticamente mientras el dispositivo está cargando</string>
+    <string name="radio_info_title">Información de radio</string>
     <string name="custom_app_lock_title">Bloqueo de aplicaciones</string>
     <string name="custom_app_lock_summary">Protege aplicaciones individuales con huella, rostro o bloqueo de pantalla</string>
     <string name="custom_app_lock_filter_all">Todas</string>
