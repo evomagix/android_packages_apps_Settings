@@ -78,16 +78,13 @@
     <string name="custom_pos_left">Left</string>
     <string name="custom_pos_center">Center</string>
     <string name="custom_pos_right">Right</string>
-    <string name="custom_net_traffic_title">Network traffic monitor</string>
     <string name="custom_net_up">Upload</string>
     <string name="custom_net_down">Download</string>
     <string name="custom_net_both">Both</string>
     <string name="custom_net_autohide_title">Auto-hide inactive network traffic</string>
     <string name="custom_net_autohide_summary">Hide indicator when there is no data transfer</string>
-    <string name="custom_udfps_ring_title">Fingerprint sensor glow ring</string>
     <string name="custom_color_white">White</string>
     <string name="custom_color_cyan">Cyan</string>
-    <string name="custom_anim_scale_title">System animation speed</string>
     <string name="custom_anim_off">No animations</string>
     <string name="custom_firewall_row_title">Per-app firewall</string>
     <string name="custom_firewall_row_summary">Restrict Wi-Fi, mobile data, and VPN per app</string>

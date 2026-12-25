@@ -168,10 +168,6 @@
 
     <!-- System & Spoofing Tweaks -->
     <string name="custom_system_tweaks_category">Sistema y suplantación</string>
-    <string name="custom_photos_spoof_title">Almacenamiento ilimitado en Google Fotos</string>
-    <string name="custom_photos_spoof_summary">Suplanta el dispositivo como Pixel XL en Google Fotos para permitir copias de seguridad ilimitadas en calidad original</string>
-    <string name="custom_games_spoof_title">Desbloquear más FPS en juegos</string>
-    <string name="custom_games_spoof_summary">Suplanta el dispositivo como ASUS ROG Phone 8 Pro en juegos compatibles para desbloquear tasas de fotogramas altas</string>
     <string name="custom_disable_secure_windows_title">Ignorar restricciones de captura</string>
     <string name="custom_disable_secure_windows_summary">Permite capturas y grabación de pantalla en aplicaciones que las bloquean (FLAG_SECURE)</string>
     <string name="custom_status_bar_title">Barra de estado</string>
@@ -233,18 +229,6 @@
     </string-array>
 
     <!-- Play Integrity -->
-    <string name="play_integrity_title">Play Integrity Fix</string>
-    <string name="play_integrity_summary">Simular huella de dispositivo certificado para Google Play y apps bancarias</string>
-    <string name="pif_enabled_title">Activar simulación de Play Integrity</string>
-    <string name="pif_enabled_summary">Inyectar propiedades válidas en DroidGuard y bloquear atestación por hardware</string>
-    <string name="pif_json_title">Pegar pif.json</string>
-    <string name="pif_json_summary">Pegar una carga útil JSON válida con la huella del dispositivo</string>
-    <string name="pif_invalid_json">JSON no válido o falta el campo FINGERPRINT</string>
-    <string name="pif_status_title">Huella activa</string>
-    <string name="pif_status_empty">Aún no se ha cargado ningún pif.json personalizado</string>
-    <string name="pif_restart_gms_title">Reiniciar Google Play y GMS</string>
-    <string name="pif_restart_gms_summary">Forzar detención de Servicios de Google Play y Play Store para actualizar la certificación</string>
-    <string name="pif_gms_restarted">Servicios de Google Play y Play Store reiniciados</string>
     <string name="custom_status_bar_settings_category">Ajustes de la barra de estado</string>
     <string name="custom_battery_percent_title">Porcentaje de batería</string>
     <string name="custom_battery_percent_hidden">Oculto</string>
