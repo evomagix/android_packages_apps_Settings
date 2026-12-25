@@ -405,6 +405,9 @@ private fun CustomEnhancementsScreen(
     var adaptivePlaybackTimeout by remember { mutableIntStateOf(getSecureInt(context, "custom_adaptive_playback_timeout_sec", 30)) }
     var dt2sLockscreen by remember { mutableStateOf(getSecureBool(context, "custom_dt2s_lockscreen", false)) }
     var unlockRipple by remember { mutableStateOf(getSecureBool(context, "custom_unlock_ripple_effect", true)) }
+    var unlockAnimStyle by remember { mutableIntStateOf(getSystemInt(context, "lockscreen_unlock_animation", 0).coerceIn(0, 4)) }
+    var unlockWaterFullscreen by remember { mutableStateOf(getSystemBool(context, "lockscreen_water_ripple_fullscreen", false)) }
+    var unlockEffectHfr by remember { mutableStateOf(getSystemBool(context, "lockscreen_unlock_effect_hfr", false)) }
     val lockPatternUtils = remember { com.android.internal.widget.LockPatternUtils(context) }
     val canAutoPinConfirm = remember { runCatching { lockPatternUtils.getPinLength(UserHandle.myUserId()) >= 4 }.getOrDefault(false) }
     var autoPinConfirm by remember { mutableStateOf(runCatching { lockPatternUtils.isAutoPinConfirmEnabled(UserHandle.myUserId()) }.getOrDefault(false)) }
@@ -2409,8 +2412,57 @@ private fun CustomEnhancementsScreen(
                     onCheckedChange = {
                         unlockRipple = it
                         putSecureBool(context, "custom_unlock_ripple_effect", it)
+                        putSystemBool(context, "enable_ripple_effect", it)
                     }
                 )
+                AnimatedVisibility(
+                    visible = unlockRipple,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.Fingerprint,
+                            title = if (isEs) "Estilo de animación al desbloquear" else "Unlock animation style",
+                            options = if (isEs) listOf("Ripple", "Agua", "Acuarela", "Glow", "Arcoíris")
+                            else listOf("Ripple", "Water", "Watercolor", "Glow", "Rainbow"),
+                            selectedIndex = unlockAnimStyle,
+                            onSelect = { idx ->
+                                unlockAnimStyle = idx
+                                putSystemInt(context, "lockscreen_unlock_animation", idx)
+                            }
+                        )
+                        if (unlockAnimStyle == 1) {
+                            SectionDivider()
+                            SwitchRow(
+                                icon = Icons.Rounded.AutoAwesome,
+                                title = if (isEs) "Onda de agua a pantalla completa" else "Fullscreen water waves",
+                                summary = if (isEs) "Las ondas cruzan toda la pantalla hasta los bordes"
+                                else "Expand water waves across the full screen edges",
+                                checked = unlockWaterFullscreen,
+                                onCheckedChange = {
+                                    unlockWaterFullscreen = it
+                                    putSystemBool(context, "lockscreen_water_ripple_fullscreen", it)
+                                }
+                            )
+                        }
+                        if (unlockAnimStyle != 0) {
+                            SectionDivider()
+                            SwitchRow(
+                                icon = Icons.Rounded.Speed,
+                                title = if (isEs) "Animación a alta tasa de refresco" else "High frame rate unlock effect",
+                                summary = if (isEs) "Renderiza el efecto personalizado a la frecuencia máxima de la pantalla"
+                                else "Render custom unlock animation at display max refresh rate",
+                                checked = unlockEffectHfr,
+                                onCheckedChange = {
+                                    unlockEffectHfr = it
+                                    putSystemBool(context, "lockscreen_unlock_effect_hfr", it)
+                                }
+                            )
+                        }
+                    }
+                }
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.MusicNote,
