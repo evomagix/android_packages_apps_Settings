@@ -576,10 +576,12 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     // reset the top padding of search bar container to original top padding
                     // plus insets top.
                     View container = findViewById(R.id.app_bar_container);
-                    final int top_padding = getResources().getDimensionPixelSize(
-                            R.dimen.search_bar_container_top_padding);
-                    container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
-                            container.getPaddingRight(), container.getPaddingBottom());
+                    if (container != null) {
+                        final int top_padding = getResources().getDimensionPixelSize(
+                                R.dimen.search_bar_container_top_padding);
+                        container.setPadding(container.getPaddingLeft(), top_padding + insets.top,
+                                container.getPaddingRight(), container.getPaddingBottom());
+                    }
                     if (mFreeFlow != null) {
                         mFreeFlow.onInsets(insets.top, insets.bottom);
                     }
@@ -598,6 +600,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
     private void initSearchBarView() {
         View toolbar = findViewById(R.id.search_action_bar);
+        if (toolbar == null) {
+            return;
+        }
         FeatureFactory.getFeatureFactory().getSearchFeatureProvider()
                 .initSearchToolbar(this /* activity */, toolbar,
                         SettingsEnums.SETTINGS_HOMEPAGE);
@@ -648,9 +653,15 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
 
         // Update content background.
-        findViewById(android.R.id.content).setBackgroundColor(color);
-        //Update search bar background
-        findViewById(R.id.app_bar_container).setBackgroundColor(color);
+        View content = findViewById(android.R.id.content);
+        if (content != null) {
+            content.setBackgroundColor(color);
+        }
+        // Update search bar background
+        View appBar = findViewById(R.id.app_bar_container);
+        if (appBar != null) {
+            appBar.setBackgroundColor(color);
+        }
     }
 
     private void showSuggestionFragment(boolean scrollNeeded) {
@@ -662,6 +673,9 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
         mSuggestionView = findViewById(R.id.suggestion_content);
         mHomepageView = findViewById(R.id.settings_homepage_container);
+        if (mSuggestionView == null || mHomepageView == null) {
+            return;
+        }
         // Hide the homepage for preparing the suggestion. If scrolling is needed, the list views
         // should be initialized in the invisible homepage view to prevent a scroll flicker.
         mHomepageView.setVisibility(scrollNeeded ? View.INVISIBLE : View.GONE);
