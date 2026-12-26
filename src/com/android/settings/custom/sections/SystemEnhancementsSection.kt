@@ -8,6 +8,7 @@ package com.android.settings.custom
 import android.content.ComponentName
 import android.content.Intent
 import android.os.BatteryManager
+import android.telephony.SubscriptionManager
 import java.io.File
 import android.provider.Settings
 import lineageos.providers.LineageSettings
@@ -51,7 +52,7 @@ private val SYSTEM_KEYWORDS_0 = arrayOf(
                 "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
-                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento"
+                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento", "5g", "smart"
 )
 
 internal fun LazyListScope.systemEnhancementsSection(
@@ -89,6 +90,7 @@ private fun SystemEnhancementsSectionContent(
         )
     }
     var batterySaver60Hz by remember { mutableStateOf(getSystemBool(context, "low_power_refresh_rate", true)) }
+    var smart5g by remember { mutableStateOf(getSystemBool(context, "smart_5g", false)) }
     var advancedReboot by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, false)) }
     var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 16)) }
     var incallVibConnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_connect", true)) }
@@ -253,6 +255,23 @@ private fun SystemEnhancementsSectionContent(
                     onCheckedChange = {
                         aggressiveDoze = it
                         putSecureBool(context, "custom_aggressive_doze", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = stringResource(R.string.smart_5g_title),
+                    summary = stringResource(R.string.smart_5g_summary),
+                    checked = smart5g,
+                    onCheckedChange = { enabled ->
+                        smart5g = enabled
+                        putSystemBool(context, "smart_5g", enabled)
+                        runCatching {
+                            val sm = context.getSystemService(SubscriptionManager::class.java)
+                            sm?.activeSubscriptionIdList?.forEach { subId ->
+                                putSystemBool(context, "smart_5g$subId", enabled)
+                            }
+                        }
                     }
                 )
                 SectionDivider()

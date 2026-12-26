@@ -261,4 +261,8 @@
     <string name="custom_net_traffic_position_title">Posición del monitor de red</string>
     <string name="custom_net_traffic_pos_left">Izquierda</string>
     <string name="custom_net_traffic_pos_right">Derecha (señal)</string>
+
+    <!-- Smart 5G -->
+    <string name="smart_5g_title">Smart 5G</string>
+    <string name="smart_5g_summary">Cambiar automáticamente entre 5G y 4G para ahorrar batería</string>
 </resources>

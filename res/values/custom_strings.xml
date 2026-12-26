@@ -259,4 +259,8 @@
     <string name="custom_net_traffic_position_title">Traffic indicator position</string>
     <string name="custom_net_traffic_pos_left">Left</string>
     <string name="custom_net_traffic_pos_right">Right (signal)</string>
+
+    <!-- Smart 5G -->
+    <string name="smart_5g_title">Smart 5G</string>
+    <string name="smart_5g_summary">Automatically switch between 5G and 4G to reduce battery consumption</string>
 </resources>

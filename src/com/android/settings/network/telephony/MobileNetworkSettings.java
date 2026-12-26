@@ -332,8 +332,11 @@ public class MobileNetworkSettings extends AbstractMobileNetworkSettings impleme
                 use(AutoSelectPreferenceController.class)
                         .init(mSubId)
                         .addListener(openNetworkSelectPagePreferenceController);
+        final Smart5gPreferenceController smart5gPreferenceController =
+                use(Smart5gPreferenceController.class).init(mSubId);
         use(NetworkPreferenceCategoryController.class).init(mSubId)
-                .setChildren(Arrays.asList(autoSelectPreferenceController));
+                .setChildren(Arrays.asList(
+                        autoSelectPreferenceController, smart5gPreferenceController));
         mCdmaSystemSelectPreferenceController = use(CdmaSystemSelectPreferenceController.class);
         mCdmaSystemSelectPreferenceController.init(getPreferenceManager(), mSubId);
         mCdmaSubscriptionPreferenceController = use(CdmaSubscriptionPreferenceController.class);
