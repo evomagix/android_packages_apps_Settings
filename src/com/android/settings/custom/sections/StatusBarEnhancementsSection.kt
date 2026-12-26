@@ -80,6 +80,9 @@ private fun StatusBarEnhancementsSectionContent(
     var sbColoredIcons by remember { mutableStateOf(getSecureBool(context, "custom_sb_colored_icons", false)) }
     var wifiStandardIcon by remember { mutableStateOf(getSecureBool(context, "custom_wifi_standard_icon", false)) }
     var smallNetworkType by remember { mutableStateOf(getSecureBool(context, "status_bar_small_network_type", false)) }
+    var sbVolteIcon by remember { mutableStateOf(getSecureBool(context, "custom_sb_volte_icon", true)) }
+    var sbVonrIcon by remember { mutableStateOf(getSecureBool(context, "custom_sb_vonr_icon", true)) }
+    var sbVowifiIcon by remember { mutableStateOf(getSecureBool(context, "custom_sb_vowifi_icon", true)) }
     var privacyCam by remember { mutableStateOf(getSecureBool(context, "enable_camera_privacy_indicator", true)) }
     var privacyLoc by remember { mutableStateOf(getSecureBool(context, "enable_location_privacy_indicator", true)) }
     var privacyProj by remember { mutableStateOf(getSecureBool(context, "enable_projection_privacy_indicator", true)) }
@@ -299,6 +302,39 @@ private fun StatusBarEnhancementsSectionContent(
                     onCheckedChange = {
                         smallNetworkType = it
                         putSecureBool(context, "status_bar_small_network_type", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = if (isEs) "Icono VoLTE (ColorOS)" else "VoLTE icon (ColorOS)",
+                    summary = if (isEs) "Mostrar indicador VoLTE en la barra de estado" else "Show VoLTE indicator in status bar",
+                    checked = sbVolteIcon,
+                    onCheckedChange = {
+                        sbVolteIcon = it
+                        putSecureBool(context, "custom_sb_volte_icon", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.SignalCellularAlt,
+                    title = if (isEs) "Icono VoNR / Vo5G (ColorOS)" else "VoNR / Vo5G icon (ColorOS)",
+                    summary = if (isEs) "Mostrar indicador de voz 5G en la barra de estado" else "Show 5G voice indicator in status bar",
+                    checked = sbVonrIcon,
+                    onCheckedChange = {
+                        sbVonrIcon = it
+                        putSecureBool(context, "custom_sb_vonr_icon", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = if (isEs) "Icono VoWiFi (ColorOS)" else "VoWiFi icon (ColorOS)",
+                    summary = if (isEs) "Mostrar indicador de llamadas Wi-Fi en la barra de estado" else "Show Wi-Fi calling indicator in status bar",
+                    checked = sbVowifiIcon,
+                    onCheckedChange = {
+                        sbVowifiIcon = it
+                        putSecureBool(context, "custom_sb_vowifi_icon", it)
                     }
                 )
                 SectionDivider()
