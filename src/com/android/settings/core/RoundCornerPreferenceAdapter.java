@@ -30,6 +30,7 @@ import androidx.preference.PreferenceViewHolder;
 
 import com.android.settingslib.widget.SettingsThemeHelper;
 import com.android.settingslib.widget.theme.R;
+import com.mist.freeflow.VividSettingsIcons;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -77,6 +78,7 @@ public class RoundCornerPreferenceAdapter extends PreferenceGroupAdapter {
     @Override
     public void onBindViewHolder(@NonNull PreferenceViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
+        VividSettingsIcons.apply(holder, getItem(position), position);
         updateBackground(holder, position);
     }
 

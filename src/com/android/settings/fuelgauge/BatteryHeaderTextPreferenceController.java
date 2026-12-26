@@ -61,16 +61,14 @@ public class BatteryHeaderTextPreferenceController extends BasePreferenceControl
     public void displayPreference(PreferenceScreen screen) {
         super.displayPreference(screen);
         mBatteryHeaderTextPreference = screen.findPreference(getPreferenceKey());
-
-        if (mBatteryHeaderTextPreference != null
-                && !com.android.settings.Utils.isBatteryPresent(mContext)) {
+        if (mBatteryHeaderTextPreference != null) {
             mBatteryHeaderTextPreference.setVisible(false);
         }
     }
 
     @Override
     public int getAvailabilityStatus() {
-        return AVAILABLE_UNSEARCHABLE;
+        return CONDITIONALLY_UNAVAILABLE;
     }
 
     @NonNull

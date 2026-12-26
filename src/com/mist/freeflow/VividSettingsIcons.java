@@ -1,6 +1,7 @@
 package com.mist.freeflow;
 
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
@@ -12,9 +13,13 @@ import android.graphics.RectF;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
 import android.graphics.drawable.Drawable;
+import android.graphics.drawable.DrawableWrapper;
+import android.graphics.drawable.LayerDrawable;
+import android.graphics.drawable.ShapeDrawable;
 import android.os.UserHandle;
 import android.provider.Settings;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
@@ -26,6 +31,8 @@ import androidx.preference.PreferenceCategory;
 import androidx.preference.PreferenceViewHolder;
 
 import com.android.settings.R;
+import com.android.settingslib.Utils;
+import com.android.settingslib.widget.AdaptiveIconShapeDrawable;
 import com.android.settingslib.widget.BannerMessagePreference;
 import com.android.settingslib.widget.FooterPreference;
 import com.android.settingslib.widget.LayoutPreference;
@@ -174,16 +181,42 @@ public final class VividSettingsIcons {
             @Nullable Preference pref,
             int position) {
         if (pref == null) return;
-        Context context = pref.getContext();
-        int style = getStyle(context);
-        if (style == STYLE_STOCK) return;
+        if (holder.findViewById(R.id.homepage_icon_container) != null) {
+            applyHomepageContainer(holder, pref, position);
+            return;
+        }
         if (shouldSkipPreference(pref)) return;
 
         ImageView iconView = (ImageView) holder.findViewById(android.R.id.icon);
-        if (iconView == null || iconView.getVisibility() != android.view.View.VISIBLE) return;
+        if (iconView == null || iconView.getVisibility() != View.VISIBLE) return;
         Drawable current = iconView.getDrawable();
-        if (current == null || current instanceof StyledIconDrawable) return;
-        if (current instanceof AdaptiveIconDrawable || current instanceof BitmapDrawable) return;
+        if (current == null) return;
+
+        Context context = pref.getContext();
+        int style = getStyle(context);
+
+        Drawable raw = current;
+        StyledIconDrawable existingStyled = null;
+        if (current instanceof StyledIconDrawable styled) {
+            existingStyled = styled;
+            raw = styled.getOriginalDrawable();
+        }
+
+        if (style == STYLE_STOCK) {
+            if (existingStyled != null) {
+                iconView.setImageDrawable(raw);
+            }
+            return;
+        }
+
+        if (raw == null || raw instanceof AdaptiveIconDrawable || raw instanceof BitmapDrawable) {
+            return;
+        }
+
+        Drawable glyph = unwrapAdaptiveForeground(raw, context);
+        if (glyph == null || glyph instanceof AdaptiveIconDrawable || glyph instanceof BitmapDrawable) {
+            return;
+        }
 
         int bg;
         int fg;
@@ -202,10 +235,162 @@ public final class VividSettingsIcons {
             fg = Color.WHITE;
         }
 
+        if (existingStyled != null && existingStyled.matches(style, bg, fg)) {
+            return;
+        }
+
         iconView.setImageTintList(null);
         iconView.clearColorFilter();
         iconView.setImageDrawable(
-                new StyledIconDrawable(context, current, bg, fg, roundedSquare));
+                new StyledIconDrawable(context, raw, glyph, style, bg, fg, roundedSquare));
+    }
+
+    /**
+     * Styles a Classic HomepagePreference icon container (R.id.homepage_icon_container)
+     * according to the globally selected icon style (0=Stock, 1=Circle, 2=Square, 3=Pastel).
+     */
+    public static void applyHomepageContainer(
+            @NonNull PreferenceViewHolder holder,
+            @Nullable Preference pref,
+            int position) {
+        View container = holder.findViewById(R.id.homepage_icon_container);
+        if (container == null || pref == null) return;
+        Context ctx = container.getContext();
+        String key = pref.getKey();
+        int idx = position >= 0 ? position : (key != null ? Math.abs(key.hashCode()) : 0);
+        int style = getStyle(ctx);
+
+        View iconObj = holder.findViewById(android.R.id.icon);
+        if (!(iconObj instanceof ImageView imageView)) return;
+
+        Drawable current = imageView.getDrawable();
+        if (current instanceof StyledIconDrawable styled) {
+            current = styled.getOriginalDrawable();
+        }
+        Drawable glyph = unwrapAdaptiveForeground(current, ctx);
+        if (glyph != null && glyph != imageView.getDrawable()) {
+            imageView.setImageDrawable(glyph);
+        }
+
+        final float rFull = ElixirPastelPalette.dpf(ctx, 99f);
+        final float rSquare = ElixirPastelPalette.dpf(ctx, 14f);
+
+        int fg;
+        if (style == STYLE_STOCK) {
+            container.setBackground(null);
+            container.setBackgroundTintList(null);
+            fg = Utils.getColorAttrDefaultColor(ctx, android.R.attr.colorControlNormal);
+        } else if (style == STYLE_ROUNDED_SQUARE) {
+            int[] pair = monetSquareColors(ctx, key, idx);
+            container.setBackgroundTintList(null);
+            container.setBackground(ElixirPastelPalette.roundedRect(pair[0], rSquare));
+            fg = pair[1];
+        } else if (style == STYLE_CIRCLE_PASTEL) {
+            ElixirPastelPalette p = ElixirPastelPalette.from(ctx);
+            container.setBackgroundTintList(null);
+            container.setBackground(ElixirPastelPalette.roundedRect(p.badgeColorForIndex(idx), rFull));
+            fg = p.pillText;
+        } else {
+            container.setBackgroundTintList(null);
+            container.setBackground(ElixirPastelPalette.roundedRect(colorForPreference(key, idx), rFull));
+            fg = Color.WHITE;
+        }
+
+        imageView.clearColorFilter();
+        imageView.setImageTintList(ColorStateList.valueOf(fg));
+    }
+
+    /**
+     * Creates an icon view for FreeFlowHome cards that respects the global icon style.
+     */
+    @NonNull
+    public static View createFreeFlowIcon(
+            @NonNull Context context,
+            @Nullable Drawable icon,
+            @Nullable String key,
+            int index,
+            int sizePx,
+            boolean expressive,
+            @ColorInt int fallbackBg,
+            @ColorInt int fallbackFg) {
+        final int style = getStyle(context);
+        if (style == STYLE_STOCK) {
+            return Ui.circleIcon(context, icon, sizePx, expressive, fallbackBg, fallbackFg);
+        }
+
+        ImageView iv = new ImageView(context);
+        iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        Drawable glyph = unwrapAdaptiveForeground(icon, context);
+
+        final float rFull = ElixirPastelPalette.dpf(context, 99f);
+        final float rSquare = ElixirPastelPalette.dpf(context, 14f);
+        int bg;
+        int fg;
+        float radius;
+        if (style == STYLE_ROUNDED_SQUARE) {
+            int[] pair = monetSquareColors(context, key, index);
+            bg = pair[0];
+            fg = pair[1];
+            radius = rSquare;
+        } else if (style == STYLE_CIRCLE_PASTEL) {
+            ElixirPastelPalette p = ElixirPastelPalette.from(context);
+            bg = p.badgeColorForIndex(index);
+            fg = p.pillText;
+            radius = rFull;
+        } else {
+            bg = colorForPreference(key, index);
+            fg = Color.WHITE;
+            radius = rFull;
+        }
+
+        iv.setBackground(ElixirPastelPalette.roundedRect(bg, radius));
+        if (glyph != null) {
+            glyph.setTint(fg);
+            iv.setImageDrawable(glyph);
+        }
+        int pad = Math.round(sizePx * 0.24f);
+        iv.setPadding(pad, pad, pad, pad);
+        return iv;
+    }
+
+    @Nullable
+    public static Drawable unwrapAdaptiveForeground(@Nullable Drawable drawable, @NonNull Context ctx) {
+        Drawable current = drawable;
+        boolean unwrappedAny = false;
+        for (int depth = 0; depth < 4 && current != null; depth++) {
+            if (current instanceof LayerDrawable ld) {
+                int count = ld.getNumberOfLayers();
+                if (count >= 2 && (ld.getDrawable(0) instanceof AdaptiveIconShapeDrawable
+                        || ld.getDrawable(0) instanceof ShapeDrawable)) {
+                    current = ld.getDrawable(count - 1);
+                    unwrappedAny = true;
+                    continue;
+                }
+                if (count == 1) {
+                    current = ld.getDrawable(0);
+                    unwrappedAny = true;
+                    continue;
+                }
+            } else if (current instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
+                current = wrapper.getDrawable();
+                unwrappedAny = true;
+                continue;
+            }
+            break;
+        }
+        if (unwrappedAny && current != null) {
+            Drawable.ConstantState cs = current.getConstantState();
+            Drawable copy = (cs != null ? cs.newDrawable(ctx.getResources()) : current).mutate();
+            copy.setTintList(null);
+            copy.clearColorFilter();
+            return copy;
+        }
+        if (drawable != null) {
+            Drawable.ConstantState cs = drawable.getConstantState();
+            return (cs != null ? cs.newDrawable(ctx.getResources()) : drawable).mutate();
+        }
+        return null;
     }
 
     /**
@@ -247,11 +432,11 @@ public final class VividSettingsIcons {
         }
 
         if (icon != null) {
-            Drawable copy = icon.getConstantState() != null
-                    ? icon.getConstantState().newDrawable().mutate()
-                    : icon.mutate();
-            copy.setTint(fg);
-            iv.setImageDrawable(copy);
+            Drawable copy = unwrapAdaptiveForeground(icon, context);
+            if (copy != null) {
+                copy.setTint(fg);
+                iv.setImageDrawable(copy);
+            }
         } else {
             iv.setImageResource(R.drawable.ic_chevron_right_24dp);
             iv.setColorFilter(fg);
@@ -279,7 +464,11 @@ public final class VividSettingsIcons {
 
         private final Paint mBgPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mRectF = new RectF();
+        private final Drawable mOriginal;
         private final Drawable mInner;
+        private final int mStyle;
+        private final int mBgColor;
+        private final int mFgColor;
         private final int mSizePx;
         private final int mIconPx;
         private final float mCornerRadiusPx;
@@ -287,10 +476,16 @@ public final class VividSettingsIcons {
 
         public StyledIconDrawable(
                 Context context,
+                Drawable original,
                 Drawable inner,
+                int style,
                 @ColorInt int bgColor,
                 @ColorInt int fgColor,
                 boolean roundedSquare) {
+            mOriginal = original;
+            mStyle = style;
+            mBgColor = bgColor;
+            mFgColor = fgColor;
             mBgPaint.setColor(bgColor);
             mBgPaint.setStyle(Paint.Style.FILL);
             mSizePx = ElixirPastelPalette.dp(context, 40f);
@@ -302,6 +497,15 @@ public final class VividSettingsIcons {
                     : inner.mutate();
             copy.setTint(fgColor);
             mInner = copy;
+        }
+
+        @NonNull
+        public Drawable getOriginalDrawable() {
+            return mOriginal;
+        }
+
+        public boolean matches(int style, @ColorInt int bgColor, @ColorInt int fgColor) {
+            return mStyle == style && mBgColor == bgColor && mFgColor == fgColor;
         }
 
         @Override

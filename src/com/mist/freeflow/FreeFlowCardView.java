@@ -268,8 +268,11 @@ final class FreeFlowCardView extends FrameLayout {
         if (mData.kind == CardData.ACCOUNT) {
             v = avatar(c, size);
         } else {
-            v = Ui.circleIcon(c, mData.icon, size, mExpressive, mPalette.primary,
-                    mPalette.onPrimary);
+            String key = mSpec != null ? mSpec.key : null;
+            int idx = key != null ? Math.abs(key.hashCode()) : 0;
+            v = VividSettingsIcons.createFreeFlowIcon(
+                    c, mData.icon, key, idx, size, mExpressive,
+                    mPalette.primary, mPalette.onPrimary);
         }
         v.setLayoutParams(new LinearLayout.LayoutParams(size, size));
         return v;

@@ -58,7 +58,7 @@ open class PowerUsageSummaryScreen :
     override val highlightMenuKey
         get() = R.string.menu_key_battery
 
-    override fun isFlagEnabled(context: Context) = Flags.catalystPowerUsageSummaryScreen()
+    override fun isFlagEnabled(context: Context) = false
 
     override fun hasCompleteHierarchy() = false
 

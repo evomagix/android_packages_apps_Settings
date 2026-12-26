@@ -54,6 +54,7 @@ import com.android.settings.flags.Flags;
 import com.android.settings.restriction.UserRestrictionBindingHelper;
 import com.android.settings.support.actionbar.HelpResourceProvider;
 import com.android.settings.widget.HighlightablePreferenceGroupAdapter;
+import com.mist.freeflow.VividSettingsIcons;
 import com.android.settings.widget.LoadingViewController;
 import com.android.settingslib.CustomDialogPreferenceCompat;
 import com.android.settingslib.CustomEditTextPreferenceCompat;
@@ -133,6 +134,7 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
     @VisibleForTesting
     public HighlightablePreferenceGroupAdapter mAdapter;
     private boolean mPreferenceHighlighted = false;
+    private int mLastIconStyle = -1;
 
     private @Nullable UserRestrictionBindingHelper mUserRestrictionBindingHelper;
 
@@ -255,6 +257,17 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
     @Override
     public void onResume() {
         super.onResume();
+        final Context ctx = getContext();
+        if (ctx != null) {
+            final int style = VividSettingsIcons.getStyle(ctx);
+            if (mLastIconStyle != -1 && mLastIconStyle != style) {
+                final RecyclerView list = getListView();
+                if (list != null && list.getAdapter() != null) {
+                    list.getAdapter().notifyDataSetChanged();
+                }
+            }
+            mLastIconStyle = style;
+        }
         highlightPreferenceIfNeeded();
     }
 

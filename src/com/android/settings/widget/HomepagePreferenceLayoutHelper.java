@@ -35,6 +35,7 @@ import com.android.settings.R;
 import com.android.settings.flags.Flags;
 import com.android.settingslib.widget.AdaptiveIconShapeDrawable;
 import com.android.settingslib.widget.SettingsThemeHelper;
+import com.mist.freeflow.VividSettingsIcons;
 
 /** Helper for homepage preference to manage layout. */
 public class HomepagePreferenceLayoutHelper {
@@ -131,30 +132,8 @@ public class HomepagePreferenceLayoutHelper {
     }
 
     private void applyExpressiveIconTint(PreferenceViewHolder holder) {
-        View container = holder.findViewById(R.id.homepage_icon_container);
-        if (container == null || mPreference == null) {
-            return;
-        }
-        String key = mPreference.getKey();
-        if (key == null) {
-            key = "";
-        }
-        Context ctx = container.getContext();
-        int bgColorRes;
-        int fgColorRes;
-        bgColorRes = com.android.settingslib.widget.theme.R.color
-                .settingslib_materialColorSecondaryContainer;
-        fgColorRes = com.android.settingslib.widget.theme.R.color
-                .settingslib_materialColorOnSecondaryContainer;
-        container.setBackgroundTintList(ColorStateList.valueOf(ctx.getColor(bgColorRes)));
-        View iconView = holder.findViewById(android.R.id.icon);
-        if (iconView instanceof ImageView imageView) {
-            Drawable drawable = unwrapAdaptiveForeground(imageView.getDrawable(), ctx);
-            if (drawable != null && drawable != imageView.getDrawable()) {
-                imageView.setImageDrawable(drawable);
-            }
-            imageView.setImageTintList(ColorStateList.valueOf(ctx.getColor(fgColorRes)));
-        }
+        VividSettingsIcons.applyHomepageContainer(
+                holder, mPreference, holder.getBindingAdapterPosition());
     }
 
     private static Drawable unwrapAdaptiveForeground(Drawable drawable, Context ctx) {
