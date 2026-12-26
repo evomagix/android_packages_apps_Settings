@@ -187,7 +187,8 @@ public class BatteryHeaderPreferenceController extends BasePreferenceController
                     new SubSettingLauncher(mContext)
                             .setDestination(PowerUsageAdvanced.class.getName())
                             .setTitleRes(R.string.advanced_battery_preference_title)
-                            .setSourceMetricsCategory(SettingsEnums.FUELGAUGE_POWER_USAGE_SUMMARY)
+                            .setSourceMetricsCategory(
+                                    SettingsEnums.FUELGAUGE_POWER_USAGE_SUMMARY_V2)
                             .launch());
         }
 
