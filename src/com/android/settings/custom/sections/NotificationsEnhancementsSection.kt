@@ -91,13 +91,13 @@ private fun NotificationsEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = if (isEs) "Notificaciones y alertas" else "Notifications & alerts",
-                icon = Icons.Rounded.Notifications,
-                tone = SectionTone.SECONDARY
+                title = if (isEs) "Notificaciones flotantes (Heads-Up)" else "Heads-Up notifications",
+                icon = Icons.Rounded.DynamicFeed,
+                tone = SectionTone.PRIMARY
             ) {
                 SwitchRow(
                     icon = Icons.Rounded.AutoAwesome,
@@ -171,6 +171,28 @@ private fun NotificationsEnhancementsSectionContent(
                     }
                 }
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_compact_headsup_title),
+                    summary = stringResource(R.string.custom_compact_headsup_summary),
+                    checked = compactHeadsUp,
+                    onCheckedChange = {
+                        compactHeadsUp = it
+                        putSecureBool(context, "custom_compact_heads_up", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DynamicFeed,
+                    title = stringResource(R.string.custom_less_boring_headsup_title),
+                    summary = stringResource(R.string.custom_less_boring_headsup_summary),
+                    checked = lessBoringHeadsUp,
+                    onCheckedChange = {
+                        lessBoringHeadsUp = it
+                        putSecureBool(context, "custom_less_boring_heads_up", it)
+                    }
+                )
+                SectionDivider()
                 val headsUpCooldownOptions = listOf(0, 10, 30, 60)
                 val headsUpCooldownIndex = headsUpCooldownOptions.indexOf(headsUpCooldownSec).let { if (it >= 0) it else 0 }
                 SegmentedRow(
@@ -200,7 +222,13 @@ private fun NotificationsEnhancementsSectionContent(
                         putSecureBool(context, "custom_headsup_block_landscape", it)
                     }
                 )
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Transparencia y apariencia" else "Transparency & appearance",
+                icon = Icons.Rounded.BlurOn,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.BlurOn,
                     title = stringResource(R.string.custom_notif_translucency_title),
@@ -209,69 +237,6 @@ private fun NotificationsEnhancementsSectionContent(
                     onCheckedChange = {
                         notifRowTranslucency = it
                         putSecureBool(context, "notification_row_transparency", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.DynamicFeed,
-                    title = stringResource(R.string.custom_less_boring_headsup_title),
-                    summary = stringResource(R.string.custom_less_boring_headsup_summary),
-                    checked = lessBoringHeadsUp,
-                    onCheckedChange = {
-                        lessBoringHeadsUp = it
-                        putSecureBool(context, "custom_less_boring_heads_up", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_compact_headsup_title),
-                    summary = stringResource(R.string.custom_compact_headsup_summary),
-                    checked = compactHeadsUp,
-                    onCheckedChange = {
-                        compactHeadsUp = it
-                        putSecureBool(context, "custom_compact_heads_up", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_notif_screen_on_title),
-                    summary = stringResource(R.string.custom_notif_screen_on_summary),
-                    checked = notifSoundVibScreenOn,
-                    onCheckedChange = {
-                        notifSoundVibScreenOn = it
-                        putSecureBool(context, "custom_notif_sound_vib_screen_on", it)
-                    }
-                )
-                SectionDivider()
-                val notifCooldownOptions = listOf(0, 10, 30, 60)
-                val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }
-                SegmentedRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_notif_cooldown_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        "10 s",
-                        "30 s",
-                        "60 s",
-                    ),
-                    selectedIndex = notifCooldownIdx,
-                    onSelect = { idx ->
-                        val sec = notifCooldownOptions[idx]
-                        notifCooldownSec = sec
-                        putSecureInt(context, "custom_notif_sound_cooldown_sec", sec)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = stringResource(R.string.custom_notif_kill_app_title),
-                    summary = stringResource(R.string.custom_notif_kill_app_summary),
-                    checked = notifKillApp,
-                    onCheckedChange = {
-                        notifKillApp = it
-                        putSecureBool(context, "custom_notif_guts_kill_app", it)
                     }
                 )
                 SectionDivider()
@@ -304,6 +269,53 @@ private fun NotificationsEnhancementsSectionContent(
                 )
                 SectionDivider()
                 SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_toast_app_icon_title),
+                    summary = stringResource(R.string.custom_toast_app_icon_summary),
+                    checked = toastAppIcon,
+                    onCheckedChange = {
+                        toastAppIcon = it
+                        putSecureBool(context, "custom_toast_app_icon", it)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Sonido, silencio y acciones" else "Sound, DND & actions",
+                icon = Icons.Rounded.VolumeUp,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_notif_screen_on_title),
+                    summary = stringResource(R.string.custom_notif_screen_on_summary),
+                    checked = notifSoundVibScreenOn,
+                    onCheckedChange = {
+                        notifSoundVibScreenOn = it
+                        putSecureBool(context, "custom_notif_sound_vib_screen_on", it)
+                    }
+                )
+                SectionDivider()
+                val notifCooldownOptions = listOf(0, 10, 30, 60)
+                val notifCooldownIdx = notifCooldownOptions.indexOf(notifCooldownSec).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_notif_cooldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "10 s",
+                        "30 s",
+                        "60 s",
+                    ),
+                    selectedIndex = notifCooldownIdx,
+                    onSelect = { idx ->
+                        val sec = notifCooldownOptions[idx]
+                        notifCooldownSec = sec
+                        putSecureInt(context, "custom_notif_sound_cooldown_sec", sec)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.MusicNote,
                     title = stringResource(R.string.custom_no_media_ducking_title),
                     summary = stringResource(R.string.custom_no_media_ducking_summary),
@@ -330,13 +342,13 @@ private fun NotificationsEnhancementsSectionContent(
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.custom_toast_app_icon_title),
-                    summary = stringResource(R.string.custom_toast_app_icon_summary),
-                    checked = toastAppIcon,
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_notif_kill_app_title),
+                    summary = stringResource(R.string.custom_notif_kill_app_summary),
+                    checked = notifKillApp,
                     onCheckedChange = {
-                        toastAppIcon = it
-                        putSecureBool(context, "custom_toast_app_icon", it)
+                        notifKillApp = it
+                        putSecureBool(context, "custom_notif_guts_kill_app", it)
                     }
                 )
             }

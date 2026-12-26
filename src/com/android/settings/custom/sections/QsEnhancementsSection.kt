@@ -195,12 +195,12 @@ private fun QsEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_qs_category),
-                icon = Icons.Rounded.DashboardCustomize,
+                title = if (isEs) "Estilo y desenfoque" else "Style & blur",
+                icon = Icons.Rounded.AutoAwesome,
                 tone = SectionTone.PRIMARY
             ) {
                 SegmentedRow(
@@ -223,6 +223,20 @@ private fun QsEnhancementsSectionContent(
                     onCheckedChange = {
                         qsClassic = it
                         putSecureBool(context, "custom_qs_classic", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_qs_panel_opacity_title),
+                    value = qsPanelOpacity.toFloat(),
+                    valueRange = 0f..100f,
+                    step = 5,
+                    valueLabel = "$qsPanelOpacity%",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(0, 100)
+                        qsPanelOpacity = v
+                        putSecureInt(context, "custom_qs_panel_opacity", v)
                     }
                 )
                 SectionDivider()
@@ -250,28 +264,32 @@ private fun QsEnhancementsSectionContent(
                         putSystemInt(context, "custom_qs_blur_intensity", v)
                     }
                 )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.WbSunny,
-                    title = if (isEs) "Slider de brillo en píldora" else "Pill brightness slider",
-                    summary = if (isEs) "Cápsula redondeada y háptica en extremos" else "Capsule track with edge haptics",
-                    checked = qsBrightnessPill,
-                    onCheckedChange = {
-                        qsBrightnessPill = it
-                        putSystemBool(context, "qs_brightness_pill", it)
-                    }
+            }
+
+            SectionCard(
+                title = if (isEs) "Diseño, tiles y despliegue" else "Layout, tiles & pulldown",
+                icon = Icons.Rounded.DashboardCustomize,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_qs_columns_title),
+                    summary = qsColumnsSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_COLUMNS }
                 )
                 SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.BlurOn,
-                    title = if (isEs) "Panel de brillo extendido (Frosted Glass)" else "Extended brightness panel (Frosted Glass)",
-                    summary = if (isEs) "Mantén pulsado el botón de brillo automático para abrir el panel de cristal esmerilado"
-                    else "Long-press the auto-brightness button to open the frosted glass brightness panel",
-                    checked = qsExtendedBrightness,
-                    onCheckedChange = {
-                        qsExtendedBrightness = it
-                        putSecureBool(context, "custom_qs_extended_brightness", it)
-                    }
+                NavigationRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_qs_tile_shape_title),
+                    summary = qsTileShapeSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_TILE_SHAPE }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_qs_tile_anim_style_title),
+                    summary = qsTileAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.QS_TILE_ANIM }
                 )
                 SectionDivider()
                 SwitchRow(
@@ -285,46 +303,65 @@ private fun QsEnhancementsSectionContent(
                     }
                 )
                 SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.custom_qs_tile_anim_style_title),
-                    summary = qsTileAnimSummary,
-                    onClick = { activeDialog = ActiveDialog.QS_TILE_ANIM }
-                )
-                SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.MusicNote,
-                    title = stringResource(R.string.custom_qs_media_squiggly_title),
-                    summary = stringResource(R.string.custom_qs_media_squiggly_summary),
-                    checked = qsMediaSquiggly,
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_qs_dual_shade_title),
+                    summary = stringResource(R.string.custom_qs_dual_shade_summary),
+                    checked = qsDualShade,
                     onCheckedChange = {
-                        qsMediaSquiggly = it
-                        putSecureBool(context, "custom_qs_media_squiggly", it)
+                        qsDualShade = it
+                        putSystemBool(context, "qs_dual_shade", it)
                     }
                 )
+                AnimatedVisibility(
+                    visible = qsDualShade,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Gesture,
+                            title = stringResource(R.string.custom_qs_dual_shade_area_title),
+                            value = qsDualShadeArea.toFloat(),
+                            valueRange = 10f..50f,
+                            step = 5,
+                            valueLabel = "${qsDualShadeArea}%",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(10, 50)
+                                qsDualShadeArea = v
+                                putSystemInt(context, "qs_dual_shade_swipe_area", v)
+                            }
+                        )
+                    }
+                }
                 SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.custom_media_turbulence_title),
-                    summary = stringResource(R.string.custom_media_turbulence_summary),
-                    checked = mediaTurbulence,
-                    onCheckedChange = {
-                        mediaTurbulence = it
-                        putSecureBool(context, "custom_media_turbulence", it)
+                SegmentedRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_quick_pulldown_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_clock_right),
+                        stringResource(R.string.custom_clock_left),
+                    ),
+                    selectedIndex = quickPulldown,
+                    onSelect = { idx ->
+                        quickPulldown = idx
+                        LineageSettings.System.putIntForUser(
+                            context.contentResolver,
+                            LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN,
+                            idx,
+                            UserHandle.USER_CURRENT
+                        )
                     }
                 )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.BlurOn,
-                    title = stringResource(R.string.custom_media_frosted_glass_title),
-                    summary = stringResource(R.string.custom_media_frosted_glass_summary),
-                    checked = mediaFrostedGlass,
-                    onCheckedChange = {
-                        mediaFrostedGlass = it
-                        putSystemBool(context, "custom_media_frosted_glass", it)
-                    }
-                )
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Brillo y volumen" else "Brightness & volume",
+                icon = Icons.Rounded.WbSunny,
+                tone = SectionTone.PRIMARY
+            ) {
                 if (qsBrightnessShowEntries.size in 2..3) {
                     SegmentedRow(
                         icon = Icons.Rounded.WbSunny,
@@ -386,66 +423,28 @@ private fun QsEnhancementsSectionContent(
                     }
                 }
                 SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.DashboardCustomize,
-                    title = stringResource(R.string.custom_qs_columns_title),
-                    summary = qsColumnsSummary,
-                    onClick = { activeDialog = ActiveDialog.QS_COLUMNS }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Palette,
-                    title = stringResource(R.string.custom_qs_tile_shape_title),
-                    summary = qsTileShapeSummary,
-                    onClick = { activeDialog = ActiveDialog.QS_TILE_SHAPE }
-                )
-                SectionDivider()
-                SliderRow(
-                    icon = Icons.Rounded.BlurOn,
-                    title = stringResource(R.string.custom_qs_panel_opacity_title),
-                    value = qsPanelOpacity.toFloat(),
-                    valueRange = 0f..100f,
-                    step = 5,
-                    valueLabel = "$qsPanelOpacity%",
-                    onValueChange = {
-                        val v = it.toInt().coerceIn(0, 100)
-                        qsPanelOpacity = v
-                        putSecureInt(context, "custom_qs_panel_opacity", v)
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = if (isEs) "Slider de brillo en píldora" else "Pill brightness slider",
+                    summary = if (isEs) "Cápsula redondeada y háptica en extremos" else "Capsule track with edge haptics",
+                    checked = qsBrightnessPill,
+                    onCheckedChange = {
+                        qsBrightnessPill = it
+                        putSystemBool(context, "qs_brightness_pill", it)
                     }
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.DashboardCustomize,
-                    title = stringResource(R.string.custom_qs_dual_shade_title),
-                    summary = stringResource(R.string.custom_qs_dual_shade_summary),
-                    checked = qsDualShade,
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Panel de brillo extendido (Frosted Glass)" else "Extended brightness panel (Frosted Glass)",
+                    summary = if (isEs) "Mantén pulsado el botón de brillo automático para abrir el panel de cristal esmerilado"
+                    else "Long-press the auto-brightness button to open the frosted glass brightness panel",
+                    checked = qsExtendedBrightness,
                     onCheckedChange = {
-                        qsDualShade = it
-                        putSystemBool(context, "qs_dual_shade", it)
+                        qsExtendedBrightness = it
+                        putSecureBool(context, "custom_qs_extended_brightness", it)
                     }
                 )
-                AnimatedVisibility(
-                    visible = qsDualShade,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-                    Column {
-                        SectionDivider()
-                        SliderRow(
-                            icon = Icons.Rounded.Gesture,
-                            title = stringResource(R.string.custom_qs_dual_shade_area_title),
-                            value = qsDualShadeArea.toFloat(),
-                            valueRange = 10f..50f,
-                            step = 5,
-                            valueLabel = "${qsDualShadeArea}%",
-                            onValueChange = {
-                                val v = ((it / 5f).toInt() * 5).coerceIn(10, 50)
-                                qsDualShadeArea = v
-                                putSystemInt(context, "qs_dual_shade_swipe_area", v)
-                            }
-                        )
-                    }
-                }
                 SectionDivider()
                 SegmentedRow(
                     icon = Icons.Rounded.VolumeUp,
@@ -481,7 +480,52 @@ private fun QsEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Reproductor multimedia" else "Media player",
+                icon = Icons.Rounded.MusicNote,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_qs_media_squiggly_title),
+                    summary = stringResource(R.string.custom_qs_media_squiggly_summary),
+                    checked = qsMediaSquiggly,
+                    onCheckedChange = {
+                        qsMediaSquiggly = it
+                        putSecureBool(context, "custom_qs_media_squiggly", it)
+                    }
+                )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_media_turbulence_title),
+                    summary = stringResource(R.string.custom_media_turbulence_summary),
+                    checked = mediaTurbulence,
+                    onCheckedChange = {
+                        mediaTurbulence = it
+                        putSecureBool(context, "custom_media_turbulence", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = stringResource(R.string.custom_media_frosted_glass_title),
+                    summary = stringResource(R.string.custom_media_frosted_glass_summary),
+                    checked = mediaFrostedGlass,
+                    onCheckedChange = {
+                        mediaFrostedGlass = it
+                        putSystemBool(context, "custom_media_frosted_glass", it)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Cabecera del panel" else "Panel header",
+                icon = Icons.Rounded.PhotoLibrary,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.PhotoLibrary,
                     title = stringResource(R.string.custom_qs_header_image_title),
@@ -662,26 +706,6 @@ private fun QsEnhancementsSectionContent(
                     onCheckedChange = {
                         qsDataUsage = it
                         putSecureBool(context, "custom_qs_data_usage", it)
-                    }
-                )
-                SectionDivider()
-                SegmentedRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_quick_pulldown_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        stringResource(R.string.custom_clock_right),
-                        stringResource(R.string.custom_clock_left),
-                    ),
-                    selectedIndex = quickPulldown,
-                    onSelect = { idx ->
-                        quickPulldown = idx
-                        LineageSettings.System.putIntForUser(
-                            context.contentResolver,
-                            LineageSettings.System.STATUS_BAR_QUICK_QS_PULLDOWN,
-                            idx,
-                            UserHandle.USER_CURRENT
-                        )
                     }
                 )
             }

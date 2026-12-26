@@ -108,13 +108,16 @@ private fun GesturesEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
+        val udfpsQuickLaunchSupported = remember(context) {
+            QuickLaunchHelper.getInstance(context).isUdfpsSupported()
+        }
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_buttons_category),
-                icon = Icons.Rounded.Gesture,
-                tone = SectionTone.TERTIARY
+                title = if (isEs) "Botones físicos y accesos" else "Hardware buttons & shortcuts",
+                icon = Icons.Rounded.TouchApp,
+                tone = SectionTone.PRIMARY
             ) {
                 NavigationRow(
                     icon = Icons.Rounded.TouchApp,
@@ -155,18 +158,8 @@ private fun GesturesEnhancementsSectionContent(
                     summary = stringResource(R.string.custom_touchscreen_gestures_summary),
                     onClick = { onLaunchLineagePart("touchscreen_gesture_settings") }
                 )
-            }
-        }
-        if (showCard1) {
-            val udfpsQuickLaunchSupported = remember(context) {
-                QuickLaunchHelper.getInstance(context).isUdfpsSupported()
-            }
-            SectionCard(
-                title = if (isEs) "Gestos, pantalla y accesos" else "Gestures, screen & shortcuts",
-                icon = Icons.Rounded.Gesture,
-                tone = SectionTone.PRIMARY
-            ) {
                 if (udfpsQuickLaunchSupported) {
+                    SectionDivider()
                     NavigationRow(
                         icon = Icons.Rounded.Fingerprint,
                         title = stringResource(R.string.quick_launch_title),
@@ -180,8 +173,15 @@ private fun GesturesEnhancementsSectionContent(
                             }
                         }
                     )
-                    SectionDivider()
                 }
+            }
+        }
+        if (showCard1) {
+            SectionCard(
+                title = if (isEs) "Gestos de pantalla y linterna" else "Screen gestures & torch",
+                icon = Icons.Rounded.Gesture,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
                     title = stringResource(R.string.three_finger_gesture),
@@ -190,6 +190,17 @@ private fun GesturesEnhancementsSectionContent(
                     onCheckedChange = {
                         threeFingerScreenshot = it
                         putSystemBool(context, Settings.System.THREE_FINGER_GESTURE, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_screenshot_sound_title),
+                    summary = stringResource(R.string.custom_screenshot_sound_summary),
+                    checked = screenshotSound,
+                    onCheckedChange = {
+                        screenshotSound = it
+                        putSecureBool(context, "custom_screenshot_sound", it)
                     }
                 )
                 SectionDivider()
@@ -243,41 +254,6 @@ private fun GesturesEnhancementsSectionContent(
                 }
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_hide_gesture_pill_title),
-                    summary = stringResource(R.string.custom_hide_gesture_pill_summary),
-                    checked = hideGesturePill,
-                    onCheckedChange = {
-                        hideGesturePill = it
-                        navBarHint = !it
-                        putLineageSystemBool(context, LineageSettings.System.NAVIGATION_BAR_HINT, !it)
-                        putSystemBool(context, "navigation_bar_hint", !it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.ArrowBack,
-                    title = stringResource(R.string.custom_back_gesture_arrow_title),
-                    summary = stringResource(R.string.custom_back_gesture_arrow_summary),
-                    checked = backGestureArrow,
-                    onCheckedChange = {
-                        backGestureArrow = it
-                        putSecureBool(context, "back_gesture_arrow", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PhoneAndroid,
-                    title = stringResource(R.string.custom_rotation_button_title),
-                    summary = stringResource(R.string.custom_rotation_button_summary),
-                    checked = rotationButton,
-                    onCheckedChange = {
-                        rotationButton = it
-                        putSecureBool(context, "custom_rotation_button", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
                     icon = Icons.Rounded.WbSunny,
                     title = stringResource(R.string.custom_sb_bright_title),
                     summary = stringResource(R.string.custom_sb_bright_summary),
@@ -325,26 +301,45 @@ private fun GesturesEnhancementsSectionContent(
                         putLineageSystemBool(context, LineageSettings.System.PROXIMITY_ON_WAKE, it)
                     }
                 )
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Navegación por gestos" else "Gesture navigation",
+                icon = Icons.Rounded.ArrowBack,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
-                    icon = Icons.Rounded.WbSunny,
-                    title = stringResource(R.string.custom_extradim_title),
-                    summary = stringResource(R.string.custom_extradim_summary),
-                    checked = extraDimOn,
+                    icon = Icons.Rounded.Gesture,
+                    title = stringResource(R.string.custom_hide_gesture_pill_title),
+                    summary = stringResource(R.string.custom_hide_gesture_pill_summary),
+                    checked = hideGesturePill,
                     onCheckedChange = {
-                        extraDimOn = it
-                        colorDisplay?.setReduceBrightColorsActivated(it)
+                        hideGesturePill = it
+                        navBarHint = !it
+                        putLineageSystemBool(context, LineageSettings.System.NAVIGATION_BAR_HINT, !it)
+                        putSystemBool(context, "navigation_bar_hint", !it)
                     }
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_screenshot_sound_title),
-                    summary = stringResource(R.string.custom_screenshot_sound_summary),
-                    checked = screenshotSound,
+                    icon = Icons.Rounded.ArrowBack,
+                    title = stringResource(R.string.custom_back_gesture_arrow_title),
+                    summary = stringResource(R.string.custom_back_gesture_arrow_summary),
+                    checked = backGestureArrow,
                     onCheckedChange = {
-                        screenshotSound = it
-                        putSecureBool(context, "custom_screenshot_sound", it)
+                        backGestureArrow = it
+                        putSecureBool(context, "back_gesture_arrow", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PhoneAndroid,
+                    title = stringResource(R.string.custom_rotation_button_title),
+                    summary = stringResource(R.string.custom_rotation_button_summary),
+                    checked = rotationButton,
+                    onCheckedChange = {
+                        rotationButton = it
+                        putSecureBool(context, "custom_rotation_button", it)
                     }
                 )
                 SectionDivider()
@@ -371,6 +366,23 @@ private fun GesturesEnhancementsSectionContent(
                     onValueChange = {
                         backScaleRight = it
                         Settings.Secure.putFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", it, UserHandle.USER_CURRENT)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Pantalla y vibración" else "Display & haptics",
+                icon = Icons.Rounded.Vibration,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = stringResource(R.string.custom_extradim_title),
+                    summary = stringResource(R.string.custom_extradim_summary),
+                    checked = extraDimOn,
+                    onCheckedChange = {
+                        extraDimOn = it
+                        colorDisplay?.setReduceBrightColorsActivated(it)
                     }
                 )
                 SectionDivider()

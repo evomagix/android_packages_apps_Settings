@@ -100,7 +100,7 @@ internal enum class SectionTone {
     TERTIARY
 }
 
-internal val LocalSectionTone = compositionLocalOf { SectionTone.SECONDARY }
+internal val LocalSectionTone = compositionLocalOf { SectionTone.PRIMARY }
 
 internal enum class EnhancementCategory(
     val labelEn: String,
@@ -118,12 +118,12 @@ internal enum class EnhancementCategory(
     STATUS_BAR(
         "Status Bar", "Barra de Estado",
         "Clock chip, logo, icons & Wi-Fi", "Reloj, chip, emblema, batería y Wi-Fi",
-        Icons.Rounded.SignalCellularAlt, SectionTone.SECONDARY
+        Icons.Rounded.SignalCellularAlt, SectionTone.PRIMARY
     ),
     LOCK(
         "Lockscreen", "Bloqueo",
         "Edge Light, Pulse FFT, UDFPS & PIN", "Edge, Pulse FFT, arte, huella y PIN",
-        Icons.Rounded.PhoneAndroid, SectionTone.TERTIARY
+        Icons.Rounded.PhoneAndroid, SectionTone.PRIMARY
     ),
     LOOK(
         "Theme & Audio", "Tema y Volumen",
@@ -133,12 +133,12 @@ internal enum class EnhancementCategory(
     NOTIFICATIONS(
         "Notifications", "Notificaciones",
         "Smart heads-up, glass alpha & anti-spam", "Heads-Up, opacidad glass y anti-spam",
-        Icons.Rounded.Notifications, SectionTone.SECONDARY
+        Icons.Rounded.Notifications, SectionTone.PRIMARY
     ),
     GESTURES(
         "Gestures & Keys", "Gestos y Botones",
         "3-finger, torch, pill & rotation", "3 dedos, linterna, píldora y botones",
-        Icons.Rounded.Gesture, SectionTone.TERTIARY
+        Icons.Rounded.Gesture, SectionTone.PRIMARY
     ),
     PRIVACY(
         "Privacy", "Privacidad",
@@ -148,7 +148,7 @@ internal enum class EnhancementCategory(
     SYSTEM(
         "System & Power", "Sistema y Batería",
         "Game Mode, thermal, 60Hz, Doze & calls", "Juegos, térmicos, 60 Hz, Doze y flash",
-        Icons.Rounded.Speed, SectionTone.SECONDARY
+        Icons.Rounded.Speed, SectionTone.PRIMARY
     )
 }
 
@@ -471,43 +471,61 @@ internal fun QuickShortcutChip(
 }
 
 @Composable
-internal fun sectionIconColors(): Pair<Color, Color> = when (LocalSectionTone.current) {
-    SectionTone.PRIMARY -> MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
-    SectionTone.SECONDARY -> MaterialTheme.colorScheme.secondaryContainer to MaterialTheme.colorScheme.onSecondaryContainer
-    SectionTone.TERTIARY -> MaterialTheme.colorScheme.tertiaryContainer to MaterialTheme.colorScheme.onTertiaryContainer
-}
+internal fun sectionIconColors(): Pair<Color, Color> =
+    MaterialTheme.colorScheme.primaryContainer to MaterialTheme.colorScheme.onPrimaryContainer
 
 @Composable
 internal fun SectionCard(
     title: String,
     icon: ImageVector? = null,
-    tone: SectionTone = SectionTone.SECONDARY,
+    tone: SectionTone = SectionTone.PRIMARY,
     content: @Composable ColumnScope.() -> Unit
 ) {
-    val headerTint = when (tone) {
-        SectionTone.PRIMARY -> MaterialTheme.colorScheme.primary
-        SectionTone.SECONDARY -> MaterialTheme.colorScheme.secondary
-        SectionTone.TERTIARY -> MaterialTheme.colorScheme.tertiary
-    }
-    Column(modifier = Modifier.fillMaxWidth()) {
+    val headerTint = MaterialTheme.colorScheme.primary
+    val headerBadgeBg = MaterialTheme.colorScheme.primaryContainer.copy(alpha = 0.72f)
+    val headerBadgeFg = MaterialTheme.colorScheme.onPrimaryContainer
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(top = 6.dp)
+    ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            modifier = Modifier.padding(start = 8.dp, bottom = 8.dp)
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 6.dp, end = 6.dp, bottom = 10.dp)
         ) {
             if (icon != null) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = headerTint,
-                    modifier = Modifier.size(15.dp)
-                )
-                Spacer(modifier = Modifier.width(6.dp))
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(28.dp)
+                        .clip(RoundedCornerShape(9.dp))
+                        .background(headerBadgeBg)
+                ) {
+                    Icon(
+                        imageVector = icon,
+                        contentDescription = null,
+                        tint = headerBadgeFg,
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+                Spacer(modifier = Modifier.width(10.dp))
             }
             Text(
                 text = title,
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = headerTint
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.Bold,
+                letterSpacing = 0.25.sp,
+                color = headerTint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Spacer(modifier = Modifier.width(12.dp))
+            HorizontalDivider(
+                modifier = Modifier.weight(1f),
+                thickness = 1.dp,
+                color = headerTint.copy(alpha = 0.22f)
             )
         }
         Card(
@@ -515,10 +533,10 @@ internal fun SectionCard(
             colors = CardDefaults.cardColors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainerLow
             ),
-            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.20f)),
+            border = BorderStroke(1.dp, headerTint.copy(alpha = 0.16f)),
             modifier = Modifier.fillMaxWidth()
         ) {
-            CompositionLocalProvider(LocalSectionTone provides tone) {
+            CompositionLocalProvider(LocalSectionTone provides SectionTone.PRIMARY) {
                 Column(modifier = Modifier.fillMaxWidth(), content = content)
             }
         }

@@ -64,6 +64,7 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -100,6 +101,9 @@ class CustomEnhancements : SettingsPreferenceFragment() {
             setContent {
                 SettingsTheme {
                     CustomEnhancementsScreen(
+                        onTitleChange = { title ->
+                            activity?.title = title
+                        },
                         onLaunchSubSetting = { dest, titleRes ->
                             SubSettingLauncher(requireContext())
                                 .setDestination(dest)
@@ -138,13 +142,19 @@ class CustomEnhancements : SettingsPreferenceFragment() {
 
 @Composable
 private fun CustomEnhancementsScreen(
+    onTitleChange: (CharSequence) -> Unit,
     onLaunchSubSetting: (String, Int) -> Unit,
     onLaunchLineagePart: (String) -> Unit
 ) {
     val context = LocalContext.current
     val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
+    val rootTitle = stringResource(R.string.custom_enhancements_title)
 
     var selectedCategory by remember { mutableStateOf<EnhancementCategory?>(null) }
+    LaunchedEffect(selectedCategory, isEs, rootTitle) {
+        val cat = selectedCategory
+        onTitleChange(if (cat == null) rootTitle else if (isEs) cat.labelEs else cat.labelEn)
+    }
     var searchQuery by remember { mutableStateOf("") }
     var freeFlowSearchExpanded by remember { mutableStateOf(false) }
     var customEnhancementsStyle by remember {
@@ -685,7 +695,7 @@ private fun CustomEnhancementsScreen(
             SectionCard(
                 title = stringResource(R.string.custom_about_category),
                 icon = Icons.Rounded.AutoAwesome,
-                tone = SectionTone.SECONDARY
+                tone = SectionTone.PRIMARY
             ) {
                 Column(modifier = Modifier.padding(16.dp)) {
                     Text(

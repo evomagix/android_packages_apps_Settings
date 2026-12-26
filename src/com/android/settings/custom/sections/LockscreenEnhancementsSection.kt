@@ -171,14 +171,63 @@ private fun LockscreenEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_lockscreen_category),
-                icon = Icons.Rounded.PhoneAndroid,
+                title = if (isEs) "Reloj y fondo con profundidad" else "Clock & depth wallpaper",
+                icon = Icons.Rounded.Schedule,
                 tone = SectionTone.PRIMARY
             ) {
+                SegmentedRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = if (isEs) "Estilo de reloj de bloqueo" else "Lockscreen clock style",
+                    options = listOf("Stock", "HyperOS", "Graffiti"),
+                    selectedIndex = lsClockStyle,
+                    onSelect = { idx ->
+                        lsClockStyle = idx
+                        putSystemInt(context, "custom_ls_clock_style", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Texto cristal (Glass) en reloj" else "Clock glass text effect",
+                    summary = if (isEs) "Degradado translúcido luminoso sobre los dígitos del reloj"
+                    else "Apply luminous translucent glass shader to lockscreen clock digits",
+                    checked = lsClockGlass,
+                    onCheckedChange = {
+                        lsClockGlass = it
+                        putSystemBool(context, "custom_ls_clock_glass", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Contrast,
+                    title = if (isEs) "Sombra en reloj de bloqueo" else "Lockscreen clock shadow",
+                    summary = if (isEs) "Añade sombra proyectada suave para mejorar la legibilidad"
+                    else "Add crisp soft drop shadow to lockscreen clock text",
+                    checked = lsClockShadow,
+                    onCheckedChange = {
+                        lsClockShadow = it
+                        putSystemBool(context, "custom_ls_clock_shadow", it)
+                    }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Inclinación del reloj" else "Clock tilt angle",
+                    value = lsClockTilt.toFloat(),
+                    valueRange = -12f..12f,
+                    step = 1,
+                    valueLabel = "${lsClockTilt}°",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(-12, 12)
+                        lsClockTilt = v
+                        putSystemInt(context, "custom_ls_clock_tilt", v)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhotoLibrary,
                     title = if (isEs) "Fondo con profundidad (Depth Wallpaper)" else "Depth wallpaper",
@@ -348,7 +397,13 @@ private fun LockscreenEnhancementsSectionContent(
                         )
                     }
                 }
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Widgets, clima y Smartspace" else "Widgets, weather & Smartspace",
+                icon = Icons.Rounded.WbSunny,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
                     title = stringResource(R.string.custom_glance_title),
@@ -371,6 +426,109 @@ private fun LockscreenEnhancementsSectionContent(
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = stringResource(R.string.custom_smartspace_title),
+                    summary = stringResource(R.string.custom_smartspace_summary),
+                    checked = lockSmartspace,
+                    onCheckedChange = {
+                        lockSmartspace = it
+                        putSecureBool(context, "lockscreen_smartspace_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = !lockSmartspace,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.WbSunny,
+                            title = stringResource(R.string.custom_lockscreen_weather_title),
+                            summary = stringResource(R.string.custom_lockscreen_weather_summary),
+                            checked = lockWeather,
+                            onCheckedChange = {
+                                lockWeather = it
+                                putSystemBool(context, "lockscreen_weather_enabled", it)
+                            }
+                        )
+                        AnimatedVisibility(
+                            visible = lockWeather,
+                            enter = expandVertically() + fadeIn(),
+                            exit = shrinkVertically() + fadeOut()
+                        ) {
+                            Column {
+                                SectionDivider()
+                                SwitchRow(
+                                    icon = Icons.Rounded.Tune,
+                                    title = stringResource(R.string.custom_lockscreen_weather_location_title),
+                                    summary = stringResource(R.string.custom_lockscreen_weather_location_summary),
+                                    checked = lockWeatherLoc,
+                                    onCheckedChange = {
+                                        lockWeatherLoc = it
+                                        putSystemBool(context, "lockscreen_weather_location", it)
+                                    }
+                                )
+                                SectionDivider()
+                                SwitchRow(
+                                    icon = Icons.Rounded.Tune,
+                                    title = stringResource(R.string.custom_lockscreen_weather_text_title),
+                                    summary = stringResource(R.string.custom_lockscreen_weather_text_summary),
+                                    checked = lockWeatherText,
+                                    onCheckedChange = {
+                                        lockWeatherText = it
+                                        putSystemBool(context, "lockscreen_weather_text", it)
+                                    }
+                                )
+                                SectionDivider()
+                                SwitchRow(
+                                    icon = Icons.Rounded.Tune,
+                                    title = stringResource(R.string.custom_lockscreen_weather_wind_title),
+                                    summary = stringResource(R.string.custom_lockscreen_weather_wind_summary),
+                                    checked = lockWeatherWind,
+                                    onCheckedChange = {
+                                        lockWeatherWind = it
+                                        putSystemBool(context, "lockscreen_weather_wind_info", it)
+                                    }
+                                )
+                                SectionDivider()
+                                SwitchRow(
+                                    icon = Icons.Rounded.Tune,
+                                    title = stringResource(R.string.custom_lockscreen_weather_humidity_title),
+                                    summary = stringResource(R.string.custom_lockscreen_weather_humidity_summary),
+                                    checked = lockWeatherHumidity,
+                                    onCheckedChange = {
+                                        lockWeatherHumidity = it
+                                        putSystemBool(context, "lockscreen_weather_humidity_info", it)
+                                    }
+                                )
+                                SectionDivider()
+                                NavigationRow(
+                                    icon = Icons.Rounded.WbSunny,
+                                    title = stringResource(R.string.custom_omnijaws_settings_title),
+                                    summary = stringResource(R.string.custom_omnijaws_settings_summary),
+                                    onClick = {
+                                        val intent = Intent(Intent.ACTION_MAIN).apply {
+                                            component = ComponentName(
+                                                "org.omnirom.omnijaws",
+                                                "org.omnirom.omnijaws.SettingsActivity"
+                                            )
+                                        }
+                                        runCatching { context.startActivity(intent) }
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+
+            SectionCard(
+                title = if (isEs) "Notificaciones e iluminación de bordes" else "Notifications & Edge Lighting",
+                icon = Icons.Rounded.Notifications,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.DynamicFeed,
                     title = if (isEs) "Notificaciones apiladas (estilo iOS)" else "Stacked notifications (iOS style)",
@@ -481,15 +639,65 @@ private fun LockscreenEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Huella, desbloqueo y pantalla ambiente" else "Fingerprint, unlock & AOD",
+                icon = Icons.Rounded.Fingerprint,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_fp_icon_title),
+                    summary = fpSummary,
+                    onClick = { activeDialog = ActiveDialog.FP_ICON }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_udfps_ring_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_udfps_ring_white),
+                        stringResource(R.string.custom_udfps_ring_monet),
+                    ),
+                    selectedIndex = udfpsRing,
+                    onSelect = {
+                        udfpsRing = it
+                        putSecureInt(context, "custom_udfps_ring", it)
+                    }
+                )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.Lock,
-                    title = stringResource(R.string.custom_lockscreen_block_qs_title),
-                    summary = stringResource(R.string.custom_lockscreen_block_qs_summary),
-                    checked = lockBlockQs,
+                    icon = Icons.Rounded.Fingerprint,
+                    title = stringResource(R.string.custom_screen_off_udfps_title),
+                    summary = stringResource(R.string.custom_screen_off_udfps_summary),
+                    checked = screenOffUdfps,
                     onCheckedChange = {
-                        lockBlockQs = it
-                        putSecureBool(context, "custom_lockscreen_block_qs", it)
+                        screenOffUdfps = it
+                        putSecureBool(context, Settings.Secure.SCREEN_OFF_UNLOCK_UDFPS_ENABLED, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_fp_success_vib_title),
+                    summary = stringResource(R.string.custom_fp_success_vib_summary),
+                    checked = fpSuccessVib,
+                    onCheckedChange = {
+                        fpSuccessVib = it
+                        putSecureBool(context, "custom_fp_success_vib", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_fp_error_vib_title),
+                    summary = stringResource(R.string.custom_fp_error_vib_summary),
+                    checked = fpErrorVib,
+                    onCheckedChange = {
+                        fpErrorVib = it
+                        putSecureBool(context, "custom_fp_error_vib", it)
                     }
                 )
                 SectionDivider()
@@ -501,124 +709,6 @@ private fun LockscreenEnhancementsSectionContent(
                     onCheckedChange = {
                         faceUnlockRequireSwipe = it
                         putSecureBool(context, "face_unlock_always_require_swipe", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.doze_on_charge_title),
-                    summary = stringResource(R.string.doze_on_charge_summary),
-                    checked = dozeOnCharge,
-                    onCheckedChange = {
-                        dozeOnCharge = it
-                        putSecureBool(context, "doze_on_charge", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_lockscreen_charging_info_title),
-                    summary = stringResource(R.string.custom_lockscreen_charging_info_summary),
-                    checked = lockChargingInfo,
-                    onCheckedChange = {
-                        lockChargingInfo = it
-                        putSecureBool(context, "custom_lockscreen_charging_info", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.custom_charging_pulse_title),
-                    summary = stringResource(R.string.custom_charging_pulse_summary),
-                    checked = chargingPulse,
-                    onCheckedChange = {
-                        chargingPulse = it
-                        putSecureBool(context, "custom_charging_pulse", it)
-                    }
-                )
-                SectionDivider()
-                SegmentedRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = if (isEs) "Animación al conectar el cargador" else "Plug-in charging animation",
-                    options = if (isEs) listOf("Stock", "One UI", "HyperOS", "OriginOS", "SuperCharge")
-                    else listOf("Default", "One UI", "HyperOS", "OriginOS", "SuperCharge"),
-                    selectedIndex = chargingPlugAnim,
-                    onSelect = { idx ->
-                        chargingPlugAnim = idx
-                        putSystemInt(context, "charging_plug_animation", idx)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.MusicNote,
-                    title = stringResource(R.string.custom_lock_media_art_title),
-                    summary = stringResource(R.string.custom_lock_media_art_summary),
-                    checked = lockMediaArt,
-                    onCheckedChange = {
-                        lockMediaArt = it
-                        putSecureBool(context, "custom_lockscreen_media_art", it)
-                    }
-                )
-                AnimatedVisibility(
-                    visible = lockMediaArt,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-                    Column {
-                        SectionDivider()
-                        SegmentedRow(
-                            icon = Icons.Rounded.BlurOn,
-                            title = stringResource(R.string.custom_lock_media_art_blur_title),
-                            options = listOf(
-                                stringResource(R.string.custom_blur_soft),
-                                stringResource(R.string.custom_blur_medium),
-                                stringResource(R.string.custom_blur_strong),
-                            ),
-                            selectedIndex = lockMediaArtBlur,
-                            onSelect = {
-                                lockMediaArtBlur = it
-                                putSecureInt(context, "custom_lockscreen_media_art_blur", it)
-                            }
-                        )
-                    }
-                }
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(R.string.custom_scramble_pin_title),
-                    summary = stringResource(R.string.custom_scramble_pin_summary),
-                    checked = scramblePin,
-                    onCheckedChange = {
-                        scramblePin = it
-                        putSecureBool(context, "lockscreen_scramble_pin_layout", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.LockOpen,
-                    title = stringResource(R.string.custom_auto_pin_confirm_title),
-                    summary = if (canAutoPinConfirm) {
-                        stringResource(R.string.custom_auto_pin_confirm_summary)
-                    } else {
-                        stringResource(R.string.custom_auto_pin_confirm_unavailable)
-                    },
-                    checked = autoPinConfirm && canAutoPinConfirm,
-                    onCheckedChange = {
-                        if (canAutoPinConfirm) {
-                            autoPinConfirm = it
-                            runCatching { lockPatternUtils.setAutoPinConfirm(it, UserHandle.myUserId()) }
-                        }
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = stringResource(R.string.custom_dt2s_lockscreen_title),
-                    summary = stringResource(R.string.custom_dt2s_lockscreen_summary),
-                    checked = dt2sLockscreen,
-                    onCheckedChange = {
-                        dt2sLockscreen = it
-                        putSecureBool(context, "custom_dt2s_lockscreen", it)
                     }
                 )
                 SectionDivider()
@@ -679,53 +769,127 @@ private fun LockscreenEnhancementsSectionContent(
                                 }
                             )
                         }
+                    }
+                }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = if (isEs) "AOD solo huella" else "Fingerprint-only AOD",
+                    summary = if (isEs) "Muestra únicamente el icono de huella en Always-On Display"
+                    else "Show only the fingerprint icon on Always-On Display",
+                    checked = aodFpOnly,
+                    onCheckedChange = {
+                        aodFpOnly = it
+                        putSecureBool(context, Settings.Secure.DOZE_FP_ONLY, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Fingerprint,
+                    title = if (isEs) "Solo huella al levantar" else "Fingerprint-only on lift",
+                    summary = if (isEs) "Al levantar el teléfono muestra únicamente el sensor de huella"
+                    else "Show only the fingerprint icon when lifting to wake ambient display",
+                    checked = pickupFpOnly,
+                    onCheckedChange = {
+                        pickupFpOnly = it
+                        putSecureBool(context, Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY, it)
+                    }
+                )
+                SectionDivider()
+                val lsTimeoutValues = listOf(-1, 5000, 10000, 15000, 30000)
+                val lsTimeoutIdx = lsTimeoutValues.indexOf(lockscreenTimeoutMs).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Lock,
+                    title = if (isEs) "Tiempo de espera en pantalla de bloqueo" else "Lock screen display timeout",
+                    options = listOf(if (isEs) "Auto" else "Default", "5 s", "10 s", "15 s", "30 s"),
+                    selectedIndex = lsTimeoutIdx,
+                    onSelect = { idx ->
+                        val ms = lsTimeoutValues[idx]
+                        lockscreenTimeoutMs = ms
+                        putSystemInt(context, Settings.System.LOCKSCREEN_DISPLAY_TIMEOUT, ms)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Carga y multimedia" else "Charging & media",
+                icon = Icons.Rounded.BatteryChargingFull,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_lockscreen_charging_info_title),
+                    summary = stringResource(R.string.custom_lockscreen_charging_info_summary),
+                    checked = lockChargingInfo,
+                    onCheckedChange = {
+                        lockChargingInfo = it
+                        putSecureBool(context, "custom_lockscreen_charging_info", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_charging_pulse_title),
+                    summary = stringResource(R.string.custom_charging_pulse_summary),
+                    checked = chargingPulse,
+                    onCheckedChange = {
+                        chargingPulse = it
+                        putSecureBool(context, "custom_charging_pulse", it)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = if (isEs) "Animación al conectar el cargador" else "Plug-in charging animation",
+                    options = if (isEs) listOf("Stock", "One UI", "HyperOS", "OriginOS", "SuperCharge")
+                    else listOf("Default", "One UI", "HyperOS", "OriginOS", "SuperCharge"),
+                    selectedIndex = chargingPlugAnim,
+                    onSelect = { idx ->
+                        chargingPlugAnim = idx
+                        putSystemInt(context, "charging_plug_animation", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.doze_on_charge_title),
+                    summary = stringResource(R.string.doze_on_charge_summary),
+                    checked = dozeOnCharge,
+                    onCheckedChange = {
+                        dozeOnCharge = it
+                        putSecureBool(context, "doze_on_charge", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_lock_media_art_title),
+                    summary = stringResource(R.string.custom_lock_media_art_summary),
+                    checked = lockMediaArt,
+                    onCheckedChange = {
+                        lockMediaArt = it
+                        putSecureBool(context, "custom_lockscreen_media_art", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = lockMediaArt,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
                         SectionDivider()
                         SegmentedRow(
-                            icon = Icons.Rounded.Schedule,
-                            title = if (isEs) "Estilo de reloj de bloqueo" else "Lockscreen clock style",
-                            options = listOf("Stock", "HyperOS", "Graffiti"),
-                            selectedIndex = lsClockStyle,
-                            onSelect = { idx ->
-                                lsClockStyle = idx
-                                putSystemInt(context, "custom_ls_clock_style", idx)
-                            }
-                        )
-                        SectionDivider()
-                        SwitchRow(
                             icon = Icons.Rounded.BlurOn,
-                            title = if (isEs) "Texto cristal (Glass) en reloj" else "Clock glass text effect",
-                            summary = if (isEs) "Degradado translúcido luminoso sobre los dígitos del reloj"
-                            else "Apply luminous translucent glass shader to lockscreen clock digits",
-                            checked = lsClockGlass,
-                            onCheckedChange = {
-                                lsClockGlass = it
-                                putSystemBool(context, "custom_ls_clock_glass", it)
-                            }
-                        )
-                        SectionDivider()
-                        SwitchRow(
-                            icon = Icons.Rounded.Contrast,
-                            title = if (isEs) "Sombra en reloj de bloqueo" else "Lockscreen clock shadow",
-                            summary = if (isEs) "Añade sombra proyectada suave para mejorar la legibilidad"
-                            else "Add crisp soft drop shadow to lockscreen clock text",
-                            checked = lsClockShadow,
-                            onCheckedChange = {
-                                lsClockShadow = it
-                                putSystemBool(context, "custom_ls_clock_shadow", it)
-                            }
-                        )
-                        SectionDivider()
-                        SliderRow(
-                            icon = Icons.Rounded.Tune,
-                            title = if (isEs) "Inclinación del reloj" else "Clock tilt angle",
-                            value = lsClockTilt.toFloat(),
-                            valueRange = -12f..12f,
-                            step = 1,
-                            valueLabel = "${lsClockTilt}°",
-                            onValueChange = {
-                                val v = it.toInt().coerceIn(-12, 12)
-                                lsClockTilt = v
-                                putSystemInt(context, "custom_ls_clock_tilt", v)
+                            title = stringResource(R.string.custom_lock_media_art_blur_title),
+                            options = listOf(
+                                stringResource(R.string.custom_blur_soft),
+                                stringResource(R.string.custom_blur_medium),
+                                stringResource(R.string.custom_blur_strong),
+                            ),
+                            selectedIndex = lockMediaArtBlur,
+                            onSelect = {
+                                lockMediaArtBlur = it
+                                putSecureInt(context, "custom_lockscreen_media_art_blur", it)
                             }
                         )
                     }
@@ -790,6 +954,62 @@ private fun LockscreenEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Seguridad y gestos en bloqueo" else "Security & lock gestures",
+                icon = Icons.Rounded.Security,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.Lock,
+                    title = stringResource(R.string.custom_lockscreen_block_qs_title),
+                    summary = stringResource(R.string.custom_lockscreen_block_qs_summary),
+                    checked = lockBlockQs,
+                    onCheckedChange = {
+                        lockBlockQs = it
+                        putSecureBool(context, "custom_lockscreen_block_qs", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_scramble_pin_title),
+                    summary = stringResource(R.string.custom_scramble_pin_summary),
+                    checked = scramblePin,
+                    onCheckedChange = {
+                        scramblePin = it
+                        putSecureBool(context, "lockscreen_scramble_pin_layout", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.LockOpen,
+                    title = stringResource(R.string.custom_auto_pin_confirm_title),
+                    summary = if (canAutoPinConfirm) {
+                        stringResource(R.string.custom_auto_pin_confirm_summary)
+                    } else {
+                        stringResource(R.string.custom_auto_pin_confirm_unavailable)
+                    },
+                    checked = autoPinConfirm && canAutoPinConfirm,
+                    onCheckedChange = {
+                        if (canAutoPinConfirm) {
+                            autoPinConfirm = it
+                            runCatching { lockPatternUtils.setAutoPinConfirm(it, UserHandle.myUserId()) }
+                        }
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_dt2s_lockscreen_title),
+                    summary = stringResource(R.string.custom_dt2s_lockscreen_summary),
+                    checked = dt2sLockscreen,
+                    onCheckedChange = {
+                        dt2sLockscreen = it
+                        putSecureBool(context, "custom_dt2s_lockscreen", it)
+                    }
+                )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.PhoneAndroid,
@@ -801,196 +1021,6 @@ private fun LockscreenEnhancementsSectionContent(
                         putSecureBool(context, "custom_pocket_mode", it)
                     }
                 )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = if (isEs) "AOD solo huella" else "Fingerprint-only AOD",
-                    summary = if (isEs) "Muestra únicamente el icono de huella en Always-On Display"
-                    else "Show only the fingerprint icon on Always-On Display",
-                    checked = aodFpOnly,
-                    onCheckedChange = {
-                        aodFpOnly = it
-                        putSecureBool(context, Settings.Secure.DOZE_FP_ONLY, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = if (isEs) "Solo huella al levantar" else "Fingerprint-only on lift",
-                    summary = if (isEs) "Al levantar el teléfono muestra únicamente el sensor de huella"
-                    else "Show only the fingerprint icon when lifting to wake ambient display",
-                    checked = pickupFpOnly,
-                    onCheckedChange = {
-                        pickupFpOnly = it
-                        putSecureBool(context, Settings.Secure.DOZE_PICK_UP_GESTURE_AMBIENT_FP_ONLY, it)
-                    }
-                )
-                SectionDivider()
-                val lsTimeoutValues = listOf(-1, 5000, 10000, 15000, 30000)
-                val lsTimeoutIdx = lsTimeoutValues.indexOf(lockscreenTimeoutMs).let { if (it >= 0) it else 0 }
-                SegmentedRow(
-                    icon = Icons.Rounded.Lock,
-                    title = if (isEs) "Tiempo de espera en pantalla de bloqueo" else "Lock screen display timeout",
-                    options = listOf(if (isEs) "Auto" else "Default", "5 s", "10 s", "15 s", "30 s"),
-                    selectedIndex = lsTimeoutIdx,
-                    onSelect = { idx ->
-                        val ms = lsTimeoutValues[idx]
-                        lockscreenTimeoutMs = ms
-                        putSystemInt(context, Settings.System.LOCKSCREEN_DISPLAY_TIMEOUT, ms)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = stringResource(R.string.custom_fp_icon_title),
-                    summary = fpSummary,
-                    onClick = { activeDialog = ActiveDialog.FP_ICON }
-                )
-                SectionDivider()
-                SegmentedRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = stringResource(R.string.custom_udfps_ring_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        stringResource(R.string.custom_udfps_ring_white),
-                        stringResource(R.string.custom_udfps_ring_monet),
-                    ),
-                    selectedIndex = udfpsRing,
-                    onSelect = {
-                        udfpsRing = it
-                        putSecureInt(context, "custom_udfps_ring", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Vibration,
-                    title = stringResource(R.string.custom_fp_success_vib_title),
-                    summary = stringResource(R.string.custom_fp_success_vib_summary),
-                    checked = fpSuccessVib,
-                    onCheckedChange = {
-                        fpSuccessVib = it
-                        putSecureBool(context, "custom_fp_success_vib", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Vibration,
-                    title = stringResource(R.string.custom_fp_error_vib_title),
-                    summary = stringResource(R.string.custom_fp_error_vib_summary),
-                    checked = fpErrorVib,
-                    onCheckedChange = {
-                        fpErrorVib = it
-                        putSecureBool(context, "custom_fp_error_vib", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Fingerprint,
-                    title = stringResource(R.string.custom_screen_off_udfps_title),
-                    summary = stringResource(R.string.custom_screen_off_udfps_summary),
-                    checked = screenOffUdfps,
-                    onCheckedChange = {
-                        screenOffUdfps = it
-                        putSecureBool(context, Settings.Secure.SCREEN_OFF_UNLOCK_UDFPS_ENABLED, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.DashboardCustomize,
-                    title = stringResource(R.string.custom_smartspace_title),
-                    summary = stringResource(R.string.custom_smartspace_summary),
-                    checked = lockSmartspace,
-                    onCheckedChange = {
-                        lockSmartspace = it
-                        putSecureBool(context, "lockscreen_smartspace_enabled", it)
-                    }
-                )
-                AnimatedVisibility(
-                    visible = !lockSmartspace,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut()
-                ) {
-                    Column {
-                        SectionDivider()
-                        SwitchRow(
-                            icon = Icons.Rounded.WbSunny,
-                            title = stringResource(R.string.custom_lockscreen_weather_title),
-                            summary = stringResource(R.string.custom_lockscreen_weather_summary),
-                            checked = lockWeather,
-                            onCheckedChange = {
-                                lockWeather = it
-                                putSystemBool(context, "lockscreen_weather_enabled", it)
-                            }
-                        )
-                        AnimatedVisibility(
-                            visible = lockWeather,
-                            enter = expandVertically() + fadeIn(),
-                            exit = shrinkVertically() + fadeOut()
-                        ) {
-                            Column {
-                                SectionDivider()
-                                SwitchRow(
-                                    icon = Icons.Rounded.Tune,
-                                    title = stringResource(R.string.custom_lockscreen_weather_location_title),
-                                    summary = stringResource(R.string.custom_lockscreen_weather_location_summary),
-                                    checked = lockWeatherLoc,
-                                    onCheckedChange = {
-                                        lockWeatherLoc = it
-                                        putSystemBool(context, "lockscreen_weather_location", it)
-                                    }
-                                )
-                                SectionDivider()
-                                SwitchRow(
-                                    icon = Icons.Rounded.Tune,
-                                    title = stringResource(R.string.custom_lockscreen_weather_text_title),
-                                    summary = stringResource(R.string.custom_lockscreen_weather_text_summary),
-                                    checked = lockWeatherText,
-                                    onCheckedChange = {
-                                        lockWeatherText = it
-                                        putSystemBool(context, "lockscreen_weather_text", it)
-                                    }
-                                )
-                                SectionDivider()
-                                SwitchRow(
-                                    icon = Icons.Rounded.Tune,
-                                    title = stringResource(R.string.custom_lockscreen_weather_wind_title),
-                                    summary = stringResource(R.string.custom_lockscreen_weather_wind_summary),
-                                    checked = lockWeatherWind,
-                                    onCheckedChange = {
-                                        lockWeatherWind = it
-                                        putSystemBool(context, "lockscreen_weather_wind_info", it)
-                                    }
-                                )
-                                SectionDivider()
-                                SwitchRow(
-                                    icon = Icons.Rounded.Tune,
-                                    title = stringResource(R.string.custom_lockscreen_weather_humidity_title),
-                                    summary = stringResource(R.string.custom_lockscreen_weather_humidity_summary),
-                                    checked = lockWeatherHumidity,
-                                    onCheckedChange = {
-                                        lockWeatherHumidity = it
-                                        putSystemBool(context, "lockscreen_weather_humidity_info", it)
-                                    }
-                                )
-                                SectionDivider()
-                                NavigationRow(
-                                    icon = Icons.Rounded.WbSunny,
-                                    title = stringResource(R.string.custom_omnijaws_settings_title),
-                                    summary = stringResource(R.string.custom_omnijaws_settings_summary),
-                                    onClick = {
-                                        val intent = Intent(Intent.ACTION_MAIN).apply {
-                                            component = ComponentName(
-                                                "org.omnirom.omnijaws",
-                                                "org.omnirom.omnijaws.SettingsActivity"
-                                            )
-                                        }
-                                        runCatching { context.startActivity(intent) }
-                                    }
-                                )
-                            }
-                        }
-                    }
-                }
             }
         }
     }

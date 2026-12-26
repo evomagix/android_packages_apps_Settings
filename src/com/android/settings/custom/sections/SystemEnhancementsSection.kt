@@ -28,7 +28,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.SportsEsports
-import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
@@ -134,12 +133,12 @@ private fun SystemEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_system_tweaks_category),
-                icon = Icons.Rounded.Speed,
+                title = if (isEs) "Juegos y rendimiento" else "Gaming & performance",
+                icon = Icons.Rounded.SportsEsports,
                 tone = SectionTone.PRIMARY
             ) {
                 NavigationRow(
@@ -172,26 +171,6 @@ private fun SystemEnhancementsSectionContent(
                 )
                 SectionDivider()
                 NavigationRow(
-                    icon = Icons.Rounded.TouchApp,
-                    title = if (isEs) "Toque rápido (Quick Tap)" else "Quick Tap (Columbus)",
-                    summary = if (isEs) "Asigna acciones al doble toque en la parte trasera del teléfono"
-                    else "Double-tap the back of your phone for quick actions",
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_MAIN).apply {
-                                    component = ComponentName(
-                                        "org.protonaosp.columbus",
-                                        "org.protonaosp.columbus.settings.SettingsActivity"
-                                    )
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            )
-                        }
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
                     icon = Icons.Rounded.Tune,
                     title = stringResource(R.string.custom_thermal_row_title),
                     summary = stringResource(R.string.custom_thermal_row_summary),
@@ -200,6 +179,31 @@ private fun SystemEnhancementsSectionContent(
                     }
                 )
                 SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_optimization_engine_title),
+                    summary = stringResource(R.string.custom_optimization_engine_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "com.lunaris.optimizer",
+                                        "com.lunaris.optimizer.MainActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Batería y energía" else "Battery & power",
+                icon = Icons.Rounded.BatteryChargingFull,
+                tone = SectionTone.PRIMARY
+            ) {
                 NavigationRow(
                     icon = Icons.Rounded.BatteryChargingFull,
                     title = stringResource(R.string.custom_charging_control_title),
@@ -224,24 +228,55 @@ private fun SystemEnhancementsSectionContent(
                 )
                 SectionDivider()
                 NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_battery_telemetry_title),
+                    summary = batteryStats,
+                    onClick = { onLaunchLineagePart("charging_control") }
+                )
+                SectionDivider()
+                SwitchRow(
                     icon = Icons.Rounded.Speed,
-                    title = stringResource(R.string.custom_optimization_engine_title),
-                    summary = stringResource(R.string.custom_optimization_engine_summary),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_MAIN).apply {
-                                    component = ComponentName(
-                                        "com.lunaris.optimizer",
-                                        "com.lunaris.optimizer.MainActivity"
-                                    )
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            )
-                        }
+                    title = stringResource(R.string.battery_saver_refresh_rate_title),
+                    summary = stringResource(R.string.battery_saver_refresh_rate_summary),
+                    checked = batterySaver60Hz,
+                    onCheckedChange = {
+                        batterySaver60Hz = it
+                        putSystemBool(context, "low_power_refresh_rate", it)
                     }
                 )
                 SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_doze_title),
+                    summary = stringResource(R.string.custom_doze_summary),
+                    checked = aggressiveDoze,
+                    onCheckedChange = {
+                        aggressiveDoze = it
+                        putSecureBool(context, "custom_aggressive_doze", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_wake_on_plug_title),
+                    summary = stringResource(R.string.custom_wake_on_plug_summary),
+                    checked = wakeOnPlug,
+                    onCheckedChange = {
+                        wakeOnPlug = it
+                        LineageSettings.Global.putInt(
+                            context.contentResolver,
+                            LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED,
+                            if (it) 1 else 0
+                        )
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Apps y automatización" else "Apps & automation",
+                icon = Icons.Rounded.Refresh,
+                tone = SectionTone.PRIMARY
+            ) {
                 NavigationRow(
                     icon = Icons.Rounded.Refresh,
                     title = stringResource(R.string.custom_app_auto_row_title),
@@ -268,7 +303,83 @@ private fun SystemEnhancementsSectionContent(
                         onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
                     }
                 )
+            }
+
+            SectionCard(
+                title = if (isEs) "Animaciones y sistema" else "Animations & system",
+                icon = Icons.Rounded.Speed,
+                tone = SectionTone.PRIMARY
+            ) {
+                val animScales = listOf(0f, 0.5f, 0.75f, 1.0f)
+                val animScaleIdx = animScales.indices.minByOrNull { kotlin.math.abs(animScales[it] - animScale) } ?: 3
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_anim_scale_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        "0.5x",
+                        "0.75x",
+                        "1.0x",
+                    ),
+                    selectedIndex = animScaleIdx,
+                    onSelect = { idx ->
+                        val v = animScales[idx]
+                        animScale = v
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, v)
+                        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, v)
+                    }
+                )
                 SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
+                    summary = screenOffAnimSummary,
+                    onClick = { activeDialog = ActiveDialog.SCREEN_OFF_ANIM }
+                )
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_monet_chroma_title),
+                    value = monetChroma.toFloat(),
+                    valueRange = 50f..200f,
+                    step = 5,
+                    valueLabel = "$monetChroma%",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(50, 200)
+                        monetChroma = v
+                        putSecureInt(context, "custom_monet_chroma_factor", v)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_force_themed_icons_title),
+                    summary = stringResource(R.string.custom_force_themed_icons_summary),
+                    checked = forceThemedIcons,
+                    onCheckedChange = {
+                        forceThemedIcons = it
+                        putSecureBool(context, "custom_force_themed_icons", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_advanced_reboot_title),
+                    summary = stringResource(R.string.custom_advanced_reboot_summary),
+                    checked = advancedReboot,
+                    onCheckedChange = {
+                        advancedReboot = it
+                        putLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, it)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Llamadas y conectividad" else "Calls & connectivity",
+                icon = Icons.Rounded.Wifi,
+                tone = SectionTone.PRIMARY
+            ) {
                 SegmentedRow(
                     icon = Icons.Rounded.Bolt,
                     title = stringResource(R.string.custom_flash_call_title),
@@ -319,50 +430,24 @@ private fun SystemEnhancementsSectionContent(
                 }
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_wake_on_plug_title),
-                    summary = stringResource(R.string.custom_wake_on_plug_summary),
-                    checked = wakeOnPlug,
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_connect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_connect_summary),
+                    checked = incallVibConnect,
                     onCheckedChange = {
-                        wakeOnPlug = it
-                        LineageSettings.Global.putInt(
-                            context.contentResolver,
-                            LineageSettings.Global.WAKE_WHEN_PLUGGED_OR_UNPLUGGED,
-                            if (it) 1 else 0
-                        )
+                        incallVibConnect = it
+                        putSecureBool(context, "custom_incall_vibrate_connect", it)
                     }
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = stringResource(R.string.custom_advanced_reboot_title),
-                    summary = stringResource(R.string.custom_advanced_reboot_summary),
-                    checked = advancedReboot,
+                    icon = Icons.Rounded.Vibration,
+                    title = stringResource(R.string.custom_incall_vibrate_disconnect_title),
+                    summary = stringResource(R.string.custom_incall_vibrate_disconnect_summary),
+                    checked = incallVibDisconnect,
                     onCheckedChange = {
-                        advancedReboot = it
-                        putLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.custom_doze_title),
-                    summary = stringResource(R.string.custom_doze_summary),
-                    checked = aggressiveDoze,
-                    onCheckedChange = {
-                        aggressiveDoze = it
-                        putSecureBool(context, "custom_aggressive_doze", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Speed,
-                    title = stringResource(R.string.battery_saver_refresh_rate_title),
-                    summary = stringResource(R.string.battery_saver_refresh_rate_summary),
-                    checked = batterySaver60Hz,
-                    onCheckedChange = {
-                        batterySaver60Hz = it
-                        putSystemBool(context, "low_power_refresh_rate", it)
+                        incallVibDisconnect = it
+                        putSecureBool(context, "custom_incall_vibrate_disconnect", it)
                     }
                 )
                 SectionDivider()
@@ -389,88 +474,6 @@ private fun SystemEnhancementsSectionContent(
                     onValueChange = {
                         hotspotTimeout = it.toInt()
                         putSecureInt(context, "custom_hotspot_off_timeout_min", hotspotTimeout)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_battery_telemetry_title),
-                    summary = batteryStats,
-                    onClick = { onLaunchLineagePart("charging_control") }
-                )
-                SectionDivider()
-                SliderRow(
-                    icon = Icons.Rounded.Palette,
-                    title = stringResource(R.string.custom_monet_chroma_title),
-                    value = monetChroma.toFloat(),
-                    valueRange = 50f..200f,
-                    step = 5,
-                    valueLabel = "$monetChroma%",
-                    onValueChange = {
-                        val v = it.toInt().coerceIn(50, 200)
-                        monetChroma = v
-                        putSecureInt(context, "custom_monet_chroma_factor", v)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = if (isEs) "Animación de apagado de pantalla" else "Screen-off animation",
-                    summary = screenOffAnimSummary,
-                    onClick = { activeDialog = ActiveDialog.SCREEN_OFF_ANIM }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Palette,
-                    title = stringResource(R.string.custom_force_themed_icons_title),
-                    summary = stringResource(R.string.custom_force_themed_icons_summary),
-                    checked = forceThemedIcons,
-                    onCheckedChange = {
-                        forceThemedIcons = it
-                        putSecureBool(context, "custom_force_themed_icons", it)
-                    }
-                )
-                SectionDivider()
-                val animScales = listOf(0f, 0.5f, 0.75f, 1.0f)
-                val animScaleIdx = animScales.indices.minByOrNull { kotlin.math.abs(animScales[it] - animScale) } ?: 3
-                SegmentedRow(
-                    icon = Icons.Rounded.Speed,
-                    title = stringResource(R.string.custom_anim_scale_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        "0.5x",
-                        "0.75x",
-                        "1.0x",
-                    ),
-                    selectedIndex = animScaleIdx,
-                    onSelect = { idx ->
-                        val v = animScales[idx]
-                        animScale = v
-                        Settings.Global.putFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, v)
-                        Settings.Global.putFloat(context.contentResolver, Settings.Global.TRANSITION_ANIMATION_SCALE, v)
-                        Settings.Global.putFloat(context.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, v)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Vibration,
-                    title = stringResource(R.string.custom_incall_vibrate_connect_title),
-                    summary = stringResource(R.string.custom_incall_vibrate_connect_summary),
-                    checked = incallVibConnect,
-                    onCheckedChange = {
-                        incallVibConnect = it
-                        putSecureBool(context, "custom_incall_vibrate_connect", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Vibration,
-                    title = stringResource(R.string.custom_incall_vibrate_disconnect_title),
-                    summary = stringResource(R.string.custom_incall_vibrate_disconnect_summary),
-                    checked = incallVibDisconnect,
-                    onCheckedChange = {
-                        incallVibDisconnect = it
-                        putSecureBool(context, "custom_incall_vibrate_disconnect", it)
                     }
                 )
             }

@@ -22,6 +22,7 @@ import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.ColorLens
 import androidx.compose.material.icons.rounded.DashboardCustomize
 import androidx.compose.material.icons.rounded.Palette
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SignalCellularAlt
 import androidx.compose.material.icons.rounded.Speed
@@ -115,13 +116,109 @@ private fun StatusBarEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_status_bar_settings_category),
-                icon = Icons.Rounded.SignalCellularAlt,
-                tone = SectionTone.SECONDARY
+                title = if (isEs) "Reloj" else "Clock",
+                icon = Icons.Rounded.Schedule,
+                tone = SectionTone.PRIMARY
+            ) {
+                val clockPosValues = listOf(2, 1, 0)
+                val clockPosIndex = clockPosValues.indexOf(clockPosition).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = stringResource(R.string.custom_clock_position_title),
+                    options = listOf(
+                        stringResource(R.string.custom_clock_left),
+                        stringResource(R.string.custom_clock_center),
+                        stringResource(R.string.custom_clock_right),
+                    ),
+                    selectedIndex = clockPosIndex,
+                    onSelect = { idx ->
+                        val v = clockPosValues[idx]
+                        clockPosition = v
+                        LineageSettings.System.putIntForUser(
+                            context.contentResolver,
+                            LineageSettings.System.STATUS_BAR_CLOCK,
+                            v,
+                            UserHandle.USER_CURRENT
+                        )
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.custom_sb_clock_chip_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_sb_clock_chip_solid),
+                        stringResource(R.string.custom_sb_clock_chip_outline),
+                        stringResource(R.string.custom_sb_clock_chip_gradient),
+                    ),
+                    selectedIndex = sbClockChip,
+                    onSelect = { idx ->
+                        sbClockChip = idx
+                        putSecureInt(context, "custom_sb_clock_chip", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Speed,
+                    title = stringResource(R.string.custom_clock_seconds_title),
+                    summary = stringResource(R.string.custom_clock_seconds_summary),
+                    checked = clockSeconds,
+                    onCheckedChange = {
+                        clockSeconds = it
+                        putSecureBool(context, "clock_seconds", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = stringResource(R.string.custom_clock_weekday_title),
+                    summary = stringResource(R.string.custom_clock_weekday_summary),
+                    checked = clockWeekday,
+                    onCheckedChange = {
+                        clockWeekday = it
+                        putSecureBool(context, "custom_clock_weekday", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_clock_autohide_title),
+                    summary = stringResource(R.string.custom_clock_autohide_summary),
+                    checked = clockAutoHide,
+                    onCheckedChange = {
+                        clockAutoHide = it
+                        putLineageSystemBool(context, LineageSettings.System.STATUS_BAR_CLOCK_AUTO_HIDE, it)
+                    }
+                )
+                SectionDivider()
+                val amPmValues = listOf(2, 1, 0)
+                val amPmIndex = amPmValues.indexOf(clockAmPm).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = stringResource(R.string.custom_clock_ampm_title),
+                    options = listOf(
+                        stringResource(R.string.custom_clock_ampm_hidden),
+                        stringResource(R.string.custom_clock_ampm_small),
+                        stringResource(R.string.custom_clock_ampm_normal),
+                    ),
+                    selectedIndex = amPmIndex,
+                    onSelect = { idx ->
+                        val v = amPmValues[idx]
+                        clockAmPm = v
+                        putLineageSystemInt(context, LineageSettings.System.STATUS_BAR_AM_PM, v)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Iconos y emblema" else "Icons & logo",
+                icon = Icons.Rounded.DashboardCustomize,
+                tone = SectionTone.PRIMARY
             ) {
                 NavigationRow(
                     icon = Icons.Rounded.Tune,
@@ -172,96 +269,6 @@ private fun StatusBarEnhancementsSectionContent(
                     }
                 }
                 SectionDivider()
-                val clockPosValues = listOf(2, 1, 0)
-                val clockPosIndex = clockPosValues.indexOf(clockPosition).let { if (it >= 0) it else 0 }
-                SegmentedRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_clock_position_title),
-                    options = listOf(
-                        stringResource(R.string.custom_clock_left),
-                        stringResource(R.string.custom_clock_center),
-                        stringResource(R.string.custom_clock_right),
-                    ),
-                    selectedIndex = clockPosIndex,
-                    onSelect = { idx ->
-                        val v = clockPosValues[idx]
-                        clockPosition = v
-                        LineageSettings.System.putIntForUser(
-                            context.contentResolver,
-                            LineageSettings.System.STATUS_BAR_CLOCK,
-                            v,
-                            UserHandle.USER_CURRENT
-                        )
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Speed,
-                    title = stringResource(R.string.custom_clock_seconds_title),
-                    summary = stringResource(R.string.custom_clock_seconds_summary),
-                    checked = clockSeconds,
-                    onCheckedChange = {
-                        clockSeconds = it
-                        putSecureBool(context, "clock_seconds", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.AutoAwesome,
-                    title = stringResource(R.string.custom_clock_weekday_title),
-                    summary = stringResource(R.string.custom_clock_weekday_summary),
-                    checked = clockWeekday,
-                    onCheckedChange = {
-                        clockWeekday = it
-                        putSecureBool(context, "custom_clock_weekday", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_clock_autohide_title),
-                    summary = stringResource(R.string.custom_clock_autohide_summary),
-                    checked = clockAutoHide,
-                    onCheckedChange = {
-                        clockAutoHide = it
-                        putLineageSystemBool(context, LineageSettings.System.STATUS_BAR_CLOCK_AUTO_HIDE, it)
-                    }
-                )
-                SectionDivider()
-                val amPmValues = listOf(2, 1, 0)
-                val amPmIndex = amPmValues.indexOf(clockAmPm).let { if (it >= 0) it else 0 }
-                SegmentedRow(
-                    icon = Icons.Rounded.Speed,
-                    title = stringResource(R.string.custom_clock_ampm_title),
-                    options = listOf(
-                        stringResource(R.string.custom_clock_ampm_hidden),
-                        stringResource(R.string.custom_clock_ampm_small),
-                        stringResource(R.string.custom_clock_ampm_normal),
-                    ),
-                    selectedIndex = amPmIndex,
-                    onSelect = { idx ->
-                        val v = amPmValues[idx]
-                        clockAmPm = v
-                        putLineageSystemInt(context, LineageSettings.System.STATUS_BAR_AM_PM, v)
-                    }
-                )
-                SectionDivider()
-                SegmentedRow(
-                    icon = Icons.Rounded.Palette,
-                    title = stringResource(R.string.custom_sb_clock_chip_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        stringResource(R.string.custom_sb_clock_chip_solid),
-                        stringResource(R.string.custom_sb_clock_chip_outline),
-                        stringResource(R.string.custom_sb_clock_chip_gradient),
-                    ),
-                    selectedIndex = sbClockChip,
-                    onSelect = { idx ->
-                        sbClockChip = idx
-                        putSecureInt(context, "custom_sb_clock_chip", idx)
-                    }
-                )
-                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.ColorLens,
                     title = stringResource(R.string.custom_sb_colored_icons_title),
@@ -285,7 +292,7 @@ private fun StatusBarEnhancementsSectionContent(
                 )
                 SectionDivider()
                 SwitchRow(
-                    icon = Icons.Rounded.Wifi,
+                    icon = Icons.Rounded.SignalCellularAlt,
                     title = stringResource(R.string.custom_sb_small_network_type_title),
                     summary = stringResource(R.string.custom_sb_small_network_type_summary),
                     checked = smallNetworkType,
@@ -293,53 +300,6 @@ private fun StatusBarEnhancementsSectionContent(
                         smallNetworkType = it
                         putSecureBool(context, "status_bar_small_network_type", it)
                     }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Shield,
-                    title = stringResource(R.string.custom_privacy_cam_title),
-                    summary = stringResource(R.string.custom_privacy_cam_summary),
-                    checked = privacyCam,
-                    onCheckedChange = {
-                        privacyCam = it
-                        putSecureBool(context, "enable_camera_privacy_indicator", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Shield,
-                    title = stringResource(R.string.custom_privacy_loc_title),
-                    summary = stringResource(R.string.custom_privacy_loc_summary),
-                    checked = privacyLoc,
-                    onCheckedChange = {
-                        privacyLoc = it
-                        putSecureBool(context, "enable_location_privacy_indicator", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Shield,
-                    title = stringResource(R.string.custom_privacy_proj_title),
-                    summary = stringResource(R.string.custom_privacy_proj_summary),
-                    checked = privacyProj,
-                    onCheckedChange = {
-                        privacyProj = it
-                        putSecureBool(context, "enable_projection_privacy_indicator", it)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_battery_percent_title),
-                    summary = batteryPercentSummary,
-                    onClick = { activeDialog = ActiveDialog.BATTERY_PERCENT }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.custom_battery_style_title),
-                    summary = batteryStyleLabel,
-                    onClick = { activeDialog = ActiveDialog.BATTERY_STYLE }
                 )
                 SectionDivider()
                 NavigationRow(
@@ -354,6 +314,26 @@ private fun StatusBarEnhancementsSectionContent(
                     title = stringResource(R.string.custom_wifi_icons_title),
                     summary = wifiLabel,
                     onClick = { activeDialog = ActiveDialog.WIFI_ICON }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Batería" else "Battery",
+                icon = Icons.Rounded.BatteryChargingFull,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.BatteryChargingFull,
+                    title = stringResource(R.string.custom_battery_percent_title),
+                    summary = batteryPercentSummary,
+                    onClick = { activeDialog = ActiveDialog.BATTERY_PERCENT }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_battery_style_title),
+                    summary = batteryStyleLabel,
+                    onClick = { activeDialog = ActiveDialog.BATTERY_STYLE }
                 )
                 SectionDivider()
                 SwitchRow(
@@ -388,7 +368,13 @@ private fun StatusBarEnhancementsSectionContent(
                         )
                     }
                 }
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Tráfico de red" else "Network traffic",
+                icon = Icons.Rounded.Speed,
+                tone = SectionTone.PRIMARY
+            ) {
                 SegmentedRow(
                     icon = Icons.Rounded.Speed,
                     title = stringResource(R.string.custom_net_traffic_title),
@@ -445,6 +431,45 @@ private fun StatusBarEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Indicadores de privacidad" else "Privacy indicators",
+                icon = Icons.Rounded.Shield,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_cam_title),
+                    summary = stringResource(R.string.custom_privacy_cam_summary),
+                    checked = privacyCam,
+                    onCheckedChange = {
+                        privacyCam = it
+                        putSecureBool(context, "enable_camera_privacy_indicator", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_loc_title),
+                    summary = stringResource(R.string.custom_privacy_loc_summary),
+                    checked = privacyLoc,
+                    onCheckedChange = {
+                        privacyLoc = it
+                        putSecureBool(context, "enable_location_privacy_indicator", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_privacy_proj_title),
+                    summary = stringResource(R.string.custom_privacy_proj_summary),
+                    checked = privacyProj,
+                    onCheckedChange = {
+                        privacyProj = it
+                        putSecureBool(context, "enable_projection_privacy_indicator", it)
+                    }
+                )
             }
         }
     }

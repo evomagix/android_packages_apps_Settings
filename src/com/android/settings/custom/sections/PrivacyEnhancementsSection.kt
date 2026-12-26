@@ -72,13 +72,13 @@ private fun PrivacyEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.obscura_title),
-                icon = Icons.Rounded.Shield,
-                tone = SectionTone.SECONDARY
+                title = if (isEs) "Control y bloqueo de apps" else "App protection & control",
+                icon = Icons.Rounded.Lock,
+                tone = SectionTone.PRIMARY
             ) {
                 NavigationRow(
                     icon = Icons.Rounded.Shield,
@@ -110,7 +110,7 @@ private fun PrivacyEnhancementsSectionContent(
         }
         if (showCard1) {
             SectionCard(
-                title = if (isEs) "Privacidad y protección" else "Privacy & protection",
+                title = if (isEs) "Dispositivo, sensores y pantalla" else "Device, sensors & screen",
                 icon = Icons.Rounded.Shield,
                 tone = SectionTone.PRIMARY
             ) {
@@ -157,7 +157,13 @@ private fun PrivacyEnhancementsSectionContent(
                         putSecureBool(context, "custom_lockscreen_block_power", it)
                     }
                 )
-                SectionDivider()
+            }
+
+            SectionCard(
+                title = if (isEs) "Portapapeles" else "Clipboard",
+                icon = Icons.Rounded.Tune,
+                tone = SectionTone.PRIMARY
+            ) {
                 SwitchRow(
                     icon = Icons.Rounded.Security,
                     title = stringResource(R.string.custom_clip_notify_title),

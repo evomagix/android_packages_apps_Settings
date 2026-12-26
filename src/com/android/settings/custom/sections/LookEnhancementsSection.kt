@@ -175,33 +175,14 @@ private fun LookEnhancementsSectionContent(
 
     Column(
         modifier = Modifier.fillMaxWidth(),
-        verticalArrangement = Arrangement.spacedBy(14.dp)
+        verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
         if (showCard0) {
             SectionCard(
-                title = stringResource(R.string.custom_volume_category),
+                title = if (isEs) "Panel de volumen" else "Volume panel",
                 icon = Icons.Rounded.VolumeUp,
-                tone = SectionTone.TERTIARY
+                tone = SectionTone.PRIMARY
             ) {
-                NavigationRow(
-                    icon = Icons.Rounded.MusicNote,
-                    title = stringResource(R.string.custom_sound_dsp_title),
-                    summary = stringResource(R.string.custom_sound_dsp_summary),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_MAIN).apply {
-                                    component = ComponentName(
-                                        "org.customos.sound",
-                                        "org.customos.sound.ui.DolbyActivity"
-                                    )
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            )
-                        }
-                    }
-                )
-                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.VolumeUp,
                     title = stringResource(R.string.custom_axion_volume_title),
@@ -247,54 +228,6 @@ private fun LookEnhancementsSectionContent(
                     onCheckedChange = {
                         volumePanelLeft = it
                         putLineageSecureBool(context, LineageSettings.Secure.VOLUME_PANEL_ON_LEFT, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_swap_volume_rotation_title),
-                    summary = stringResource(R.string.custom_swap_volume_rotation_summary),
-                    checked = swapVolumeRotation,
-                    onCheckedChange = {
-                        swapVolumeRotation = it
-                        putLineageSystemBool(context, LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.PowerSettingsNew,
-                    title = stringResource(R.string.custom_volume_wake_title),
-                    summary = stringResource(R.string.custom_volume_wake_summary),
-                    checked = volumeWakeScreen,
-                    onCheckedChange = {
-                        volumeWakeScreen = it
-                        putLineageSystemBool(context, LineageSettings.System.VOLUME_WAKE_SCREEN, it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.VolumeUp,
-                    title = stringResource(R.string.custom_volume_answer_title),
-                    summary = stringResource(R.string.custom_volume_answer_summary),
-                    checked = volumeAnswerCall,
-                    onCheckedChange = {
-                        volumeAnswerCall = it
-                        putLineageSystemBool(context, LineageSettings.System.VOLUME_ANSWER_CALL, it)
-                    }
-                )
-                SectionDivider()
-                SegmentedRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_volume_cursor_title),
-                    options = listOf(
-                        stringResource(R.string.custom_udfps_ring_off),
-                        stringResource(R.string.custom_volume_cursor_left_right),
-                        stringResource(R.string.custom_volume_cursor_right_left),
-                    ),
-                    selectedIndex = volumeCursorControl,
-                    onSelect = { idx ->
-                        volumeCursorControl = idx
-                        putSystemInt(context, Settings.System.VOLUME_KEY_CURSOR_CONTROL, idx)
                     }
                 )
                 SectionDivider()
@@ -412,6 +345,31 @@ private fun LookEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Audio y botones de volumen" else "Audio & volume keys",
+                icon = Icons.Rounded.MusicNote,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.MusicNote,
+                    title = stringResource(R.string.custom_sound_dsp_title),
+                    summary = stringResource(R.string.custom_sound_dsp_summary),
+                    onClick = {
+                        runCatching {
+                            context.startActivity(
+                                Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "org.customos.sound",
+                                        "org.customos.sound.ui.DolbyActivity"
+                                    )
+                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                                }
+                            )
+                        }
+                    }
+                )
                 SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.MusicNote,
@@ -445,13 +403,61 @@ private fun LookEnhancementsSectionContent(
                         )
                     }
                 }
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_swap_volume_rotation_title),
+                    summary = stringResource(R.string.custom_swap_volume_rotation_summary),
+                    checked = swapVolumeRotation,
+                    onCheckedChange = {
+                        swapVolumeRotation = it
+                        putLineageSystemBool(context, LineageSettings.System.SWAP_VOLUME_KEYS_ON_ROTATION, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.PowerSettingsNew,
+                    title = stringResource(R.string.custom_volume_wake_title),
+                    summary = stringResource(R.string.custom_volume_wake_summary),
+                    checked = volumeWakeScreen,
+                    onCheckedChange = {
+                        volumeWakeScreen = it
+                        putLineageSystemBool(context, LineageSettings.System.VOLUME_WAKE_SCREEN, it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.VolumeUp,
+                    title = stringResource(R.string.custom_volume_answer_title),
+                    summary = stringResource(R.string.custom_volume_answer_summary),
+                    checked = volumeAnswerCall,
+                    onCheckedChange = {
+                        volumeAnswerCall = it
+                        putLineageSystemBool(context, LineageSettings.System.VOLUME_ANSWER_CALL, it)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Tune,
+                    title = stringResource(R.string.custom_volume_cursor_title),
+                    options = listOf(
+                        stringResource(R.string.custom_udfps_ring_off),
+                        stringResource(R.string.custom_volume_cursor_left_right),
+                        stringResource(R.string.custom_volume_cursor_right_left),
+                    ),
+                    selectedIndex = volumeCursorControl,
+                    onSelect = { idx ->
+                        volumeCursorControl = idx
+                        putSystemInt(context, Settings.System.VOLUME_KEY_CURSOR_CONTROL, idx)
+                    }
+                )
             }
         }
         if (showCard1) {
             SectionCard(
-                title = stringResource(R.string.custom_look_category),
-                icon = Icons.Rounded.Palette,
-                tone = SectionTone.TERTIARY
+                title = if (isEs) "Interfaz de Ajustes" else "Settings interface",
+                icon = Icons.Rounded.DashboardCustomize,
+                tone = SectionTone.PRIMARY
             ) {
                 SegmentedRow(
                     icon = Icons.Rounded.DashboardCustomize,
@@ -523,21 +529,24 @@ private fun LookEnhancementsSectionContent(
                         putSystemInt(context, "custom_about_phone_style", idx)
                     }
                 )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.BlurOn,
-                    title = if (isEs) "Dock de cristal estilo iOS" else "iOS Glass Dock",
-                    summary = if (isEs) "Píldora translúcida con brillo cristalino detrás de los iconos del dock en Launcher3"
-                    else "Frosted glass pill drawn behind Launcher3 dock icons",
-                    checked = glassDockEnabled,
-                    onCheckedChange = {
-                        glassDockEnabled = it
-                        putSystemBool(context, "launcher_glass_dock_enabled", it)
+            }
+
+            SectionCard(
+                title = if (isEs) "Temas, colores y fuentes" else "Themes, colors & fonts",
+                icon = Icons.Rounded.Palette,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Palette,
+                    title = stringResource(R.string.monet_engine_title),
+                    summary = stringResource(R.string.monet_engine_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
                     }
                 )
                 SectionDivider()
                 NavigationRow(
-                    icon = Icons.Rounded.Palette,
+                    icon = Icons.Rounded.ColorLens,
                     title = if (isEs) "Tienda de temas (ThemeStore)" else "Theme Store",
                     summary = if (isEs) "Descarga y aplica packs de iconos, fuentes, overlays y animaciones"
                     else "Browse and apply icon packs, fonts, overlays, and animations",
@@ -553,6 +562,31 @@ private fun LookEnhancementsSectionContent(
                                 }
                             )
                         }
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.FontDownload,
+                    title = stringResource(R.string.font_category_title),
+                    summary = stringResource(R.string.font_category_summary),
+                    onClick = { onLaunchLineagePart("font_settings") }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Detalles visuales" else "Visual touches",
+                icon = Icons.Rounded.AutoAwesome,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Dock de cristal estilo iOS" else "iOS Glass Dock",
+                    summary = if (isEs) "Píldora translúcida con brillo cristalino detrás de los iconos del dock en Launcher3"
+                    else "Frosted glass pill drawn behind Launcher3 dock icons",
+                    checked = glassDockEnabled,
+                    onCheckedChange = {
+                        glassDockEnabled = it
+                        putSystemBool(context, "launcher_glass_dock_enabled", it)
                     }
                 )
                 SectionDivider()
@@ -623,22 +657,6 @@ private fun LookEnhancementsSectionContent(
                         )
                     }
                 }
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Palette,
-                    title = stringResource(R.string.monet_engine_title),
-                    summary = stringResource(R.string.monet_engine_summary),
-                    onClick = {
-                        onLaunchSubSetting("com.android.settings.custom.MonetSettings", R.string.monet_engine_title)
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.FontDownload,
-                    title = stringResource(R.string.font_category_title),
-                    summary = stringResource(R.string.font_category_summary),
-                    onClick = { onLaunchLineagePart("font_settings") }
-                )
             }
         }
     }
