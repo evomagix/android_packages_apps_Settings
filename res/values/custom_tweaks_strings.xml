@@ -93,4 +93,6 @@
     <string name="custom_monet_chroma_title">Monet color vibrancy (Chroma)</string>
     <string name="custom_force_themed_icons_title">Force Monet themed icons</string>
     <string name="custom_force_themed_icons_summary">Generate monochrome Material You icons for unsupported apps</string>
+    <string name="custom_sb_small_network_type_title">Compact mobile network type icon</string>
+    <string name="custom_sb_small_network_type_summary">Show 4G/5G/LTE as a compact badge over the signal bars</string>
 </resources>

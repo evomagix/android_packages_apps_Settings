@@ -78,6 +78,7 @@ private fun StatusBarEnhancementsSectionContent(
     var sbClockChip by remember { mutableIntStateOf(getSecureInt(context, "custom_sb_clock_chip", 0).coerceIn(0, 3)) }
     var sbColoredIcons by remember { mutableStateOf(getSecureBool(context, "custom_sb_colored_icons", false)) }
     var wifiStandardIcon by remember { mutableStateOf(getSecureBool(context, "custom_wifi_standard_icon", false)) }
+    var smallNetworkType by remember { mutableStateOf(getSecureBool(context, "status_bar_small_network_type", false)) }
     var privacyCam by remember { mutableStateOf(getSecureBool(context, "enable_camera_privacy_indicator", true)) }
     var privacyLoc by remember { mutableStateOf(getSecureBool(context, "enable_location_privacy_indicator", true)) }
     var privacyProj by remember { mutableStateOf(getSecureBool(context, "enable_projection_privacy_indicator", true)) }
@@ -280,6 +281,17 @@ private fun StatusBarEnhancementsSectionContent(
                     onCheckedChange = {
                         wifiStandardIcon = it
                         putSecureBool(context, "custom_wifi_standard_icon", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Wifi,
+                    title = stringResource(R.string.custom_sb_small_network_type_title),
+                    summary = stringResource(R.string.custom_sb_small_network_type_summary),
+                    checked = smallNetworkType,
+                    onCheckedChange = {
+                        smallNetworkType = it
+                        putSecureBool(context, "status_bar_small_network_type", it)
                     }
                 )
                 SectionDivider()
