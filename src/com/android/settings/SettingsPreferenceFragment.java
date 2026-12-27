@@ -269,6 +269,16 @@ public abstract class SettingsPreferenceFragment extends InstrumentedPreferenceF
             mLastIconStyle = style;
         }
         highlightPreferenceIfNeeded();
+        final View rootView = getView();
+        if (rootView != null && rootView.getClass().getName().endsWith("ComposeView")) {
+            final AppBarLayout appBar = mAppBarLayout != null
+                    ? mAppBarLayout
+                    : (getActivity() != null ? getActivity().findViewById(R.id.app_bar) : null);
+            if (appBar != null) {
+                appBar.setExpanded(false, false);
+                appBar.post(() -> appBar.setExpanded(false, false));
+            }
+        }
     }
 
     @Override
