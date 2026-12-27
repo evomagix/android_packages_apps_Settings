@@ -10,6 +10,10 @@ import android.content.Context
 import android.os.UserHandle
 import android.provider.Settings
 import android.widget.Toast
+import com.mist.freeflow.ElixirPastelPalette
+import com.mist.freeflow.VividSettingsIcons
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.unit.Dp
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
@@ -101,6 +105,76 @@ internal enum class SectionTone {
 }
 
 internal val LocalSectionTone = compositionLocalOf { SectionTone.PRIMARY }
+internal val LocalSettingsIconStyle = compositionLocalOf { VividSettingsIcons.STYLE_STOCK }
+internal val LocalPastelWarm = compositionLocalOf { false }
+
+@Composable
+internal fun StyledSettingsIcon(
+    icon: ImageVector,
+    key: String,
+    size: Dp = 36.dp,
+    iconSize: Dp = 19.dp,
+    squareRadius: Dp = 12.dp,
+    vividColorOverride: Color? = null,
+) {
+    val context = LocalContext.current
+    val style = LocalSettingsIconStyle.current
+    val pastelWarm = LocalPastelWarm.current
+    val dark = isSystemInDarkTheme()
+
+    val (shape, bgColor, fgColor, glyphSize) = remember(style, pastelWarm, dark, key, vividColorOverride, size, iconSize, squareRadius) {
+        val hash = kotlin.math.abs(key.hashCode())
+        when (style) {
+            VividSettingsIcons.STYLE_STOCK -> Quad(
+                RoundedCornerShape(squareRadius),
+                Color.Transparent,
+                Color.Unspecified,
+                (iconSize + 3.dp).coerceAtMost(size)
+            )
+            VividSettingsIcons.STYLE_CIRCLE_VIVID -> {
+                val bg = vividColorOverride ?: Color(VividSettingsIcons.colorForPreference(key, hash))
+                Quad(CircleShape, bg, Color.White, iconSize)
+            }
+            VividSettingsIcons.STYLE_ROUNDED_SQUARE -> {
+                val pair = VividSettingsIcons.monetSquareColors(context, key, hash)
+                Quad(RoundedCornerShape(squareRadius), Color(pair[0]), Color(pair[1]), iconSize)
+            }
+            VividSettingsIcons.STYLE_CIRCLE_PASTEL -> {
+                val palette = ElixirPastelPalette.from(context)
+                Quad(CircleShape, Color(palette.badgeColorForIndex(hash)), Color(palette.pillText), iconSize)
+            }
+            else -> Quad(
+                RoundedCornerShape(squareRadius),
+                Color.Transparent,
+                Color.Unspecified,
+                (iconSize + 3.dp).coerceAtMost(size)
+            )
+        }
+    }
+
+    val resolvedTint = if (fgColor == Color.Unspecified) {
+        MaterialTheme.colorScheme.onSurfaceVariant
+    } else {
+        fgColor
+    }
+
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = Modifier
+            .size(size)
+            .clip(shape)
+            .background(bgColor)
+    ) {
+        Icon(
+            imageVector = icon,
+            contentDescription = null,
+            tint = resolvedTint,
+            modifier = Modifier.size(glyphSize)
+        )
+    }
+}
+
+private data class Quad<A, B, C, D>(val first: A, val second: B, val third: C, val fourth: D)
 
 internal enum class EnhancementCategory(
     val labelEn: String,
@@ -315,20 +389,14 @@ internal fun FreeFlowGroupedSection(items: List<FreeFlowListItem>) {
                     }
                     .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(44.dp)
-                        .clip(CircleShape)
-                        .background(item.circleColor)
-                ) {
-                    Icon(
-                        imageVector = item.icon,
-                        contentDescription = null,
-                        tint = Color.White,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                StyledSettingsIcon(
+                    icon = item.icon,
+                    key = item.title,
+                    size = 44.dp,
+                    iconSize = 22.dp,
+                    squareRadius = 14.dp,
+                    vividColorOverride = item.circleColor
+                )
                 Spacer(modifier = Modifier.width(16.dp))
                 Column(modifier = Modifier.weight(1f)) {
                     Text(
@@ -393,20 +461,13 @@ internal fun BentoCategoryCard(
                 horizontalArrangement = Arrangement.SpaceBetween,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(42.dp)
-                        .clip(RoundedCornerShape(14.dp))
-                        .background(badgeBg)
-                ) {
-                    Icon(
-                        imageVector = category.icon,
-                        contentDescription = null,
-                        tint = badgeFg,
-                        modifier = Modifier.size(22.dp)
-                    )
-                }
+                StyledSettingsIcon(
+                    icon = category.icon,
+                    key = category.name,
+                    size = 42.dp,
+                    iconSize = 22.dp,
+                    squareRadius = 14.dp
+                )
                 Icon(
                     imageVector = Icons.Rounded.ChevronRight,
                     contentDescription = null,
@@ -496,20 +557,13 @@ internal fun SectionCard(
                 .padding(start = 6.dp, end = 6.dp, bottom = 10.dp)
         ) {
             if (icon != null) {
-                Box(
-                    contentAlignment = Alignment.Center,
-                    modifier = Modifier
-                        .size(28.dp)
-                        .clip(RoundedCornerShape(9.dp))
-                        .background(headerBadgeBg)
-                ) {
-                    Icon(
-                        imageVector = icon,
-                        contentDescription = null,
-                        tint = headerBadgeFg,
-                        modifier = Modifier.size(16.dp)
-                    )
-                }
+                StyledSettingsIcon(
+                    icon = icon,
+                    key = title,
+                    size = 28.dp,
+                    iconSize = 16.dp,
+                    squareRadius = 9.dp
+                )
                 Spacer(modifier = Modifier.width(10.dp))
             }
             Text(
@@ -571,20 +625,10 @@ internal fun SwitchRow(
             }
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(badgeBg)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = badgeFg,
-                modifier = Modifier.size(19.dp)
-            )
-        }
+        StyledSettingsIcon(
+            icon = icon,
+            key = title
+        )
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(
@@ -625,20 +669,10 @@ internal fun SegmentedRow(
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(badgeBg)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = badgeFg,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
+            StyledSettingsIcon(
+                icon = icon,
+                key = title
+            )
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,
@@ -697,20 +731,10 @@ internal fun SliderRow(
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(
-                contentAlignment = Alignment.Center,
-                modifier = Modifier
-                    .size(36.dp)
-                    .clip(RoundedCornerShape(12.dp))
-                    .background(badgeBg)
-            ) {
-                Icon(
-                    imageVector = icon,
-                    contentDescription = null,
-                    tint = badgeFg,
-                    modifier = Modifier.size(19.dp)
-                )
-            }
+            StyledSettingsIcon(
+                icon = icon,
+                key = title
+            )
             Spacer(modifier = Modifier.width(14.dp))
             Text(
                 text = title,
@@ -764,20 +788,10 @@ internal fun NavigationRow(
             .clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 13.dp)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(36.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(badgeBg)
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                tint = badgeFg,
-                modifier = Modifier.size(19.dp)
-            )
-        }
+        StyledSettingsIcon(
+            icon = icon,
+            key = title
+        )
         Spacer(modifier = Modifier.width(14.dp))
         Column(modifier = Modifier.weight(1f)) {
             Text(

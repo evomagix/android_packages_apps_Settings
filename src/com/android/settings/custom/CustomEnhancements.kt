@@ -9,8 +9,14 @@ import android.app.settings.SettingsEnums
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
+import android.database.ContentObserver
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.UserHandle
+import android.provider.Settings
+import com.mist.freeflow.ElixirPastelPalette
+import com.mist.freeflow.VividSettingsIcons
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -64,6 +70,8 @@ import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -162,6 +170,36 @@ private fun CustomEnhancementsScreen(
             getSystemInt(context, "custom_enhancements_style", 1).coerceIn(0, 1)
         )
     }
+    var settingsIconStyle by remember {
+        mutableIntStateOf(VividSettingsIcons.getStyle(context))
+    }
+    var pastelWarm by remember {
+        mutableStateOf(ElixirPastelPalette.isWarmPastelEnabled(context))
+    }
+    DisposableEffect(context) {
+        val observer = object : ContentObserver(Handler(Looper.getMainLooper())) {
+            override fun onChange(selfChange: Boolean) {
+                settingsIconStyle = VividSettingsIcons.getStyle(context)
+                pastelWarm = ElixirPastelPalette.isWarmPastelEnabled(context)
+            }
+        }
+        val cr = context.contentResolver
+        runCatching {
+            cr.registerContentObserver(
+                Settings.System.getUriFor(VividSettingsIcons.SETTING_KEY),
+                false,
+                observer
+            )
+            cr.registerContentObserver(
+                Settings.System.getUriFor(ElixirPastelPalette.SETTING_PASTEL_WARM),
+                false,
+                observer
+            )
+        }
+        onDispose {
+            runCatching { cr.unregisterContentObserver(observer) }
+        }
+    }
     val normalizedQuery = searchQuery.trim().lowercase(Locale.getDefault())
     val isDashboardHome = selectedCategory == null && normalizedQuery.isEmpty()
     val isFreeFlowHub = customEnhancementsStyle == 1
@@ -183,6 +221,10 @@ private fun CustomEnhancementsScreen(
         return selectedCategory == cat
     }
 
+    CompositionLocalProvider(
+        LocalSettingsIconStyle provides settingsIconStyle,
+        LocalPastelWarm provides pastelWarm,
+    ) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
@@ -711,5 +753,6 @@ private fun CustomEnhancementsScreen(
             }
         }
         }
+    }
     }
 }
