@@ -23,17 +23,14 @@ import android.provider.Settings;
 
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
-import androidx.preference.SeekBarPreference;
 
 import com.android.settings.R;
 import com.android.settings.SettingsPreferenceFragment;
-import com.android.settings.search.BaseSearchIndexProvider;
-import com.android.settingslib.search.SearchIndexable;
+import com.android.settingslib.widget.SliderPreference;
 
 /**
  * Volume steps settings under sound.
  */
-@SearchIndexable
 public class VolumeSteps extends SettingsPreferenceFragment implements
         Preference.OnPreferenceChangeListener {
 
@@ -50,25 +47,31 @@ public class VolumeSteps extends SettingsPreferenceFragment implements
         final int count = screen.getPreferenceCount();
         for (int i = 0; i < count; i++) {
             Preference pref = screen.getPreference(i);
-            if (!(pref instanceof SeekBarPreference)) {
+            if (!(pref instanceof SliderPreference)) {
                 continue;
             }
             String key = pref.getKey();
             final int def = Settings.System.getInt(resolver, "default_" + key, 15);
             final int value = Settings.System.getInt(resolver, key, def);
-            SeekBarPreference sbPref = (SeekBarPreference) pref;
-            sbPref.setValue(Math.max(sbPref.getMin(), Math.min(sbPref.getMax(), value)));
+            SliderPreference sbPref = (SliderPreference) pref;
+            final int clamped = Math.max(sbPref.getMin(), Math.min(sbPref.getMax(), value));
+            sbPref.setValue(clamped);
+            sbPref.setShowSliderValue(true);
+            sbPref.setUpdatesContinuously(true);
+            sbPref.setSummary(String.valueOf(clamped));
             sbPref.setOnPreferenceChangeListener(this);
         }
     }
 
     @Override
     public boolean onPreferenceChange(Preference preference, Object newValue) {
-        if (!(preference instanceof SeekBarPreference)) {
+        if (!(preference instanceof SliderPreference)) {
             return false;
         }
+        int val = (Integer) newValue;
         Settings.System.putInt(getActivity().getContentResolver(),
-                preference.getKey(), (Integer) newValue);
+                preference.getKey(), val);
+        preference.setSummary(String.valueOf(val));
         return true;
     }
 
@@ -76,7 +79,4 @@ public class VolumeSteps extends SettingsPreferenceFragment implements
     public int getMetricsCategory() {
         return SettingsEnums.SOUND;
     }
-
-    public static final BaseSearchIndexProvider SEARCH_INDEX_DATA_PROVIDER =
-            new BaseSearchIndexProvider(R.xml.volume_steps_settings);
 }

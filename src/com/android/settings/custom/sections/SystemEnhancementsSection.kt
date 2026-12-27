@@ -7,9 +7,6 @@ package com.android.settings.custom
 
 import android.content.ComponentName
 import android.content.Intent
-import android.os.BatteryManager
-import android.telephony.SubscriptionManager
-import java.io.File
 import android.provider.Settings
 import lineageos.providers.LineageSettings
 import androidx.compose.animation.AnimatedVisibility
@@ -48,17 +45,16 @@ import java.util.Locale
 import androidx.compose.foundation.lazy.LazyListScope
 
 private val SYSTEM_KEYWORDS_0 = arrayOf(
-    "system", "sistema", "thermal", "carga", "charging",
+    "system", "sistema", "thermal",
                 "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
-                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento", "5g", "smart"
+                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento"
 )
 
 internal fun LazyListScope.systemEnhancementsSection(
     shouldShowSection: (EnhancementCategory, Array<out String>) -> Boolean,
     onLaunchSubSetting: (String, Int) -> Unit,
-    onLaunchLineagePart: (String) -> Unit,
 ) {
     val showCard0 = shouldShowSection(EnhancementCategory.SYSTEM, SYSTEM_KEYWORDS_0)
     if (!showCard0) return
@@ -66,7 +62,6 @@ internal fun LazyListScope.systemEnhancementsSection(
         SystemEnhancementsSectionContent(
             showCard0 = showCard0,
             onLaunchSubSetting = onLaunchSubSetting,
-            onLaunchLineagePart = onLaunchLineagePart,
         )
     }
 }
@@ -75,7 +70,6 @@ internal fun LazyListScope.systemEnhancementsSection(
 private fun SystemEnhancementsSectionContent(
     showCard0: Boolean,
     onLaunchSubSetting: (String, Int) -> Unit,
-    onLaunchLineagePart: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
@@ -90,7 +84,6 @@ private fun SystemEnhancementsSectionContent(
         )
     }
     var batterySaver60Hz by remember { mutableStateOf(getSystemBool(context, "low_power_refresh_rate", true)) }
-    var smart5g by remember { mutableStateOf(getSystemBool(context, "smart_5g", false)) }
     var advancedReboot by remember { mutableStateOf(getLineageSecureBool(context, LineageSettings.Secure.ADVANCED_REBOOT, false)) }
     var screenOffAnim by remember { mutableIntStateOf(getSystemInt(context, "screen_off_animation", 0).coerceIn(0, 16)) }
     var incallVibConnect by remember { mutableStateOf(getSecureBool(context, "custom_incall_vibrate_connect", true)) }
@@ -108,13 +101,6 @@ private fun SystemEnhancementsSectionContent(
         mutableStateOf(
             Settings.Global.getFloat(context.contentResolver, Settings.Global.WINDOW_ANIMATION_SCALE, 1.0f)
         )
-    }
-    val batteryStats = remember {
-        val bm = context.getSystemService(BatteryManager::class.java)
-        val tempC = runCatching { File("/sys/class/power_supply/battery/temp").readText().trim().toFloat() / 10f }.getOrNull()
-        val currentMa = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW)?.div(1000)
-        val cap = bm?.getIntProperty(BatteryManager.BATTERY_PROPERTY_CAPACITY)
-        context.getString(R.string.custom_battery_telemetry_fmt, cap?.toString() ?: "--", tempC?.let { String.format(Locale.US, "%.1f°C", it) } ?: "--", currentMa?.toString() ?: "--")
     }
     val screenOffAnimEntries = remember(isEs) {
         if (isEs) arrayOf(
@@ -206,36 +192,6 @@ private fun SystemEnhancementsSectionContent(
                 icon = Icons.Rounded.BatteryChargingFull,
                 tone = SectionTone.PRIMARY
             ) {
-                NavigationRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_charging_control_title),
-                    summary = stringResource(R.string.custom_charging_control_summary),
-                    onClick = { onLaunchLineagePart("charging_control") }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Bolt,
-                    title = stringResource(R.string.power_insight_title),
-                    summary = stringResource(R.string.power_insight_summary),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent().setClassName(
-                                    context.packageName,
-                                    "com.android.settings.fuelgauge.powerinsight.PowerInsightActivity"
-                                )
-                            )
-                        }
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.BatteryChargingFull,
-                    title = stringResource(R.string.custom_battery_telemetry_title),
-                    summary = batteryStats,
-                    onClick = { onLaunchLineagePart("charging_control") }
-                )
-                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Speed,
                     title = stringResource(R.string.battery_saver_refresh_rate_title),
@@ -255,23 +211,6 @@ private fun SystemEnhancementsSectionContent(
                     onCheckedChange = {
                         aggressiveDoze = it
                         putSecureBool(context, "custom_aggressive_doze", it)
-                    }
-                )
-                SectionDivider()
-                SwitchRow(
-                    icon = Icons.Rounded.Wifi,
-                    title = stringResource(R.string.smart_5g_title),
-                    summary = stringResource(R.string.smart_5g_summary),
-                    checked = smart5g,
-                    onCheckedChange = { enabled ->
-                        smart5g = enabled
-                        putSystemBool(context, "smart_5g", enabled)
-                        runCatching {
-                            val sm = context.getSystemService(SubscriptionManager::class.java)
-                            sm?.activeSubscriptionIdList?.forEach { subId ->
-                                putSystemBool(context, "smart_5g$subId", enabled)
-                            }
-                        }
                     }
                 )
                 SectionDivider()

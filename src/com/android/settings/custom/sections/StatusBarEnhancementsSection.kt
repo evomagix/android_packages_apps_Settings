@@ -52,14 +52,12 @@ private val STATUS_BAR_KEYWORDS_0 = arrayOf(
 
 internal fun LazyListScope.statusBarEnhancementsSection(
     shouldShowSection: (EnhancementCategory, Array<out String>) -> Boolean,
-    onLaunchLineagePart: (String) -> Unit,
 ) {
     val showCard0 = shouldShowSection(EnhancementCategory.STATUS_BAR, STATUS_BAR_KEYWORDS_0)
     if (!showCard0) return
     item(key = "section_status_bar") {
         StatusBarEnhancementsSectionContent(
             showCard0 = showCard0,
-            onLaunchLineagePart = onLaunchLineagePart,
         )
     }
 }
@@ -67,7 +65,6 @@ internal fun LazyListScope.statusBarEnhancementsSection(
 @Composable
 private fun StatusBarEnhancementsSectionContent(
     showCard0: Boolean,
-    onLaunchLineagePart: (String) -> Unit,
 ) {
     val context = LocalContext.current
     val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
@@ -223,13 +220,6 @@ private fun StatusBarEnhancementsSectionContent(
                 icon = Icons.Rounded.DashboardCustomize,
                 tone = SectionTone.PRIMARY
             ) {
-                NavigationRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_status_bar_title),
-                    summary = stringResource(R.string.custom_status_bar_summary),
-                    onClick = { onLaunchLineagePart("status_bar_settings") }
-                )
-                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.DashboardCustomize,
                     title = stringResource(R.string.custom_sb_icon_tuner_title),

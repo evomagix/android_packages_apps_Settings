@@ -65,7 +65,6 @@ private fun PrivacyEnhancementsSectionContent(
     var clipboardAutoClearSec by remember { mutableIntStateOf(getSecureInt(context, "custom_clipboard_auto_clear_sec", 0)) }
     val sensorPrivacy = remember { context.getSystemService(SensorPrivacyManager::class.java) }
     var allSensorsOff by remember { mutableStateOf(sensorPrivacy?.isAllSensorPrivacyEnabled ?: false) }
-    var clipNotify by remember { mutableStateOf(getSecureBool(context, "clipboard_show_access_notifications", true)) }
     var usbBlockLocked by remember { mutableStateOf(getSecureBool(context, "custom_usb_block_locked", false)) }
     var lockBlockPower by remember { mutableStateOf(getSecureBool(context, "custom_lockscreen_block_power", false)) }
     var disableSecureWin by remember { mutableStateOf(getSecureBool(context, "disable_secure_windows", false)) }
@@ -164,17 +163,6 @@ private fun PrivacyEnhancementsSectionContent(
                 icon = Icons.Rounded.Tune,
                 tone = SectionTone.PRIMARY
             ) {
-                SwitchRow(
-                    icon = Icons.Rounded.Security,
-                    title = stringResource(R.string.custom_clip_notify_title),
-                    summary = stringResource(R.string.custom_clip_notify_summary),
-                    checked = clipNotify,
-                    onCheckedChange = {
-                        clipNotify = it
-                        putSecureBool(context, "clipboard_show_access_notifications", it)
-                    }
-                )
-                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Tune,
                     title = stringResource(R.string.custom_show_clipboard_overlay_title),

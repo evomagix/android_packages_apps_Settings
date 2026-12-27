@@ -661,7 +661,6 @@ private fun CustomEnhancementsScreen(
         )
         statusBarEnhancementsSection(
             shouldShowSection = { cat, kw -> shouldShowSection(cat, *kw) },
-            onLaunchLineagePart = onLaunchLineagePart,
         )
         lookEnhancementsSection(
             shouldShowSection = { cat, kw -> shouldShowSection(cat, *kw) },
@@ -687,7 +686,6 @@ private fun CustomEnhancementsScreen(
         systemEnhancementsSection(
             shouldShowSection = { cat, kw -> shouldShowSection(cat, *kw) },
             onLaunchSubSetting = onLaunchSubSetting,
-            onLaunchLineagePart = onLaunchLineagePart,
         )
 
         if (isDashboardHome) {

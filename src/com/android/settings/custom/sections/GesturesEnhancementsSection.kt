@@ -5,8 +5,6 @@
 
 package com.android.settings.custom
 
-import android.content.ComponentName
-import android.content.Intent
 import android.hardware.display.ColorDisplayManager
 import android.os.UserHandle
 import android.provider.Settings
@@ -21,14 +19,11 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Gesture
 import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
-import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
@@ -43,18 +38,12 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.android.settings.R
-import com.android.settings.gestures.quicklaunch.QuickLaunchHelper
-import kotlinx.coroutines.launch
 import java.util.Locale
 import androidx.compose.foundation.lazy.LazyListScope
 
 private val GESTURES_KEYWORDS_0 = arrayOf(
-    "button", "botones", "power", "gestos", "gesture", "touch", "columbus", "quick tap", "toque rapido", "trasero"
-)
-private val GESTURES_KEYWORDS_1 = arrayOf(
-    "gestos", "gesture", "linterna", "torch", "3 dedos", "screenshot", "captura", "doble toque",
-                "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar",
-                "huella", "fingerprint", "quick launch", "inicio rapido", "atajos"
+    "power", "encendido", "menu", "gestos", "gesture", "linterna", "torch", "3 dedos", "screenshot", "captura", "doble toque",
+    "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar"
 )
 
 internal fun LazyListScope.gesturesEnhancementsSection(
@@ -62,12 +51,10 @@ internal fun LazyListScope.gesturesEnhancementsSection(
     onLaunchLineagePart: (String) -> Unit,
 ) {
     val showCard0 = shouldShowSection(EnhancementCategory.GESTURES, GESTURES_KEYWORDS_0)
-    val showCard1 = shouldShowSection(EnhancementCategory.GESTURES, GESTURES_KEYWORDS_1)
-    if (!showCard0 && !showCard1) return
+    if (!showCard0) return
     item(key = "section_gestures") {
         GesturesEnhancementsSectionContent(
             showCard0 = showCard0,
-            showCard1 = showCard1,
             onLaunchLineagePart = onLaunchLineagePart,
         )
     }
@@ -76,7 +63,6 @@ internal fun LazyListScope.gesturesEnhancementsSection(
 @Composable
 private fun GesturesEnhancementsSectionContent(
     showCard0: Boolean,
-    showCard1: Boolean,
     onLaunchLineagePart: (String) -> Unit,
 ) {
     val context = LocalContext.current
@@ -110,41 +96,12 @@ private fun GesturesEnhancementsSectionContent(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(18.dp)
     ) {
-        val udfpsQuickLaunchSupported = remember(context) {
-            QuickLaunchHelper.getInstance(context).isUdfpsSupported()
-        }
         if (showCard0) {
             SectionCard(
-                title = if (isEs) "Botones físicos y accesos" else "Hardware buttons & shortcuts",
-                icon = Icons.Rounded.TouchApp,
+                title = if (isEs) "Gestos de pantalla y botones" else "Screen gestures & buttons",
+                icon = Icons.Rounded.Gesture,
                 tone = SectionTone.PRIMARY
             ) {
-                NavigationRow(
-                    icon = Icons.Rounded.TouchApp,
-                    title = stringResource(R.string.custom_quick_tap_title),
-                    summary = stringResource(R.string.custom_quick_tap_summary),
-                    onClick = {
-                        runCatching {
-                            context.startActivity(
-                                Intent(Intent.ACTION_MAIN).apply {
-                                    component = ComponentName(
-                                        "org.protonaosp.columbus",
-                                        "org.protonaosp.columbus.settings.SettingsActivity"
-                                    )
-                                    addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                                }
-                            )
-                        }
-                    }
-                )
-                SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Tune,
-                    title = stringResource(R.string.custom_buttons_title),
-                    summary = stringResource(R.string.custom_buttons_summary),
-                    onClick = { onLaunchLineagePart("button_settings") }
-                )
-                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.PowerSettingsNew,
                     title = stringResource(R.string.custom_power_menu_title),
@@ -152,36 +109,6 @@ private fun GesturesEnhancementsSectionContent(
                     onClick = { onLaunchLineagePart("power_menu") }
                 )
                 SectionDivider()
-                NavigationRow(
-                    icon = Icons.Rounded.Gesture,
-                    title = stringResource(R.string.custom_touchscreen_gestures_title),
-                    summary = stringResource(R.string.custom_touchscreen_gestures_summary),
-                    onClick = { onLaunchLineagePart("touchscreen_gesture_settings") }
-                )
-                if (udfpsQuickLaunchSupported) {
-                    SectionDivider()
-                    NavigationRow(
-                        icon = Icons.Rounded.Fingerprint,
-                        title = stringResource(R.string.quick_launch_title),
-                        summary = stringResource(R.string.quick_launch_summary),
-                        onClick = {
-                            runCatching {
-                                context.startActivity(
-                                    Intent("android.settings.QUICK_LAUNCH_SETTINGS")
-                                        .setPackage(context.packageName)
-                                )
-                            }
-                        }
-                    )
-                }
-            }
-        }
-        if (showCard1) {
-            SectionCard(
-                title = if (isEs) "Gestos de pantalla y linterna" else "Screen gestures & torch",
-                icon = Icons.Rounded.Gesture,
-                tone = SectionTone.PRIMARY
-            ) {
                 SwitchRow(
                     icon = Icons.Rounded.Gesture,
                     title = stringResource(R.string.three_finger_gesture),

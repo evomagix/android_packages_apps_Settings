@@ -287,11 +287,11 @@ public class SettingsHomepageActivity extends FragmentActivity implements
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-
         if (SettingsThemeHelper.isExpressiveTheme(this)) {
             setTheme(R.style.Theme_Settings_Home_Expressive);
         }
+
+        super.onCreate(savedInstanceState);
 
         // Ensure device is provisioned in order to access Settings home
         // TODO(b/331254029): This should later be replaced in favor of an allowlist
@@ -637,7 +637,8 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         final Window window = getWindow();
         if (isAmoledBlackEnabled()) {
             window.addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
-            findViewById(android.R.id.content).setBackgroundColor(android.graphics.Color.BLACK);
+            View content = findViewById(android.R.id.content);
+            if (content != null) content.setBackgroundColor(android.graphics.Color.BLACK);
             View appBar = findViewById(R.id.app_bar_container);
             if (appBar != null) appBar.setBackgroundColor(android.graphics.Color.BLACK);
             return;
