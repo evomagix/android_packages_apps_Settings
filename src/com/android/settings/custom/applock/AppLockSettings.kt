@@ -7,6 +7,8 @@
 
 package com.android.settings.custom.applock
 
+import com.android.settings.custom.CustomSwitch
+
 import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.pm.PackageManager
@@ -292,7 +294,7 @@ private fun AppLockScreen(
                                 )
                             }
                             Spacer(Modifier.width(8.dp))
-                            Switch(
+                            CustomSwitch(
                                 checked = item.isLocked,
                                 onCheckedChange = { checked -> onTogglePackage(item.packageName, checked) }
                             )

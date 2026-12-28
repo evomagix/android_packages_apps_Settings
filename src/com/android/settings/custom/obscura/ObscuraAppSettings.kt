@@ -7,6 +7,8 @@
 
 package com.android.settings.custom.obscura
 
+import com.android.settings.custom.CustomSwitch
+
 import android.app.ActivityManager
 import android.app.ObscuraManager
 import android.app.role.RoleManager
@@ -1642,7 +1644,7 @@ private fun DetailOptionSwitch(
                 )
             }
         }
-        Switch(
+        CustomSwitch(
             checked = checked,
             enabled = enabled,
             onCheckedChange = onCheckedChange

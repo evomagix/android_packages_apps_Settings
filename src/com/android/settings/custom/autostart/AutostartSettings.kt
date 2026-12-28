@@ -2,6 +2,8 @@
 
 package com.android.settings.custom.autostart
 
+import com.android.settings.custom.CustomSwitch
+
 import android.Manifest
 import android.app.settings.SettingsEnums
 import android.content.Context
@@ -194,7 +196,7 @@ private fun AutostartScreen() {
                                 Text(item.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(item.packageName, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Switch(checked = item.allowed, onCheckedChange = { toggleAutostart(item.packageName, it) })
+                            CustomSwitch(checked = item.allowed, onCheckedChange = { toggleAutostart(item.packageName, it) })
                         }
                     }
                 }

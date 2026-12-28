@@ -2,6 +2,8 @@
 
 package com.android.settings.custom.gamemode
 
+import com.android.settings.custom.CustomSwitch
+
 import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -147,7 +149,7 @@ private fun GameModeScreen() {
                         Text(stringResource(R.string.custom_gamemode_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                         Text(stringResource(R.string.custom_gamemode_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
-                    Switch(checked = enabled, onCheckedChange = { enabled = it; putBool(context, "custom_game_mode_enabled", it) })
+                    CustomSwitch(checked = enabled, onCheckedChange = { enabled = it; putBool(context, "custom_game_mode_enabled", it) })
                 }
             }
         }
@@ -240,7 +242,7 @@ private fun GameModeScreen() {
                                 overflow = TextOverflow.Ellipsis
                             )
                         }
-                        Switch(
+                        CustomSwitch(
                             checked = activeForApp,
                             enabled = !isAutoGame,
                             onCheckedChange = { toggleManualPkg(item.packageName, it) }
@@ -263,7 +265,7 @@ private fun GameSwitchRow(title: String, summary: String, checked: Boolean, onCh
             Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         Spacer(Modifier.width(12.dp))
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        CustomSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }
 

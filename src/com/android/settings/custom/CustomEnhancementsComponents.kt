@@ -6,10 +6,17 @@
 package com.android.settings.custom
 
 import android.animation.ValueAnimator
+import android.content.ContentResolver
 import android.content.Context
+import android.database.ContentObserver
+import android.graphics.BitmapFactory
+import android.os.Handler
+import android.os.Looper
 import android.os.UserHandle
 import android.provider.Settings
 import android.widget.Toast
+import java.io.File
+import java.util.concurrent.Executors
 import com.mist.freeflow.ElixirPastelPalette
 import com.mist.freeflow.VividSettingsIcons
 import androidx.compose.ui.platform.LocalContext
@@ -19,6 +26,7 @@ import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.spring
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
@@ -57,6 +65,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.SegmentedButton
@@ -64,6 +73,7 @@ import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -79,10 +89,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -605,6 +619,98 @@ internal fun SectionDivider() {
     )
 }
 
+private object CustomSwitchThumbStore {
+    var icon: ImageBitmap? by mutableStateOf(null)
+    var isPreset: Boolean by mutableStateOf(false)
+    private var started = false
+    private val mainHandler = Handler(Looper.getMainLooper())
+    private val ioExecutor = Executors.newSingleThreadExecutor()
+
+    fun ensureStarted(context: Context) {
+        if (started) return
+        synchronized(this) {
+            if (started) return
+            started = true
+            val cr = context.applicationContext.contentResolver
+            val obs = object : ContentObserver(mainHandler) {
+                override fun onChange(selfChange: Boolean) = reload(cr)
+            }
+            cr.registerContentObserver(
+                Settings.Secure.getUriFor("mist_switch_thumb_icon_enabled"), false, obs
+            )
+            cr.registerContentObserver(
+                Settings.Secure.getUriFor("mist_switch_thumb_icon_path"), false, obs
+            )
+            reload(cr)
+        }
+    }
+
+    private fun reload(cr: ContentResolver) {
+        ioExecutor.execute {
+            val enabled = Settings.Secure.getIntForUser(
+                cr, "mist_switch_thumb_icon_enabled", 0, UserHandle.USER_CURRENT
+            ) == 1
+            val path = if (enabled) {
+                Settings.Secure.getStringForUser(
+                    cr, "mist_switch_thumb_icon_path", UserHandle.USER_CURRENT
+                )
+            } else null
+            var loaded: ImageBitmap? = null
+            var preset = false
+            if (!path.isNullOrBlank()) {
+                runCatching {
+                    val file = File(path)
+                    if (file.isFile) {
+                        val bmp = BitmapFactory.decodeFile(file.path)
+                        if (bmp != null) {
+                            loaded = bmp.asImageBitmap()
+                            preset = file.name.startsWith("preset_")
+                        }
+                    }
+                }
+            }
+            mainHandler.post {
+                icon = loaded
+                isPreset = preset
+            }
+        }
+    }
+}
+
+@Composable
+fun CustomSwitch(
+    checked: Boolean,
+    onCheckedChange: ((Boolean) -> Unit)?,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+) {
+    val context = LocalContext.current
+    CustomSwitchThumbStore.ensureStarted(context)
+    val thumbBitmap = CustomSwitchThumbStore.icon
+    val isPreset = CustomSwitchThumbStore.isPreset
+    val thumbContent: (@Composable () -> Unit)? = if (checked && thumbBitmap != null) {
+        {
+            val tint = LocalContentColor.current
+            Image(
+                bitmap = thumbBitmap,
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                colorFilter = if (isPreset) ColorFilter.tint(tint) else null,
+                modifier = Modifier
+                    .size(if (isPreset) SwitchDefaults.IconSize else 20.dp)
+                    .clip(CircleShape)
+            )
+        }
+    } else null
+    Switch(
+        checked = checked,
+        onCheckedChange = onCheckedChange,
+        modifier = modifier,
+        enabled = enabled,
+        thumbContent = thumbContent
+    )
+}
+
 @Composable
 internal fun SwitchRow(
     icon: ImageVector,
@@ -643,7 +749,7 @@ internal fun SwitchRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(
+        CustomSwitch(
             checked = checked,
             onCheckedChange = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
@@ -965,7 +1071,7 @@ internal fun DynamicBarEventsDialog(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        Switch(
+                        CustomSwitch(
                             checked = checked,
                             onCheckedChange = {
                                 checked = it
@@ -1042,7 +1148,7 @@ internal fun StatusBarIconTunerDialog(
                             style = MaterialTheme.typography.bodyMedium,
                             modifier = Modifier.weight(1f)
                         )
-                        Switch(
+                        CustomSwitch(
                             checked = visible,
                             onCheckedChange = { toggleSlot(slot, it) }
                         )
