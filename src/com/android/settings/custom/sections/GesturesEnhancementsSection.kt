@@ -24,6 +24,7 @@ import androidx.compose.material.icons.rounded.PhoneAndroid
 import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.Speed
+import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Vibration
 import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.WbSunny
@@ -43,7 +44,8 @@ import androidx.compose.foundation.lazy.LazyListScope
 
 private val GESTURES_KEYWORDS_0 = arrayOf(
     "power", "encendido", "menu", "gestos", "gesture", "linterna", "torch", "3 dedos", "screenshot", "captura", "doble toque",
-    "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar"
+    "pildora", "navbar", "back", "atras", "rotacion", "rotation", "haptic", "vibracion", "brillo", "dim", "proximidad", "colgar",
+    "fan", "abanico", "radial", "flotante", "float", "blueos", "notas", "notes"
 )
 
 internal fun LazyListScope.gesturesEnhancementsSection(
@@ -91,6 +93,35 @@ private fun GesturesEnhancementsSectionContent(
     var backScaleRight by remember { mutableStateOf(Settings.Secure.getFloatForUser(context.contentResolver, "back_gesture_inset_scale_right", 1.0f, UserHandle.USER_CURRENT)) }
     var navBarHint by remember { mutableStateOf(getSystemBool(context, "navigation_bar_hint", true)) }
     var hapticLevel by remember { mutableIntStateOf(getSystemInt(context, "haptic_feedback_intensity", 2).coerceIn(0, 3)) }
+    // BlueOS Back Fan Menu
+    var backFanEnabled by remember { mutableStateOf(getSecureBool(context, "custom_back_fan_enabled", false)) }
+    var backFanTop by remember {
+        mutableStateOf(
+            Settings.Secure.getStringForUser(context.contentResolver, "custom_back_fan_top", UserHandle.USER_CURRENT)
+                ?.takeIf { it.isNotBlank() } ?: "flash"
+        )
+    }
+    var backFanMid by remember {
+        mutableStateOf(
+            Settings.Secure.getStringForUser(context.contentResolver, "custom_back_fan_mid", UserHandle.USER_CURRENT)
+                ?.takeIf { it.isNotBlank() } ?: "window"
+        )
+    }
+    var backFanBot by remember {
+        mutableStateOf(
+            Settings.Secure.getStringForUser(context.contentResolver, "custom_back_fan_bot", UserHandle.USER_CURRENT)
+                ?.takeIf { it.isNotBlank() } ?: "screen"
+        )
+    }
+    var backFanSlotDialog by remember { mutableStateOf<String?>(null) }
+    val backFanActionValues = remember { arrayOf("flash", "window", "screen", "home", "notes", "volume") }
+    val backFanActionEntries = remember(isEs) {
+        if (isEs) arrayOf("Linterna", "Ventana flotante", "Captura de pantalla", "Inicio", "Notas", "Volumen")
+        else arrayOf("Torch", "Floating window", "Screenshot", "Home", "Notes", "Volume")
+    }
+    val backFanLabel: (String) -> String = { v ->
+        backFanActionEntries.getOrElse(backFanActionValues.indexOf(v).coerceAtLeast(0)) { v }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -298,6 +329,53 @@ private fun GesturesEnhancementsSectionContent(
             }
 
             SectionCard(
+                title = if (isEs) "Menú radial al mantener Atrás" else "Hold-Back radial menu",
+                icon = Icons.Rounded.ArrowBack,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.Gesture,
+                    title = if (isEs) "Activar menú radial (Back Fan)" else "Enable Back Fan menu",
+                    summary = if (isEs) "Mantén el gesto atrás hacia adentro 0,4 s para desplegar 3 acciones rápidas"
+                    else "Hold an inward back-edge swipe for 0.4s to bloom 3 quick actions",
+                    checked = backFanEnabled,
+                    onCheckedChange = {
+                        backFanEnabled = it
+                        putSecureBool(context, "custom_back_fan_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = backFanEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Acción superior" else "Top action",
+                            summary = backFanLabel(backFanTop),
+                            onClick = { backFanSlotDialog = "custom_back_fan_top" }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Acción central" else "Middle action",
+                            summary = backFanLabel(backFanMid),
+                            onClick = { backFanSlotDialog = "custom_back_fan_mid" }
+                        )
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Acción inferior" else "Bottom action",
+                            summary = backFanLabel(backFanBot),
+                            onClick = { backFanSlotDialog = "custom_back_fan_bot" }
+                        )
+                    }
+                }
+            }
+
+            SectionCard(
                 title = if (isEs) "Pantalla y vibración" else "Display & haptics",
                 icon = Icons.Rounded.Vibration,
                 tone = SectionTone.PRIMARY
@@ -328,5 +406,35 @@ private fun GesturesEnhancementsSectionContent(
                 )
             }
         }
+    }
+    backFanSlotDialog?.let { slotKey ->
+        val currentVal = when (slotKey) {
+            "custom_back_fan_top" -> backFanTop
+            "custom_back_fan_mid" -> backFanMid
+            else -> backFanBot
+        }
+        val title = when (slotKey) {
+            "custom_back_fan_top" -> if (isEs) "Acción superior" else "Top action"
+            "custom_back_fan_mid" -> if (isEs) "Acción central" else "Middle action"
+            else -> if (isEs) "Acción inferior" else "Bottom action"
+        }
+        SingleChoiceListDialog(
+            title = title,
+            entries = backFanActionEntries,
+            values = backFanActionValues,
+            selectedValue = currentVal,
+            onSelect = { picked ->
+                when (slotKey) {
+                    "custom_back_fan_top" -> backFanTop = picked
+                    "custom_back_fan_mid" -> backFanMid = picked
+                    else -> backFanBot = picked
+                }
+                Settings.Secure.putStringForUser(
+                    context.contentResolver, slotKey, picked, UserHandle.USER_CURRENT
+                )
+                backFanSlotDialog = null
+            },
+            onDismiss = { backFanSlotDialog = null }
+        )
     }
 }

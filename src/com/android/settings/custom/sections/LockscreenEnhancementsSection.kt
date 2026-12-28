@@ -70,7 +70,8 @@ private val LOCK_KEYWORDS_0 = arrayOf(
                 "edge", "bordes", "aod", "smartspace", "weather", "clima", "omnijaws",
                 "fingerprint", "huella", "udfps", "anillo", "ring", "qs", "carga", "charging", "watts",
                 "album", "caratula", "media", "blur", "pulso", "pulse", "pin", "scramble", "aleatorio", "bolsillo", "pocket",
-                "depth", "profundidad", "espacial", "spatial", "3d", "parallax", "wallpaper", "fondo"
+                "depth", "profundidad", "espacial", "spatial", "3d", "parallax", "wallpaper", "fondo",
+                "fastfetch", "matrix", "dot", "matriz", "terminal", "neofetch", "blueos", "reloj", "clock"
 )
 
 internal fun LazyListScope.lockscreenEnhancementsSection(
@@ -102,6 +103,33 @@ private fun LockscreenEnhancementsSectionContent(
     var lsClockGlass by remember { mutableStateOf(getSystemBool(context, "custom_ls_clock_glass", false)) }
     var lsClockShadow by remember { mutableStateOf(getSystemBool(context, "custom_ls_clock_shadow", false)) }
     var lsClockTilt by remember { mutableIntStateOf(getSystemInt(context, "custom_ls_clock_tilt", 0).coerceIn(-12, 12)) }
+    // BlueOS Fastfetch & Dot Matrix lockscreen clocks
+    var fastfetchTheme by remember { mutableIntStateOf(getSecureInt(context, "custom_fastfetch_theme", 0).coerceIn(0, 9)) }
+    var fastfetchLayout by remember { mutableIntStateOf(getSecureInt(context, "custom_fastfetch_layout", 0).coerceIn(0, 2)) }
+    var fastfetchFrame by remember { mutableIntStateOf(getSecureInt(context, "custom_fastfetch_frame", 0).coerceIn(0, 3)) }
+    var fastfetchDigits by remember { mutableIntStateOf(getSecureInt(context, "custom_fastfetch_digits", 0).coerceIn(0, 2)) }
+    var matrixShape by remember { mutableIntStateOf(getSecureInt(context, "custom_matrix_clock_shape", 0).coerceIn(0, 2)) }
+    var matrixLayout by remember { mutableIntStateOf(getSecureInt(context, "custom_matrix_clock_layout", 0).coerceIn(0, 1)) }
+    var matrixGrid by remember { mutableStateOf(getSecureBool(context, "custom_matrix_clock_grid", true)) }
+    var matrixInfo by remember { mutableStateOf(getSecureBool(context, "custom_matrix_clock_info", true)) }
+    var showFastfetchThemeDialog by remember { mutableStateOf(false) }
+    var showFastfetchFrameDialog by remember { mutableStateOf(false) }
+    val fastfetchThemeEntries = remember(isEs) {
+        arrayOf(
+            if (isEs) "Monet (Sistema)" else "Monet (System)",
+            "Catppuccin Mocha", "Tokyo Night", "Gruvbox", "Nord",
+            "Dracula", "Rosé Pine",
+            if (isEs) "Verde fósforo" else "Phosphor Green",
+            if (isEs) "Ámbar CRT" else "Amber CRT",
+            if (isEs) "Océano profundo" else "Deep Ocean"
+        )
+    }
+    val fastfetchThemeValues = remember { arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9") }
+    val fastfetchFrameEntries = remember(isEs) {
+        if (isEs) arrayOf("Redondeado", "Terminal", "Recto", "Sin marco")
+        else arrayOf("Rounded", "Terminal", "Sharp", "Frameless")
+    }
+    val fastfetchFrameValues = remember { arrayOf("0", "1", "2", "3") }
     val lockPatternUtils = remember { com.android.internal.widget.LockPatternUtils(context) }
     val canAutoPinConfirm = remember { runCatching { lockPatternUtils.getPinLength(UserHandle.myUserId()) >= 4 }.getOrDefault(false) }
     var autoPinConfirm by remember { mutableStateOf(runCatching { lockPatternUtils.isAutoPinConfirmEnabled(UserHandle.myUserId()) }.getOrDefault(false)) }
@@ -397,6 +425,94 @@ private fun LockscreenEnhancementsSectionContent(
                         )
                     }
                 }
+            }
+
+            SectionCard(
+                title = if (isEs) "Relojes Fastfetch y Dot Matrix" else "Fastfetch & Dot Matrix clocks",
+                icon = Icons.Rounded.Schedule,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.ColorLens,
+                    title = if (isEs) "Fastfetch: tema de color" else "Fastfetch: color theme",
+                    summary = fastfetchThemeEntries.getOrElse(fastfetchTheme) { fastfetchThemeEntries[0] },
+                    onClick = { showFastfetchThemeDialog = true }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = if (isEs) "Fastfetch: diseño" else "Fastfetch: layout",
+                    options = if (isEs) listOf("Clásico", "Banner", "Minimal") else listOf("Classic", "Banner", "Minimal"),
+                    selectedIndex = fastfetchLayout,
+                    onSelect = { idx ->
+                        fastfetchLayout = idx
+                        putSecureInt(context, "custom_fastfetch_layout", idx)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Fastfetch: estilo de marco" else "Fastfetch: frame style",
+                    summary = fastfetchFrameEntries.getOrElse(fastfetchFrame) { fastfetchFrameEntries[0] },
+                    onClick = { showFastfetchFrameDialog = true }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = if (isEs) "Fastfetch: dígitos" else "Fastfetch: digits",
+                    options = if (isEs) listOf("Limpios", "Matriz", "ASCII") else listOf("Clean", "Matrix", "ASCII"),
+                    selectedIndex = fastfetchDigits,
+                    onSelect = { idx ->
+                        fastfetchDigits = idx
+                        putSecureInt(context, "custom_fastfetch_digits", idx)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.AutoAwesome,
+                    title = if (isEs) "Dot Matrix: forma de puntos" else "Dot Matrix: dot shape",
+                    options = if (isEs) listOf("Redondo", "Cuadrado", "Rombo") else listOf("Round", "Square", "Diamond"),
+                    selectedIndex = matrixShape,
+                    onSelect = { idx ->
+                        matrixShape = idx
+                        putSecureInt(context, "custom_matrix_clock_shape", idx)
+                    }
+                )
+                SectionDivider()
+                SegmentedRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = if (isEs) "Dot Matrix: orientación" else "Dot Matrix: layout",
+                    options = if (isEs) listOf("Horizontal", "Apilado") else listOf("Row", "Stacked"),
+                    selectedIndex = matrixLayout,
+                    onSelect = { idx ->
+                        matrixLayout = idx
+                        putSecureInt(context, "custom_matrix_clock_layout", idx)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.BlurOn,
+                    title = if (isEs) "Dot Matrix: rejilla tenue" else "Dot Matrix: dim background grid",
+                    summary = if (isEs) "Muestra los LEDs inactivos de la matriz 7×9 (elige el reloj en Fondo y estilo)"
+                    else "Show dim unlit LEDs behind the 7×9 matrix (select the clock in Wallpaper & style)",
+                    checked = matrixGrid,
+                    onCheckedChange = {
+                        matrixGrid = it
+                        putSecureBool(context, "custom_matrix_clock_grid", it)
+                    }
+                )
+                SectionDivider()
+                SwitchRow(
+                    icon = Icons.Rounded.Schedule,
+                    title = if (isEs) "Dot Matrix: mostrar fecha y batería" else "Dot Matrix: show date & battery",
+                    summary = if (isEs) "Muestra la fecha actual y el porcentaje de batería debajo del reloj"
+                    else "Display current date and battery percentage below the clock",
+                    checked = matrixInfo,
+                    onCheckedChange = {
+                        matrixInfo = it
+                        putSecureBool(context, "custom_matrix_clock_info", it)
+                    }
+                )
             }
 
             SectionCard(
@@ -1023,6 +1139,36 @@ private fun LockscreenEnhancementsSectionContent(
                 )
             }
         }
+    }
+    if (showFastfetchThemeDialog) {
+        SingleChoiceListDialog(
+            title = if (isEs) "Fastfetch: tema de color" else "Fastfetch: color theme",
+            entries = fastfetchThemeEntries,
+            values = fastfetchThemeValues,
+            selectedValue = fastfetchTheme.toString(),
+            onSelect = {
+                val v = (it.toIntOrNull() ?: 0).coerceIn(0, 9)
+                fastfetchTheme = v
+                putSecureInt(context, "custom_fastfetch_theme", v)
+                showFastfetchThemeDialog = false
+            },
+            onDismiss = { showFastfetchThemeDialog = false }
+        )
+    }
+    if (showFastfetchFrameDialog) {
+        SingleChoiceListDialog(
+            title = if (isEs) "Fastfetch: estilo de marco" else "Fastfetch: frame style",
+            entries = fastfetchFrameEntries,
+            values = fastfetchFrameValues,
+            selectedValue = fastfetchFrame.toString(),
+            onSelect = {
+                val v = (it.toIntOrNull() ?: 0).coerceIn(0, 3)
+                fastfetchFrame = v
+                putSecureInt(context, "custom_fastfetch_frame", v)
+                showFastfetchFrameDialog = false
+            },
+            onDismiss = { showFastfetchFrameDialog = false }
+        )
     }
     when (activeDialog) {
         ActiveDialog.FP_ICON -> {

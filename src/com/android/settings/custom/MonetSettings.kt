@@ -20,9 +20,12 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -62,7 +65,9 @@ import androidx.compose.material3.Slider
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -70,12 +75,16 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
@@ -361,6 +370,174 @@ private fun MonetSettingsScreen() {
                         }
 
                         Spacer(modifier = Modifier.height(12.dp))
+                        // 2D HSV Color Picker (inspired by BlueOS by m89wppy)
+                        val initHsv = remember {
+                            FloatArray(3).also { AndroidColor.colorToHSV(accentColorInt, it) }
+                        }
+                        var pickerHue by remember { mutableFloatStateOf(initHsv[0]) }
+                        var pickerSat by remember { mutableFloatStateOf(initHsv[1]) }
+                        var pickerVal by remember { mutableFloatStateOf(initHsv[2]) }
+                        LaunchedEffect(accentColorInt) {
+                            val currentRgb = AndroidColor.HSVToColor(floatArrayOf(pickerHue, pickerSat, pickerVal))
+                            if ((currentRgb and 0xFFFFFF) != (accentColorInt and 0xFFFFFF)) {
+                                val next = FloatArray(3).also { AndroidColor.colorToHSV(accentColorInt, it) }
+                                pickerHue = next[0]
+                                pickerSat = next[1]
+                                pickerVal = next[2]
+                            }
+                        }
+                        val commitHsv: (Float, Float, Float, Boolean) -> Unit = { h, s, v, persist ->
+                            val cHue = h.coerceIn(0f, 360f)
+                            val cSat = s.coerceIn(0f, 1f)
+                            val cVal = v.coerceIn(0f, 1f)
+                            pickerHue = cHue
+                            pickerSat = cSat
+                            pickerVal = cVal
+                            val rgb = AndroidColor.HSVToColor(floatArrayOf(cHue, cSat, cVal))
+                            accentColorInt = rgb
+                            hexInput = String.format("#%06X", 0xFFFFFF and rgb)
+                            if (persist) {
+                                Settings.Secure.putIntForUser(
+                                    cr, "custom_monet_accent_color", rgb, UserHandle.USER_CURRENT
+                                )
+                            }
+                        }
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = if (isEs) "Selector de color HSV" else "HSV color picker",
+                                style = MaterialTheme.typography.bodyMedium,
+                                fontWeight = FontWeight.Medium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            val pureHueColor = remember(pickerHue) {
+                                Color(AndroidColor.HSVToColor(floatArrayOf(pickerHue, 1f, 1f)))
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(148.dp)
+                                    .clip(RoundedCornerShape(16.dp))
+                                    .border(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        RoundedCornerShape(16.dp)
+                                    )
+                                    .pointerInput(Unit) {
+                                        detectTapGestures { pos ->
+                                            val s = (pos.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                            val v = 1f - (pos.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                            commitHsv(pickerHue, s, v, true)
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                    }
+                                    .pointerInput(Unit) {
+                                        detectDragGestures(
+                                            onDragEnd = {
+                                                commitHsv(pickerHue, pickerSat, pickerVal, true)
+                                            }
+                                        ) { change, _ ->
+                                            change.consume()
+                                            val s = (change.position.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                            val v = 1f - (change.position.y / size.height.coerceAtLeast(1)).coerceIn(0f, 1f)
+                                            commitHsv(pickerHue, s, v, false)
+                                        }
+                                    }
+                            ) {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    drawRect(
+                                        brush = Brush.horizontalGradient(
+                                            colors = listOf(Color.White, pureHueColor)
+                                        )
+                                    )
+                                    drawRect(
+                                        brush = Brush.verticalGradient(
+                                            colors = listOf(Color.Transparent, Color.Black)
+                                        )
+                                    )
+                                    val cx = pickerSat * size.width
+                                    val cy = (1f - pickerVal) * size.height
+                                    drawCircle(
+                                        color = Color.Black.copy(alpha = 0.45f),
+                                        radius = 11.dp.toPx(),
+                                        center = Offset(cx, cy),
+                                        style = Stroke(width = 3.dp.toPx())
+                                    )
+                                    drawCircle(
+                                        color = Color.White,
+                                        radius = 9.dp.toPx(),
+                                        center = Offset(cx, cy),
+                                        style = Stroke(width = 2.5.dp.toPx())
+                                    )
+                                }
+                            }
+                            val hueSpectrum = remember {
+                                listOf(
+                                    Color(0xFFFF0000),
+                                    Color(0xFFFFFF00),
+                                    Color(0xFF00FF00),
+                                    Color(0xFF00FFFF),
+                                    Color(0xFF0000FF),
+                                    Color(0xFFFF00FF),
+                                    Color(0xFFFF0000),
+                                )
+                            }
+                            Box(
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .height(26.dp)
+                                    .clip(RoundedCornerShape(13.dp))
+                                    .border(
+                                        1.dp,
+                                        MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+                                        RoundedCornerShape(13.dp)
+                                    )
+                                    .pointerInput(Unit) {
+                                        detectTapGestures { pos ->
+                                            val h = ((pos.x / size.width.coerceAtLeast(1)) * 360f).coerceIn(0f, 360f)
+                                            commitHsv(h, pickerSat, pickerVal, true)
+                                            haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                                        }
+                                    }
+                                    .pointerInput(Unit) {
+                                        detectDragGestures(
+                                            onDragEnd = {
+                                                commitHsv(pickerHue, pickerSat, pickerVal, true)
+                                            }
+                                        ) { change, _ ->
+                                            change.consume()
+                                            val h = ((change.position.x / size.width.coerceAtLeast(1)) * 360f).coerceIn(0f, 360f)
+                                            commitHsv(h, pickerSat, pickerVal, false)
+                                        }
+                                    }
+                            ) {
+                                Canvas(modifier = Modifier.fillMaxSize()) {
+                                    drawRoundRect(
+                                        brush = Brush.horizontalGradient(colors = hueSpectrum),
+                                        cornerRadius = CornerRadius(size.height / 2f, size.height / 2f)
+                                    )
+                                    val hx = (pickerHue / 360f).coerceIn(0f, 1f) * size.width
+                                    drawCircle(
+                                        color = Color.Black.copy(alpha = 0.45f),
+                                        radius = 10.dp.toPx(),
+                                        center = Offset(hx, size.height / 2f),
+                                        style = Stroke(width = 3.dp.toPx())
+                                    )
+                                    drawCircle(
+                                        color = Color.White,
+                                        radius = 8.dp.toPx(),
+                                        center = Offset(hx, size.height / 2f),
+                                        style = Stroke(width = 2.5.dp.toPx())
+                                    )
+                                }
+                            }
+                        }
+
+                        Spacer(modifier = Modifier.height(8.dp))
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -394,6 +571,10 @@ private fun MonetSettingsScreen() {
                                     val parsed = runCatching { AndroidColor.parseColor(raw) }.getOrNull()
                                     if (parsed != null) {
                                         val normalized = String.format("#%06X", 0xFFFFFF and parsed)
+                                        val nextHsv = FloatArray(3).also { AndroidColor.colorToHSV(parsed, it) }
+                                        pickerHue = nextHsv[0]
+                                        pickerSat = nextHsv[1]
+                                        pickerVal = nextHsv[2]
                                         accentColorInt = parsed
                                         hexInput = normalized
                                         Settings.Secure.putIntForUser(
@@ -733,7 +914,7 @@ private fun MonetSwitchRow(
             )
         }
         Spacer(modifier = Modifier.width(12.dp))
-        Switch(
+        CustomSwitch(
             checked = checked,
             onCheckedChange = {
                 haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)

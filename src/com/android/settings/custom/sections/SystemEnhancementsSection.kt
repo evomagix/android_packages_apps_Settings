@@ -7,7 +7,11 @@ package com.android.settings.custom
 
 import android.content.ComponentName
 import android.content.Intent
+import android.net.Uri
 import android.provider.Settings
+import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import lineageos.providers.LineageSettings
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -49,7 +53,8 @@ private val SYSTEM_KEYWORDS_0 = arrayOf(
                 "autostart", "gamemode", "audio", "doze", "bluetooth", "hotspot", "monet", "chroma",
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
-                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento"
+                "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento",
+                "backup", "copia", "json", "export", "import", "restaurar", "restore", "blueos"
 )
 
 internal fun LazyListScope.systemEnhancementsSection(
@@ -118,6 +123,38 @@ private fun SystemEnhancementsSectionContent(
         arrayOf("0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16")
     }
     val screenOffAnimSummary = screenOffAnimEntries.getOrElse(screenOffAnim) { screenOffAnimEntries[0] }
+    val exportBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.CreateDocument("application/json")
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val res = runCatching { CustomSettingsBackup.exportToUri(context, uri) }
+            val msg = res.fold(
+                onSuccess = { n ->
+                    if (isEs) "Copia exportada ($n ajustes)" else "Backup exported ($n settings)"
+                },
+                onFailure = {
+                    if (isEs) "Error al exportar copia" else "Failed to export backup"
+                }
+            )
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
+    val importBackupLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocument()
+    ) { uri: Uri? ->
+        if (uri != null) {
+            val res = runCatching { CustomSettingsBackup.importFromUri(context, uri) }
+            val msg = res.fold(
+                onSuccess = { n ->
+                    if (isEs) "Copia restaurada ($n ajustes)" else "Backup restored ($n settings)"
+                },
+                onFailure = {
+                    if (isEs) "Error al restaurar copia" else "Failed to restore backup"
+                }
+            )
+            Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
+        }
+    }
 
     Column(
         modifier = Modifier.fillMaxWidth(),
@@ -433,6 +470,28 @@ private fun SystemEnhancementsSectionContent(
                         hotspotTimeout = it.toInt()
                         putSecureInt(context, "custom_hotspot_off_timeout_min", hotspotTimeout)
                     }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Copia de seguridad (JSON)" else "Settings backup (JSON)",
+                icon = Icons.Rounded.Refresh,
+                tone = SectionTone.PRIMARY
+            ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = if (isEs) "Exportar ajustes de CustomOS" else "Export CustomOS settings",
+                    summary = if (isEs) "Guarda tus ajustes personalizados en un archivo JSON portátil"
+                    else "Save your custom preferences to a portable JSON file",
+                    onClick = { exportBackupLauncher.launch("customos_settings.json") }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Tune,
+                    title = if (isEs) "Importar ajustes de CustomOS" else "Import CustomOS settings",
+                    summary = if (isEs) "Restaura ajustes guardados previamente desde un archivo JSON"
+                    else "Restore previously saved preferences from a JSON file",
+                    onClick = { importBackupLauncher.launch(arrayOf("application/json", "text/plain", "*/*")) }
                 )
             }
         }

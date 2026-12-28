@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.PowerSettingsNew
 import androidx.compose.material.icons.rounded.Speed
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.VolumeUp
+import androidx.compose.material.icons.rounded.WbSunny
 import androidx.compose.material3.Switch
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -64,7 +65,8 @@ private val LOOK_KEYWORDS_0 = arrayOf(
 private val LOOK_KEYWORDS_1 = arrayOf(
     "monet", "font", "fuente", "fingerprint", "huella", "look", "aspecto", "tema", "theme", "color", "amoled",
                 "inicio", "home", "estilo", "style", "freeflow", "bento", "clasico", "classic", "mistify", "ajustes", "settings",
-                "about", "acerca", "telefono", "phone", "dispositivo"
+                "about", "acerca", "telefono", "phone", "dispositivo",
+                "animacion", "animation", "ios", "one ui", "widget", "esquina", "corner", "clima", "weather", "lluvia", "nieve", "rain", "snow", "omnijaws", "blueos"
 )
 
 internal fun LazyListScope.lookEnhancementsSection(
@@ -169,6 +171,20 @@ private fun LookEnhancementsSectionContent(
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
     var glassDockEnabled by remember { mutableStateOf(getSystemBool(context, "launcher_glass_dock_enabled", true)) }
+    // BlueOS app animations, widget corners & live wallpaper weather
+    var appAnimStyle by remember { mutableIntStateOf(getSecureInt(context, "custom_app_transition_style", 0)) }
+    var appAnimSpeed by remember { mutableIntStateOf(getSecureInt(context, "custom_app_transition_speed", 0).coerceIn(0, 2)) }
+    var appAnimBlur by remember { mutableStateOf(getSecureBool(context, "custom_app_transition_blur", true)) }
+    var widgetCornerRadius by remember { mutableIntStateOf(getSecureInt(context, "custom_widget_corner_radius", -1).coerceIn(-1, 44)) }
+    var wallWeatherEnabled by remember { mutableStateOf(getSecureBool(context, "custom_wallpaper_weather_enabled", false)) }
+    var wallWeatherMode by remember { mutableIntStateOf(getSecureInt(context, "custom_wallpaper_weather_mode", 0).coerceIn(0, 6)) }
+    var wallWeatherStrength by remember { mutableIntStateOf(getSecureInt(context, "custom_wallpaper_weather_strength", 75).coerceIn(10, 100)) }
+    var showWallWeatherModeDialog by remember { mutableStateOf(false) }
+    val wallWeatherModeEntries = remember(isEs) {
+        if (isEs) arrayOf("Automático (OmniJaws)", "Lluvia", "Tormenta", "Nieve", "Niebla", "Nubes", "Sol")
+        else arrayOf("Auto (OmniJaws)", "Rain", "Storm", "Snow", "Fog", "Clouds", "Sun")
+    }
+    val wallWeatherModeValues = remember { arrayOf("0", "1", "2", "3", "4", "5", "6") }
     val volumeEntries = stringArrayResource(R.array.custom_volume_style_entries)
     val volumeValues = stringArrayResource(R.array.custom_volume_style_values)
     val volumeSummary = volumeEntries.getOrNull(volumeValues.indexOf(volumeStyle).coerceAtLeast(0)) ?: ""
@@ -574,6 +590,122 @@ private fun LookEnhancementsSectionContent(
             }
 
             SectionCard(
+                title = if (isEs) "Animaciones de apps y launcher" else "App animations & launcher",
+                icon = Icons.Rounded.Speed,
+                tone = SectionTone.PRIMARY
+            ) {
+                val animStyleValues = listOf(0, 5, 6)
+                val animStyleIdx = animStyleValues.indexOf(appAnimStyle).let { if (it >= 0) it else 0 }
+                SegmentedRow(
+                    icon = Icons.Rounded.Speed,
+                    title = if (isEs) "Estilo de apertura y cierre de apps" else "App open & close style",
+                    options = listOf(
+                        if (isEs) "Sistema" else "System",
+                        "One UI",
+                        "iOS"
+                    ),
+                    selectedIndex = animStyleIdx,
+                    onSelect = { idx ->
+                        val v = animStyleValues[idx]
+                        appAnimStyle = v
+                        putSecureInt(context, "custom_app_transition_style", v)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = appAnimStyle != 0,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        SegmentedRow(
+                            icon = Icons.Rounded.Bolt,
+                            title = if (isEs) "Velocidad de transición" else "Transition speed",
+                            options = if (isEs) listOf("Normal", "Rápida", "Turbo") else listOf("Normal", "Fast", "Turbo"),
+                            selectedIndex = appAnimSpeed,
+                            onSelect = { idx ->
+                                appAnimSpeed = idx
+                                putSecureInt(context, "custom_app_transition_speed", idx)
+                            }
+                        )
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.BlurOn,
+                            title = if (isEs) "Desenfoque al abrir y cerrar" else "Open & close blur",
+                            summary = if (isEs) "Desenfoque gaussiano en el fondo de pantalla durante las transiciones"
+                            else "Apply layered Gaussian wallpaper blur during app transitions",
+                            checked = appAnimBlur,
+                            onCheckedChange = {
+                                appAnimBlur = it
+                                putSecureBool(context, "custom_app_transition_blur", it)
+                            }
+                        )
+                    }
+                }
+                SectionDivider()
+                SliderRow(
+                    icon = Icons.Rounded.DashboardCustomize,
+                    title = if (isEs) "Radio de esquinas de widgets" else "Widget corner radius",
+                    value = widgetCornerRadius.toFloat(),
+                    valueRange = -1f..44f,
+                    step = 1,
+                    valueLabel = if (widgetCornerRadius < 0) (if (isEs) "Sistema" else "System") else "${widgetCornerRadius} dp",
+                    onValueChange = {
+                        val v = it.toInt().coerceIn(-1, 44)
+                        widgetCornerRadius = v
+                        putSecureInt(context, "custom_widget_corner_radius", v)
+                    }
+                )
+            }
+
+            SectionCard(
+                title = if (isEs) "Clima en vivo sobre el fondo" else "Live wallpaper weather",
+                icon = Icons.Rounded.WbSunny,
+                tone = SectionTone.PRIMARY
+            ) {
+                SwitchRow(
+                    icon = Icons.Rounded.WbSunny,
+                    title = if (isEs) "Efectos climáticos en el fondo" else "Live weather wallpaper overlay",
+                    summary = if (isEs) "Superpone lluvia, tormenta, nieve, niebla, nubes o rayos de sol usando OmniJaws"
+                    else "Render live rain, storm, snow, fog, clouds, or sun shafts using OmniJaws",
+                    checked = wallWeatherEnabled,
+                    onCheckedChange = {
+                        wallWeatherEnabled = it
+                        putSecureBool(context, "custom_wallpaper_weather_enabled", it)
+                    }
+                )
+                AnimatedVisibility(
+                    visible = wallWeatherEnabled,
+                    enter = expandVertically() + fadeIn(),
+                    exit = shrinkVertically() + fadeOut()
+                ) {
+                    Column {
+                        SectionDivider()
+                        NavigationRow(
+                            icon = Icons.Rounded.AutoAwesome,
+                            title = if (isEs) "Condición climática" else "Weather effect mode",
+                            summary = wallWeatherModeEntries.getOrElse(wallWeatherMode) { wallWeatherModeEntries[0] },
+                            onClick = { showWallWeatherModeDialog = true }
+                        )
+                        SectionDivider()
+                        SliderRow(
+                            icon = Icons.Rounded.Tune,
+                            title = if (isEs) "Intensidad del efecto" else "Effect intensity",
+                            value = wallWeatherStrength.toFloat(),
+                            valueRange = 10f..100f,
+                            step = 5,
+                            valueLabel = "$wallWeatherStrength%",
+                            onValueChange = {
+                                val v = ((it / 5f).toInt() * 5).coerceIn(10, 100)
+                                wallWeatherStrength = v
+                                putSecureInt(context, "custom_wallpaper_weather_strength", v)
+                            }
+                        )
+                    }
+                }
+            }
+
+            SectionCard(
                 title = if (isEs) "Detalles visuales" else "Visual touches",
                 icon = Icons.Rounded.AutoAwesome,
                 tone = SectionTone.PRIMARY
@@ -659,6 +791,21 @@ private fun LookEnhancementsSectionContent(
                 }
             }
         }
+    }
+    if (showWallWeatherModeDialog) {
+        SingleChoiceListDialog(
+            title = if (isEs) "Condición climática" else "Weather effect mode",
+            entries = wallWeatherModeEntries,
+            values = wallWeatherModeValues,
+            selectedValue = wallWeatherMode.toString(),
+            onSelect = {
+                val v = (it.toIntOrNull() ?: 0).coerceIn(0, 6)
+                wallWeatherMode = v
+                putSecureInt(context, "custom_wallpaper_weather_mode", v)
+                showWallWeatherModeDialog = false
+            },
+            onDismiss = { showWallWeatherModeDialog = false }
+        )
     }
     when (activeDialog) {
         ActiveDialog.VOLUME_STYLE -> {
