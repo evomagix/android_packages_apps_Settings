@@ -10,6 +10,7 @@
 
 package com.android.settings.custom.spoof
 
+import android.app.ActivityManager
 import android.app.settings.SettingsEnums
 import android.content.Context
 import android.content.pm.ApplicationInfo
@@ -222,6 +223,27 @@ private fun loadInstalledApps(context: Context): List<InstalledAppInfo> {
         .sortedBy { it.label.lowercase(Locale.getDefault()) }
 }
 
+private fun restartIntegrityApps(context: Context, isEs: Boolean) {
+    runCatching {
+        val am = context.getSystemService(ActivityManager::class.java)
+        am?.forceStopPackage("com.android.vending")
+        am?.forceStopPackage("com.google.android.apps.walletnfcrel")
+        am?.forceStopPackage("com.google.android.gms")
+    }
+    Toast.makeText(
+        context,
+        if (isEs) "GMS, Play Store y Wallet reiniciados" else "Restarted GMS, Play Store & Wallet",
+        Toast.LENGTH_SHORT,
+    ).show()
+}
+
+private fun parsePipeSet(raw: String): Set<String> =
+    raw.split("|").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
+private fun savePipeSet(context: Context, key: String, set: Set<String>) {
+    putSecStr(context, key, set.sorted().joinToString("|"))
+}
+
 @Composable
 private fun SpoofingHubScreen() {
     val context = LocalContext.current
@@ -235,7 +257,8 @@ private fun SpoofingHubScreen() {
         appsLoading = false
     }
 
-    val tabTitles = listOf("PIF", "TrickyStore", "GameProps")
+    val tabTitles = if (isEs) listOf("PIF", "Keybox", "Juegos", "Ocultar")
+    else listOf("PIF", "Keybox", "Games", "Stealth")
 
     Column(modifier = Modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(
@@ -261,7 +284,13 @@ private fun SpoofingHubScreen() {
                 installedApps = installedApps,
                 appsLoading = appsLoading,
             )
-            else -> GamePropsTab(
+            2 -> GamePropsTab(
+                context = context,
+                isEs = isEs,
+                installedApps = installedApps,
+                appsLoading = appsLoading,
+            )
+            else -> StealthTab(
                 context = context,
                 isEs = isEs,
                 installedApps = installedApps,
@@ -431,17 +460,20 @@ private fun PifTab(context: Context, isEs: Boolean) {
                         OutlinedButton(onClick = { pifPicker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
                             Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isEs) "Importar pif.json" else "Import pif.json")
+                            Text(if (isEs) "Importar" else "Import")
+                        }
+                        OutlinedButton(onClick = { restartIntegrityApps(context, isEs) }) {
+                            Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Reiniciar GMS" else "Restart GMS")
                         }
                         if (pifRaw.isNotBlank()) {
-                            OutlinedButton(onClick = {
+                            IconButton(onClick = {
                                 pifRaw = ""
                                 putSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG, "")
                                 Toast.makeText(context, if (isEs) "PIF limpiado" else "PIF cleared", Toast.LENGTH_SHORT).show()
                             }) {
-                                Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(18.dp))
-                                Spacer(Modifier.width(4.dp))
-                                Text(if (isEs) "Limpiar" else "Clear")
+                                Icon(Icons.Rounded.Delete, null)
                             }
                         }
                     }
@@ -1229,6 +1261,258 @@ private fun GamePropsTab(
                 }
             },
         )
+    }
+}
+
+@Composable
+private fun StealthTab(
+    context: Context,
+    isEs: Boolean,
+    installedApps: List<InstalledAppInfo>,
+    appsLoading: Boolean,
+) {
+    var hideRomProps by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_HIDE_ROM_PROPS, 1, UserHandle.USER_CURRENT
+            ) != 0
+        )
+    }
+    var spoofNetflix by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_NETFLIX, 0, UserHandle.USER_CURRENT
+            ) == 1
+        )
+    }
+    var keyboxAlerts by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_ALERTS, 1, UserHandle.USER_CURRENT
+            ) != 0
+        )
+    }
+    var hideDevSet by remember {
+        mutableStateOf(parsePipeSet(getSecStr(context, Settings.Secure.SPOOF_HIDE_DEV_APPS)))
+    }
+    var hideA11ySet by remember {
+        mutableStateOf(parsePipeSet(getSecStr(context, Settings.Secure.SPOOF_HIDE_A11Y_APPS)))
+    }
+    var searchQuery by remember { mutableStateOf("") }
+
+    fun toggleDev(pkg: String, enable: Boolean) {
+        val next = if (enable) hideDevSet + pkg else hideDevSet - pkg
+        hideDevSet = next
+        savePipeSet(context, Settings.Secure.SPOOF_HIDE_DEV_APPS, next)
+    }
+
+    fun toggleA11y(pkg: String, enable: Boolean) {
+        val next = if (enable) hideA11ySet + pkg else hideA11ySet - pkg
+        hideA11ySet = next
+        savePipeSet(context, Settings.Secure.SPOOF_HIDE_A11Y_APPS, next)
+    }
+
+    val filteredApps = remember(installedApps, searchQuery, hideDevSet, hideA11ySet) {
+        val q = searchQuery.trim()
+        installedApps
+            .filter { app ->
+                val configured = app.packageName in hideDevSet || app.packageName in hideA11ySet
+                (!app.isSystem || configured) &&
+                    (q.isEmpty() || app.label.contains(q, ignoreCase = true) || app.packageName.contains(q, ignoreCase = true))
+            }
+            .sortedWith(
+                compareByDescending<InstalledAppInfo> {
+                    it.packageName in hideDevSet || it.packageName in hideA11ySet
+                }.thenBy { it.label.lowercase(Locale.getDefault()) }
+            )
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = if (isEs) "Sigilo anti-detección y utilidades" else "Anti-detection stealth & tools",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    SpoofToggleRow(
+                        title = if (isEs) "Ocultar bootloader y propiedades ROM" else "Hide bootloader & ROM properties",
+                        summary = if (isEs) "Enmascara verifiedbootstate, flash.locked y ro.lineage.* para apps de terceros"
+                        else "Mask verifiedbootstate, flash.locked & ro.lineage.* from third-party apps",
+                        checked = hideRomProps,
+                        onCheckedChange = {
+                            hideRomProps = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_HIDE_ROM_PROPS,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                        },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de Netflix (Pixel 9 Pro XL)" else "Netflix spoof (Pixel 9 Pro XL)",
+                        summary = if (isEs) "Emula modelo Pixel 9 Pro XL en Netflix para HDR / Widevine"
+                        else "Identify as Pixel 9 Pro XL in Netflix for HDR / Widevine compatibility",
+                        checked = spoofNetflix,
+                        onCheckedChange = {
+                            spoofNetflix = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_NETFLIX,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                        },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Alertas automáticas de Keybox (CRL)" else "Automatic Keybox CRL alerts",
+                        summary = if (isEs) "Notifica cada 24 h si Google revoca tu keybox.xml o si caduca pronto"
+                        else "Notify every 24h if Google revokes your keybox.xml or it expires soon",
+                        checked = keyboxAlerts,
+                        onCheckedChange = {
+                            keyboxAlerts = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_ALERTS,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                            if (it) KeyboxAlertReceiver.scheduleDailyCheck(context)
+                        },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    FilledTonalButton(
+                        onClick = { restartIntegrityApps(context, isEs) },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (isEs) "Reiniciar GMS, Play Store y Google Wallet" else "Restart GMS, Play Store & Google Wallet")
+                    }
+                }
+            }
+        }
+
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Text(
+                        text = if (isEs) "Ocultar Dev/ADB y Accesibilidad por app" else "Hide Dev/ADB & Accessibility per app",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                    )
+                    Text(
+                        text = if (isEs) "Ideal para bancos (Santander, BBVA, CaixaBank, Revolut, Cl@ve) y juegos"
+                        else "Ideal for banking apps, government IDs, and anti-cheat games",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        placeholder = { Text(if (isEs) "Buscar app bancaria o juego…" else "Search banking app or game…") },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Clear, null) }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        if (appsLoading) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        } else {
+            items(filteredApps, key = { it.packageName }) { app ->
+                val devHidden = app.packageName in hideDevSet
+                val a11yHidden = app.packageName in hideA11ySet
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val bmp = remember(app.packageName) {
+                                runCatching { app.icon?.toBitmap(80, 80)?.asImageBitmap() }.getOrNull()
+                            }
+                            if (bmp != null) {
+                                Image(bmp, null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)))
+                            } else {
+                                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(app.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { toggleDev(app.packageName, !devHidden) }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = if (isEs) "Ocultar Dev/ADB" else "Hide Dev/ADB",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                CustomSwitch(
+                                    checked = devHidden,
+                                    onCheckedChange = { toggleDev(app.packageName, it) },
+                                )
+                            }
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .weight(1f)
+                                    .clip(RoundedCornerShape(12.dp))
+                                    .clickable { toggleA11y(app.packageName, !a11yHidden) }
+                                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                            ) {
+                                Text(
+                                    text = if (isEs) "Ocultar A11y" else "Hide A11y",
+                                    style = MaterialTheme.typography.labelMedium,
+                                    modifier = Modifier.weight(1f),
+                                )
+                                CustomSwitch(
+                                    checked = a11yHidden,
+                                    onCheckedChange = { toggleA11y(app.packageName, it) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 

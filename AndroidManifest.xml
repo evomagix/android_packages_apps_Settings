@@ -6422,6 +6422,16 @@
             </intent-filter>
         </receiver>
 
+        <!-- Keybox CRL Expiry/Revocation Alerts -->
+        <receiver android:name="com.android.settings.custom.spoof.KeyboxAlertReceiver"
+            android:exported="false"
+            android:enabled="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="com.android.settings.custom.action.CHECK_KEYBOX_STATUS" />
+            </intent-filter>
+        </receiver>
+
         <service
             android:name=".tracker.TrackerDexScanService"
             android:exported="false"
