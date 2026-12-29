@@ -12,6 +12,11 @@
     <string name="custom_secure_paste_title">Acceso al portapapeles (Secure Paste)</string>
     <string name="custom_spoofing_title">Play Integrity, TrickyStore y GameProps</string>
     <string name="custom_tracker_shield_title">Escudo de rastreadores</string>
+    <string name="keybox_error_not_xml">El archivo no es un keybox XML válido</string>
+    <string name="keybox_error_invalid">El keybox XML es inválido o está incompleto</string>
+    <string name="keybox_error_expired">El certificado del keybox ha caducado</string>
+    <string name="target_error_invalid">Lista de objetivos inválida: %1$s</string>
+    <string name="target_error_empty">La lista de objetivos está vacía</string>
     <string name="nirvana_mode_title">Modo Nirvana</string>
     <string name="nirvana_mode_summary">Pausa apps que distraen y establece límites diarios</string>
     <string name="nirvana_mode_hero_title">Encuentra tu concentración</string>

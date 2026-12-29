@@ -1,5 +1,7 @@
 /*
  * SPDX-FileCopyrightText: 2026 VoltageOS
+ * SPDX-FileCopyrightText: 2026 crDroid
+ * SPDX-FileCopyrightText: 2026 Evolution-X
  * SPDX-FileCopyrightText: 2026 CustomOS
  * SPDX-License-Identifier: Apache-2.0
  */
@@ -10,6 +12,9 @@ package com.android.settings.custom.spoof
 
 import android.app.settings.SettingsEnums
 import android.content.Context
+import android.content.pm.ApplicationInfo
+import android.content.pm.PackageManager
+import android.graphics.drawable.Drawable
 import android.net.Uri
 import android.os.Bundle
 import android.os.UserHandle
@@ -20,7 +25,11 @@ import android.view.ViewGroup
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -28,43 +37,75 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.rounded.CheckCircle
+import androidx.compose.material.icons.rounded.CloudDownload
 import androidx.compose.material.icons.rounded.Delete
+import androidx.compose.material.icons.rounded.Error
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.PhotoLibrary
+import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Shield
 import androidx.compose.material.icons.rounded.SportsEsports
 import androidx.compose.material.icons.rounded.UploadFile
+import androidx.compose.material.icons.rounded.VerifiedUser
+import androidx.compose.material.icons.rounded.Warning
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.graphics.drawable.toBitmap
 import com.android.settings.SettingsPreferenceFragment
 import com.android.settings.custom.CustomSwitch
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.json.JSONObject
 
 class SpoofingSettings : SettingsPreferenceFragment() {
 
@@ -77,7 +118,7 @@ class SpoofingSettings : SettingsPreferenceFragment() {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
             setContent {
                 SettingsTheme {
-                    SpoofingScreen()
+                    SpoofingHubScreen()
                 }
             }
         }
@@ -85,6 +126,13 @@ class SpoofingSettings : SettingsPreferenceFragment() {
 
     override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
 }
+
+private data class InstalledAppInfo(
+    val packageName: String,
+    val label: String,
+    val icon: Drawable?,
+    val isSystem: Boolean,
+)
 
 private fun getSecStr(ctx: Context, key: String): String =
     Settings.Secure.getStringForUser(ctx.contentResolver, key, UserHandle.USER_CURRENT) ?: ""
@@ -98,59 +146,210 @@ private fun readUriText(ctx: Context, uri: Uri): String? =
         ctx.contentResolver.openInputStream(uri)?.use { it.readBytes().toString(Charsets.UTF_8) }
     }.getOrNull()
 
+private fun parsePifJsonSafe(raw: String): JSONObject {
+    if (raw.isBlank()) return JSONObject()
+    val trimmed = raw.trim()
+    if (trimmed.startsWith("{")) {
+        return runCatching { JSONObject(trimmed) }.getOrDefault(JSONObject())
+    }
+    // Also tolerate .prop key=value imports
+    val obj = JSONObject()
+    for (line in trimmed.lines()) {
+        val t = line.trim()
+        if (t.isEmpty() || t.startsWith("#")) continue
+        val eq = t.indexOf('=')
+        if (eq > 0) {
+            val k = t.substring(0, eq).trim()
+            val v = t.substring(eq + 1).substringBefore('#').trim()
+            if (k.isNotEmpty() && v.isNotEmpty()) {
+                obj.put(k, v)
+            }
+        }
+    }
+    return obj
+}
+
+private fun jsonBool(obj: JSONObject, key: String, default: Boolean): Boolean {
+    if (!obj.has(key)) return default
+    val v = obj.opt(key)
+    return when (v) {
+        is Boolean -> v
+        is Number -> v.toInt() != 0
+        is String -> v == "1" || v.equals("true", ignoreCase = true)
+        else -> default
+    }
+}
+
+private fun parseTargetMap(lines: List<String>): Map<String, Int> {
+    // 0 = Off, 1 = Auto (pkg), 2 = Generate (pkg!), 3 = Leaf Hack (pkg?)
+    val map = LinkedHashMap<String, Int>()
+    for (raw in lines) {
+        val line = raw.trim()
+        if (line.isEmpty() || line.startsWith("#")) continue
+        when {
+            line.endsWith("!") -> map[line.dropLast(1)] = 2
+            line.endsWith("?") -> map[line.dropLast(1)] = 3
+            line.endsWith("-") -> map.remove(line.dropLast(1))
+            else -> map[line] = 1
+        }
+    }
+    return map
+}
+
+private fun serializeTargetMap(map: Map<String, Int>): List<String> {
+    val out = ArrayList<String>(map.size)
+    for ((pkg, mode) in map) {
+        when (mode) {
+            1 -> out.add(pkg)
+            2 -> out.add("$pkg!")
+            3 -> out.add("$pkg?")
+        }
+    }
+    return out
+}
+
+private fun loadInstalledApps(context: Context): List<InstalledAppInfo> {
+    val pm = context.packageManager
+    return pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
+        .map { info ->
+            InstalledAppInfo(
+                packageName = info.packageName,
+                label = runCatching { pm.getApplicationLabel(info).toString() }.getOrDefault(info.packageName),
+                icon = runCatching { pm.getApplicationIcon(info) }.getOrNull(),
+                isSystem = (info.flags and ApplicationInfo.FLAG_SYSTEM) != 0,
+            )
+        }
+        .sortedBy { it.label.lowercase(Locale.getDefault()) }
+}
+
 @Composable
-private fun SpoofingScreen() {
+private fun SpoofingHubScreen() {
     val context = LocalContext.current
     val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
+    var selectedTab by remember { mutableIntStateOf(0) }
+    var installedApps by remember { mutableStateOf<List<InstalledAppInfo>>(emptyList()) }
+    var appsLoading by remember { mutableStateOf(true) }
 
-    var pifConfig by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG)) }
-    var pifPhotos by remember {
-        mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_PIF_PHOTOS).let { it.isEmpty() || it == "1" || it.equals("true", true) })
+    LaunchedEffect(Unit) {
+        installedApps = withContext(Dispatchers.IO) { loadInstalledApps(context) }
+        appsLoading = false
     }
-    var keyboxXml by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX)) }
-    var trickyTarget by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_TARGET)) }
-    var trickyPatch by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_PATCH)) }
-    var gamePropsJson by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_GAMEPROPS_CONFIG)) }
+
+    val tabTitles = listOf("PIF", "TrickyStore", "GameProps")
+
+    Column(modifier = Modifier.fillMaxSize()) {
+        SingleChoiceSegmentedButtonRow(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+        ) {
+            tabTitles.forEachIndexed { idx, label ->
+                SegmentedButton(
+                    selected = selectedTab == idx,
+                    onClick = { selectedTab = idx },
+                    shape = SegmentedButtonDefaults.itemShape(index = idx, count = tabTitles.size),
+                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                )
+            }
+        }
+
+        when (selectedTab) {
+            0 -> PifTab(context = context, isEs = isEs)
+            1 -> TrickyStoreTab(
+                context = context,
+                isEs = isEs,
+                installedApps = installedApps,
+                appsLoading = appsLoading,
+            )
+            else -> GamePropsTab(
+                context = context,
+                isEs = isEs,
+                installedApps = installedApps,
+                appsLoading = appsLoading,
+            )
+        }
+    }
+}
+
+@Composable
+private fun PifTab(context: Context, isEs: Boolean) {
+    val scope = rememberCoroutineScope()
+    val repo = remember { PifRepository() }
+
+    var pifRaw by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG)) }
+    val pifObj = remember(pifRaw) { parsePifJsonSafe(pifRaw) }
+    var pifPhotos by remember {
+        mutableStateOf(
+            getSecStr(context, Settings.Secure.SPOOF_PIF_PHOTOS).let {
+                it.isEmpty() || it == "1" || it.equals("true", true)
+            }
+        )
+    }
+
+    var fetchingChannel by remember { mutableStateOf<String?>(null) }
+    var fetchedSource by remember { mutableStateOf<String?>(null) }
+    var fetchedDeviceList by remember { mutableStateOf<PifRepository.DeviceList?>(null) }
+    var buildingDevice by remember { mutableStateOf(false) }
+
+    fun savePifJson(obj: JSONObject) {
+        val serialized = obj.toString(2)
+        pifRaw = serialized
+        putSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG, serialized)
+    }
+
+    fun updatePifBool(key: String, value: Boolean) {
+        val next = parsePifJsonSafe(pifRaw)
+        next.put(key, value)
+        savePifJson(next)
+    }
+
+    fun startFetch(source: String) {
+        fetchingChannel = source
+        scope.launch {
+            val list = withContext(Dispatchers.IO) {
+                runCatching { repo.fetchDevices(source) }.getOrNull()
+            }
+            fetchingChannel = null
+            if (list == null || list.isEmpty) {
+                Toast.makeText(
+                    context,
+                    if (isEs) "No se pudieron obtener perfiles de Google" else "Could not fetch Pixel profiles from Google",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            } else {
+                fetchedSource = source
+                fetchedDeviceList = list
+            }
+        }
+    }
 
     val pifPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri != null) {
             val content = readUriText(context, uri)
-            if (!content.isNullOrBlank()) {
-                pifConfig = content
-                putSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG, content)
-                Toast.makeText(context, if (isEs) "PIF JSON cargado" else "PIF JSON loaded", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    val keyboxPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val content = readUriText(context, uri)
-            if (!content.isNullOrBlank()) {
-                keyboxXml = content
-                putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX, content)
-                Toast.makeText(context, if (isEs) "Keybox XML cargado" else "Keybox XML loaded", Toast.LENGTH_SHORT).show()
-            }
-        }
-    }
-
-    val gamePropsPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) {
-            val content = readUriText(context, uri)
-            if (!content.isNullOrBlank()) {
-                gamePropsJson = content
-                putSecStr(context, Settings.Secure.SPOOF_GAMEPROPS_CONFIG, content)
-                Toast.makeText(context, if (isEs) "GameProps cargado" else "GameProps loaded", Toast.LENGTH_SHORT).show()
+            val parsed = if (content != null) parsePifJsonSafe(content) else JSONObject()
+            if (parsed.length() > 0 && (parsed.has("FINGERPRINT") || parsed.has("MODEL"))) {
+                savePifJson(parsed)
+                Toast.makeText(
+                    context,
+                    if (isEs) "PIF validado y cargado" else "PIF validated and loaded",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            } else {
+                Toast.makeText(
+                    context,
+                    if (isEs) "Archivo pif.json inválido" else "Invalid pif.json file",
+                    Toast.LENGTH_SHORT,
+                ).show()
             }
         }
     }
 
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = PaddingValues(16.dp),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(14.dp),
     ) {
-        // Play Integrity (PIF) & Google Photos
+        // Active PIF profile & Online Fetch
         item {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -163,51 +362,167 @@ private fun SpoofingScreen() {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "Play Integrity (PIF)",
+                                text = "Play Integrity Fix (PIF)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
+                            val model = pifObj.optString("MODEL", "")
+                            val patch = pifObj.optString("SECURITY_PATCH", "")
                             Text(
-                                text = if (pifConfig.isNotBlank())
-                                    (if (isEs) "Configurado (${pifConfig.length} bytes)" else "Configured (${pifConfig.length} bytes)")
-                                else
-                                    (if (isEs) "Sin pif.json cargado" else "No pif.json loaded"),
+                                text = if (model.isNotBlank()) {
+                                    "$model${if (patch.isNotBlank()) " · $patch" else ""}"
+                                } else {
+                                    if (isEs) "Sin perfil cargado" else "No profile loaded"
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(onClick = { pifPicker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
-                            Icon(Icons.Rounded.UploadFile, null)
+
+                    val fp = pifObj.optString("FINGERPRINT", "")
+                    if (fp.isNotBlank()) {
+                        Text(
+                            text = fp,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+
+                    Text(
+                        text = if (isEs) "Descargar perfil oficial de Google:" else "Fetch official Google Pixel profile:",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                        FilledTonalButton(
+                            onClick = { startFetch(PifRepository.SOURCE_CANARY) },
+                            enabled = fetchingChannel == null && !buildingDevice,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (fetchingChannel == PifRepository.SOURCE_CANARY) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(18.dp))
+                            }
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isEs) "Cargar pif.json" else "Load pif.json")
+                            Text("Canary")
                         }
-                        if (pifConfig.isNotBlank()) {
+                        FilledTonalButton(
+                            onClick = { startFetch(PifRepository.SOURCE_RETAIL) },
+                            enabled = fetchingChannel == null && !buildingDevice,
+                            modifier = Modifier.weight(1f),
+                        ) {
+                            if (fetchingChannel == PifRepository.SOURCE_RETAIL) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text("Beta / QPR")
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { pifPicker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+                            Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Importar pif.json" else "Import pif.json")
+                        }
+                        if (pifRaw.isNotBlank()) {
                             OutlinedButton(onClick = {
-                                pifConfig = ""
+                                pifRaw = ""
                                 putSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG, "")
                                 Toast.makeText(context, if (isEs) "PIF limpiado" else "PIF cleared", Toast.LENGTH_SHORT).show()
                             }) {
-                                Icon(Icons.Rounded.Delete, null)
+                                Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(if (isEs) "Limpiar" else "Clear")
                             }
                         }
                     }
-                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+                }
+            }
+        }
+
+        // Granular PIF Toggles
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = if (isEs) "Opciones avanzadas de PIF" else "Granular PIF controls",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de campos Build" else "Spoof Build fields",
+                        summary = if (isEs) "Aplica modelo, huella y parche al proceso DroidGuard"
+                        else "Apply model, fingerprint, and patch to DroidGuard",
+                        checked = jsonBool(pifObj, "spoofBuild", true),
+                        onCheckedChange = { updatePifBool("spoofBuild", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de propiedades (VSR-12)" else "Spoof SystemProperties (VSR-12)",
+                        summary = if (isEs) "Virtualiza propiedades nativas y fija ro.board.first_api_level=32"
+                        else "Virtualize native props and pin ro.board.first_api_level=32",
+                        checked = jsonBool(pifObj, "spoofProps", true),
+                        onCheckedChange = { updatePifBool("spoofProps", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de Play Store (vending)" else "Spoof Play Store (vending)",
+                        summary = if (isEs) "Emula la huella en Google Play Store"
+                        else "Apply spoofed fingerprint to Google Play Store",
+                        checked = jsonBool(pifObj, "spoofVendingBuild", true),
+                        onCheckedChange = { updatePifBool("spoofVendingBuild", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Play Store SDK ≤ 32" else "Play Store SDK ≤ 32",
+                        summary = if (isEs) "Fuerza SDK 32 en Play Store para compatibilidad sin Keybox"
+                        else "Report SDK 32 to Play Store for keyless Device integrity",
+                        checked = jsonBool(pifObj, "spoofVendingSdk", false),
+                        onCheckedChange = { updatePifBool("spoofVendingSdk", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de proveedor KeyStore" else "Spoof KeyStore provider",
+                        summary = if (isEs) "Desactívalo si usas TrickyStore + keybox.xml para Strong"
+                        else "Disable when using TrickyStore + keybox.xml for Strong",
+                        checked = jsonBool(pifObj, "spoofProvider", false),
+                        onCheckedChange = { updatePifBool("spoofProvider", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Spoof de firma ROM a GMS" else "Spoof ROM signature to GMS",
+                        summary = if (isEs) "Oculta firmas de compilación propia frente a Play Services"
+                        else "Mask custom platform signing keys from Google Play Services",
+                        checked = jsonBool(pifObj, "spoofSignature", false),
+                        onCheckedChange = { updatePifBool("spoofSignature", it) },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
                     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                         Icon(Icons.Rounded.PhotoLibrary, null, tint = MaterialTheme.colorScheme.primary)
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = if (isEs) "Spoof de Google Fotos" else "Google Photos spoof",
-                                style = MaterialTheme.typography.bodyLarge,
+                                text = if (isEs) "Spoof de Google Fotos (Pixel XL)" else "Google Photos spoof (Pixel XL)",
+                                style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.Medium,
                             )
                             Text(
-                                text = if (isEs) "Emula Pixel XL en Google Fotos para copia en calidad original"
-                                else "Identify as Pixel XL to Google Photos for original-quality backup",
+                                text = if (isEs) "Identifica el dispositivo como Pixel XL en Google Fotos"
+                                else "Identify as Pixel XL to Google Photos",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -224,8 +539,194 @@ private fun SpoofingScreen() {
                 }
             }
         }
+    }
 
-        // TrickyStore (Keybox + Targets + Security Patch)
+    // Device Picker Dialog for fetched Google profiles
+    val list = fetchedDeviceList
+    val src = fetchedSource
+    if (list != null && src != null) {
+        AlertDialog(
+            onDismissRequest = { if (!buildingDevice) fetchedDeviceList = null },
+            title = {
+                Text(
+                    if (isEs) "Elegir dispositivo Pixel (${if (src == PifRepository.SOURCE_CANARY) "Canary" else "Beta"})"
+                    else "Choose Pixel profile (${if (src == PifRepository.SOURCE_CANARY) "Canary" else "Beta"})"
+                )
+            },
+            text = {
+                if (buildingDevice) {
+                    Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                        CircularProgressIndicator()
+                    }
+                } else {
+                    LazyColumn(modifier = Modifier.heightIn(max = 360.dp)) {
+                        items(list.devices, key = { it.device }) { dev ->
+                            Row(
+                                verticalAlignment = Alignment.CenterVertically,
+                                modifier = Modifier
+                                    .fillMaxWidth()
+                                    .clickable {
+                                        buildingDevice = true
+                                        scope.launch {
+                                            val res = withContext(Dispatchers.IO) {
+                                                repo.buildProfile(src, dev, list.apiKey)
+                                            }
+                                            buildingDevice = false
+                                            fetchedDeviceList = null
+                                            when (res) {
+                                                is PifRepository.PifResult.Success -> {
+                                                    // Preserve existing granular toggles
+                                                    val merged = res.pifData
+                                                    for (k in listOf("spoofBuild", "spoofProps", "spoofProvider", "spoofSignature", "spoofVendingBuild", "spoofVendingSdk")) {
+                                                        if (pifObj.has(k)) merged.put(k, jsonBool(pifObj, k, true))
+                                                    }
+                                                    savePifJson(merged)
+                                                    Toast.makeText(
+                                                        context,
+                                                        if (isEs) "Perfil ${res.model} aplicado" else "${res.model} profile applied",
+                                                        Toast.LENGTH_SHORT,
+                                                    ).show()
+                                                }
+                                                is PifRepository.PifResult.Error -> {
+                                                    Toast.makeText(context, res.message, Toast.LENGTH_LONG).show()
+                                                }
+                                            }
+                                        }
+                                    }
+                                    .padding(vertical = 10.dp, horizontal = 4.dp),
+                            ) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(dev.model, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.Medium)
+                                    Text(
+                                        text = "${dev.device} · ${dev.product}",
+                                        style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    )
+                                }
+                            }
+                            HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { if (!buildingDevice) fetchedDeviceList = null }) {
+                    Text(if (isEs) "Cerrar" else "Close")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun TrickyStoreTab(
+    context: Context,
+    isEs: Boolean,
+    installedApps: List<InstalledAppInfo>,
+    appsLoading: Boolean,
+) {
+    val scope = rememberCoroutineScope()
+    val keyboxManager = remember { KeyboxManager(context) }
+    val revocationChecker = remember { KeyboxRevocationChecker(context) }
+
+    var keyboxInfo by remember { mutableStateOf(keyboxManager.keyboxInfo) }
+    var revocationResult by remember { mutableStateOf(revocationChecker.lastResult) }
+    var checkingCrl by remember { mutableStateOf(false) }
+
+    var patchText by remember { mutableStateOf(keyboxManager.patchConfig) }
+    var targetMap by remember { mutableStateOf(parseTargetMap(keyboxManager.readTargetLines())) }
+    var searchQuery by remember { mutableStateOf("") }
+    var showSystem by remember { mutableStateOf(false) }
+
+    val dateFmt = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
+
+    fun runCrlCheck() {
+        val bytes = keyboxManager.keyboxBytes ?: return
+        checkingCrl = true
+        scope.launch {
+            val res = withContext(Dispatchers.IO) { revocationChecker.check(bytes) }
+            revocationResult = res
+            checkingCrl = false
+        }
+    }
+
+    val keyboxPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val res = withContext(Dispatchers.IO) {
+                    runCatching {
+                        val bytes = keyboxManager.readKeybox(uri)
+                        keyboxManager.saveKeybox(bytes)
+                        bytes
+                    }
+                }
+                res.fold(
+                    onSuccess = {
+                        keyboxInfo = keyboxManager.keyboxInfo
+                        revocationChecker.clear()
+                        revocationResult = revocationChecker.lastResult
+                        Toast.makeText(
+                            context,
+                            if (isEs) "Keybox validado y guardado" else "Keybox validated and saved",
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                        runCrlCheck()
+                    },
+                    onFailure = { err ->
+                        Toast.makeText(
+                            context,
+                            err.message ?: (if (isEs) "Keybox inválido" else "Invalid keybox"),
+                            Toast.LENGTH_LONG,
+                        ).show()
+                    },
+                )
+            }
+        }
+    }
+
+    val targetFilePicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            runCatching {
+                keyboxManager.importTargetFile(uri)
+                targetMap = parseTargetMap(keyboxManager.readTargetLines())
+                Toast.makeText(
+                    context,
+                    if (isEs) "target.txt importado (${targetMap.size} apps)" else "Imported target.txt (${targetMap.size} apps)",
+                    Toast.LENGTH_SHORT,
+                ).show()
+            }.onFailure { err ->
+                Toast.makeText(context, err.message ?: "Error", Toast.LENGTH_LONG).show()
+            }
+        }
+    }
+
+    fun setAppTargetMode(pkg: String, mode: Int) {
+        val next = LinkedHashMap(targetMap)
+        if (mode == 0) next.remove(pkg) else next[pkg] = mode
+        targetMap = next
+        keyboxManager.saveTargetLines(serializeTargetMap(next))
+    }
+
+    val filteredApps = remember(installedApps, searchQuery, showSystem, targetMap) {
+        val q = searchQuery.trim()
+        installedApps
+            .filter { app ->
+                val isTargeted = targetMap.containsKey(app.packageName)
+                val visibleByType = showSystem || !app.isSystem || isTargeted
+                val matchesQuery = q.isEmpty() ||
+                    app.label.contains(q, ignoreCase = true) ||
+                    app.packageName.contains(q, ignoreCase = true)
+                visibleByType && matchesQuery
+            }
+            .sortedWith(compareByDescending<InstalledAppInfo> { targetMap.containsKey(it.packageName) }.thenBy { it.label.lowercase(Locale.getDefault()) })
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
+        // Keybox & Google CRL Revocation Inspector
         item {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -238,67 +739,309 @@ private fun SpoofingScreen() {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "TrickyStore (KeyMint v4+)",
+                                text = "Keybox XML (KeyMint v4+)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = if (keyboxXml.isNotBlank())
-                                    (if (isEs) "keybox.xml cargado (${keyboxXml.length} bytes)" else "keybox.xml loaded (${keyboxXml.length} bytes)")
-                                else
-                                    (if (isEs) "Sin keybox.xml cargado" else "No keybox.xml loaded"),
+                                text = if (keyboxInfo.valid) {
+                                    val algos = keyboxInfo.algorithms.joinToString("/")
+                                    val exp = keyboxInfo.notAfter?.let { dateFmt.format(it) } ?: "-"
+                                    if (isEs) "Válido · $algos · ${keyboxInfo.certificateCount} certs · Caduca: $exp"
+                                    else "Valid · $algos · ${keyboxInfo.certificateCount} certs · Expires: $exp"
+                                } else {
+                                    keyboxInfo.error ?: (if (isEs) "Sin keybox.xml cargado" else "No keybox.xml loaded")
+                                },
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(onClick = { keyboxPicker.launch(arrayOf("text/xml", "application/xml", "*/*")) }) {
-                            Icon(Icons.Rounded.UploadFile, null)
-                            Spacer(Modifier.width(6.dp))
-                            Text(if (isEs) "Cargar keybox.xml" else "Load keybox.xml")
+
+                    // CRL Status Badge
+                    if (keyboxInfo.valid) {
+                        val st = revocationResult.status
+                        val (badgeColor, badgeIcon, badgeText) = when (st) {
+                            KeyboxRevocationChecker.Status.VALID -> Triple(
+                                Color(0xFF2E7D32),
+                                Icons.Rounded.CheckCircle,
+                                if (isEs) "Google CRL: Válido (no revocado)" else "Google CRL: Valid (unrevoked)",
+                            )
+                            KeyboxRevocationChecker.Status.REVOKED,
+                            KeyboxRevocationChecker.Status.SUSPENDED -> Triple(
+                                MaterialTheme.colorScheme.error,
+                                Icons.Rounded.Error,
+                                if (isEs) "Google CRL: REVOCADO (${revocationResult.reason ?: st.name})"
+                                else "Google CRL: REVOKED (${revocationResult.reason ?: st.name})",
+                            )
+                            KeyboxRevocationChecker.Status.EXPIRED -> Triple(
+                                MaterialTheme.colorScheme.error,
+                                Icons.Rounded.Error,
+                                if (isEs) "Certificado CADUCADO" else "Certificate EXPIRED",
+                            )
+                            KeyboxRevocationChecker.Status.EXPIRING_SOON -> Triple(
+                                Color(0xFFEF6C00),
+                                Icons.Rounded.Warning,
+                                if (isEs) "Caduca pronto (${revocationResult.reason ?: ""})"
+                                else "Expiring soon (${revocationResult.reason ?: ""})",
+                            )
+                            KeyboxRevocationChecker.Status.UNTRUSTED_ROOT -> Triple(
+                                Color(0xFFEF6C00),
+                                Icons.Rounded.Warning,
+                                if (isEs) "Raíz no oficial de Google" else "Non-Google attestation root",
+                            )
+                            else -> Triple(
+                                MaterialTheme.colorScheme.onSurfaceVariant,
+                                Icons.Rounded.VerifiedUser,
+                                if (isEs) "Sin comprobar contra Google CRL" else "Not checked against Google CRL",
+                            )
                         }
-                        if (keyboxXml.isNotBlank()) {
-                            OutlinedButton(onClick = {
-                                keyboxXml = ""
-                                putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX, "")
-                                Toast.makeText(context, if (isEs) "Keybox limpiado" else "Keybox cleared", Toast.LENGTH_SHORT).show()
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clip(RoundedCornerShape(12.dp))
+                                .background(badgeColor.copy(alpha = 0.12f))
+                                .padding(horizontal = 12.dp, vertical = 8.dp),
+                        ) {
+                            Icon(badgeIcon, null, tint = badgeColor, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(8.dp))
+                            Text(
+                                text = badgeText,
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = badgeColor,
+                                modifier = Modifier.weight(1f),
+                            )
+                        }
+                    }
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        FilledTonalButton(onClick = { keyboxPicker.launch(arrayOf("text/xml", "application/xml", "*/*")) }) {
+                            Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Importar XML" else "Import XML")
+                        }
+                        if (keyboxInfo.valid) {
+                            OutlinedButton(onClick = { runCrlCheck() }, enabled = !checkingCrl) {
+                                if (checkingCrl) {
+                                    CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                                } else {
+                                    Icon(Icons.Rounded.VerifiedUser, null, modifier = Modifier.size(18.dp))
+                                }
+                                Spacer(Modifier.width(6.dp))
+                                Text(if (isEs) "Comprobar CRL" else "Check CRL")
+                            }
+                            IconButton(onClick = {
+                                keyboxManager.deleteKeybox()
+                                revocationChecker.clear()
+                                keyboxInfo = keyboxManager.keyboxInfo
+                                revocationResult = revocationChecker.lastResult
+                                Toast.makeText(context, if (isEs) "Keybox eliminado" else "Keybox removed", Toast.LENGTH_SHORT).show()
                             }) {
                                 Icon(Icons.Rounded.Delete, null)
-                                Spacer(Modifier.width(4.dp))
-                                Text(if (isEs) "Limpiar" else "Clear")
                             }
                         }
                     }
-                    OutlinedTextField(
-                        value = trickyPatch,
-                        onValueChange = { trickyPatch = it },
-                        label = { Text(if (isEs) "Nivel de parche (ej. 2026-12-01)" else "Security patch override (e.g. 2026-12-01)") },
-                        singleLine = true,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    OutlinedTextField(
-                        value = trickyTarget,
-                        onValueChange = { trickyTarget = it },
-                        label = { Text(if (isEs) "Paquetes objetivo (uno por línea)" else "Target packages (one per line)") },
-                        minLines = 3,
-                        maxLines = 6,
-                        shape = RoundedCornerShape(14.dp),
-                        modifier = Modifier.fillMaxWidth(),
-                    )
-                    FilledTonalButton(onClick = {
-                        putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_PATCH, trickyPatch.trim())
-                        putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_TARGET, trickyTarget.trim())
-                        Toast.makeText(context, if (isEs) "Configuración TrickyStore guardada" else "TrickyStore config saved", Toast.LENGTH_SHORT).show()
-                    }) {
-                        Text(if (isEs) "Guardar objetivos y parche" else "Save targets & patch")
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        OutlinedTextField(
+                            value = patchText,
+                            onValueChange = { patchText = it },
+                            label = { Text(if (isEs) "Parche de seguridad (ej. 2026-12-01)" else "Security patch (e.g. 2026-12-01)") },
+                            singleLine = true,
+                            shape = RoundedCornerShape(14.dp),
+                            modifier = Modifier.weight(1f),
+                        )
+                        FilledTonalButton(onClick = {
+                            keyboxManager.savePatchConfig(patchText.trim())
+                            Toast.makeText(context, if (isEs) "Parche guardado" else "Patch saved", Toast.LENGTH_SHORT).show()
+                        }) {
+                            Text(if (isEs) "Guardar" else "Save")
+                        }
                     }
                 }
             }
         }
 
-        // GameProps
+        // Per-App Target Selector Header
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                text = if (isEs) "Apps objetivo (${targetMap.size})" else "Target apps (${targetMap.size})",
+                                style = MaterialTheme.typography.titleSmall,
+                                fontWeight = FontWeight.Bold,
+                            )
+                            Text(
+                                text = if (isEs) "Auto · Gen (!) generación · Leaf (?) re-firmado de hoja"
+                                else "Auto · Gen (!) generate · Leaf (?) leaf hack",
+                                style = MaterialTheme.typography.labelSmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { showSystem = !showSystem }) {
+                            Text(
+                                if (showSystem) (if (isEs) "Ocultar sistema" else "Hide system")
+                                else (if (isEs) "Ver sistema" else "Show system")
+                            )
+                        }
+                    }
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = {
+                            keyboxManager.restoreDefaultTargets()
+                            targetMap = parseTargetMap(keyboxManager.readTargetLines())
+                            Toast.makeText(
+                                context,
+                                if (isEs) "Lista GMS/recomendada restaurada" else "Default GMS target list restored",
+                                Toast.LENGTH_SHORT,
+                            ).show()
+                        }) {
+                            Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Restaurar GMS" else "Restore GMS")
+                        }
+                        OutlinedButton(onClick = { targetFilePicker.launch(arrayOf("text/plain", "*/*")) }) {
+                            Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(16.dp))
+                            Spacer(Modifier.width(6.dp))
+                            Text("target.txt")
+                        }
+                    }
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        placeholder = { Text(if (isEs) "Buscar app o paquete…" else "Search app or package…") },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Clear, null) }
+                            }
+                        },
+                    )
+                }
+            }
+        }
+
+        if (appsLoading) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        } else {
+            val modeLabels = listOf("Off", "Auto", "Gen !", "Leaf ?")
+            items(filteredApps, key = { it.packageName }) { app ->
+                val curMode = targetMap[app.packageName] ?: 0
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    modifier = Modifier.fillMaxWidth(),
+                ) {
+                    Column(modifier = Modifier.padding(12.dp)) {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            val bmp = remember(app.packageName) {
+                                runCatching { app.icon?.toBitmap(80, 80)?.asImageBitmap() }.getOrNull()
+                            }
+                            if (bmp != null) {
+                                Image(bmp, null, modifier = Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)))
+                            } else {
+                                Box(Modifier.size(34.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+                            }
+                            Spacer(Modifier.width(10.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(app.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                Text(app.packageName, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            }
+                        }
+                        Spacer(Modifier.height(8.dp))
+                        SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                            modeLabels.forEachIndexed { idx, label ->
+                                SegmentedButton(
+                                    selected = curMode == idx,
+                                    onClick = { setAppTargetMode(app.packageName, idx) },
+                                    shape = SegmentedButtonDefaults.itemShape(index = idx, count = modeLabels.size),
+                                    label = { Text(label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GamePropsTab(
+    context: Context,
+    isEs: Boolean,
+    installedApps: List<InstalledAppInfo>,
+    appsLoading: Boolean,
+) {
+    var config by remember {
+        mutableStateOf(GamePropsPresets.parse(getSecStr(context, Settings.Secure.SPOOF_GAMEPROPS_CONFIG)))
+    }
+    var searchQuery by remember { mutableStateOf("") }
+    var editingApp by remember { mutableStateOf<InstalledAppInfo?>(null) }
+
+    fun saveConfig(next: GamePropsConfig) {
+        config = next
+        putSecStr(context, Settings.Secure.SPOOF_GAMEPROPS_CONFIG, GamePropsPresets.serialize(next))
+    }
+
+    val gamePropsPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            val content = readUriText(context, uri)
+            if (!content.isNullOrBlank()) {
+                val parsed = GamePropsPresets.parse(content)
+                if (parsed.games.isNotEmpty()) {
+                    saveConfig(parsed)
+                    Toast.makeText(
+                        context,
+                        if (isEs) "GameProps cargado (${parsed.games.size} juegos)" else "GameProps loaded (${parsed.games.size} games)",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                } else {
+                    Toast.makeText(
+                        context,
+                        if (isEs) "JSON de GameProps inválido" else "Invalid GameProps JSON",
+                        Toast.LENGTH_SHORT,
+                    ).show()
+                }
+            }
+        }
+    }
+
+    val filteredApps = remember(installedApps, searchQuery, config.games) {
+        val q = searchQuery.trim()
+        installedApps
+            .filter { app ->
+                val isConfigured = config.games.containsKey(app.packageName)
+                (!app.isSystem || isConfigured) &&
+                    (q.isEmpty() || app.label.contains(q, ignoreCase = true) || app.packageName.contains(q, ignoreCase = true))
+            }
+            .sortedWith(compareByDescending<InstalledAppInfo> { config.games.containsKey(it.packageName) }.thenBy { it.label.lowercase(Locale.getDefault()) })
+    }
+
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
+        verticalArrangement = Arrangement.spacedBy(12.dp),
+    ) {
         item {
             Card(
                 shape = RoundedCornerShape(22.dp),
@@ -311,40 +1054,203 @@ private fun SpoofingScreen() {
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "GameProps",
+                                text = "GameProps (High FPS)",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = if (gamePropsJson.isNotBlank())
-                                    (if (isEs) "Configuración activa (${gamePropsJson.length} bytes)" else "Active config (${gamePropsJson.length} bytes)")
-                                else
-                                    (if (isEs) "Desbloquea FPS altos emulando perfiles de dispositivo por juego" else "Unlock higher FPS by spoofing device profiles per game"),
+                                text = if (isEs) "${config.games.size} juego(s) configurados" else "${config.games.size} game(s) configured",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        CustomSwitch(
+                            checked = config.enabled,
+                            onCheckedChange = { saveConfig(config.copy(enabled = it)) },
+                        )
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        FilledTonalButton(onClick = { gamePropsPicker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
-                            Icon(Icons.Rounded.UploadFile, null)
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        OutlinedButton(onClick = { gamePropsPicker.launch(arrayOf("application/json", "text/plain", "*/*")) }) {
+                            Icon(Icons.Rounded.UploadFile, null, modifier = Modifier.size(18.dp))
                             Spacer(Modifier.width(6.dp))
-                            Text(if (isEs) "Cargar gameprops.json" else "Load gameprops.json")
+                            Text(if (isEs) "Importar JSON" else "Import JSON")
                         }
-                        if (gamePropsJson.isNotBlank()) {
+                        if (config.games.isNotEmpty()) {
                             OutlinedButton(onClick = {
-                                gamePropsJson = ""
-                                putSecStr(context, Settings.Secure.SPOOF_GAMEPROPS_CONFIG, "")
+                                saveConfig(GamePropsConfig(enabled = false, games = emptyMap()))
                                 Toast.makeText(context, if (isEs) "GameProps limpiado" else "GameProps cleared", Toast.LENGTH_SHORT).show()
                             }) {
-                                Icon(Icons.Rounded.Delete, null)
+                                Icon(Icons.Rounded.Delete, null, modifier = Modifier.size(18.dp))
                                 Spacer(Modifier.width(4.dp))
                                 Text(if (isEs) "Limpiar" else "Clear")
                             }
                         }
                     }
+
+                    OutlinedTextField(
+                        value = searchQuery,
+                        onValueChange = { searchQuery = it },
+                        modifier = Modifier.fillMaxWidth(),
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        placeholder = { Text(if (isEs) "Buscar juego o app…" else "Search game or app…") },
+                        leadingIcon = { Icon(Icons.Default.Search, null) },
+                        trailingIcon = {
+                            if (searchQuery.isNotEmpty()) {
+                                IconButton(onClick = { searchQuery = "" }) { Icon(Icons.Default.Clear, null) }
+                            }
+                        },
+                    )
                 }
             }
         }
+
+        if (appsLoading) {
+            item {
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) {
+                    CircularProgressIndicator()
+                }
+            }
+        } else {
+            items(filteredApps, key = { it.packageName }) { app ->
+                val entry = config.games[app.packageName]
+                val presetName = entry?.let { e ->
+                    GamePropsPresets.PRESETS.firstOrNull { it.id == e.presetId }?.name
+                        ?: e.props["MODEL"]
+                        ?: (if (isEs) "Personalizado" else "Custom")
+                } ?: (if (isEs) "Desactivado" else "Off")
+
+                Card(
+                    shape = RoundedCornerShape(18.dp),
+                    colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(RoundedCornerShape(18.dp))
+                        .clickable { editingApp = app },
+                ) {
+                    Row(
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.padding(12.dp),
+                    ) {
+                        val bmp = remember(app.packageName) {
+                            runCatching { app.icon?.toBitmap(80, 80)?.asImageBitmap() }.getOrNull()
+                        }
+                        if (bmp != null) {
+                            Image(bmp, null, modifier = Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)))
+                        } else {
+                            Box(Modifier.size(36.dp).clip(RoundedCornerShape(10.dp)).background(MaterialTheme.colorScheme.surfaceVariant))
+                        }
+                        Spacer(Modifier.width(12.dp))
+                        Column(Modifier.weight(1f)) {
+                            Text(app.label, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                text = presetName,
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (entry != null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                            )
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // Preset Picker Dialog for selected game
+    val targetApp = editingApp
+    if (targetApp != null) {
+        val currentEntry = config.games[targetApp.packageName]
+        AlertDialog(
+            onDismissRequest = { editingApp = null },
+            title = { Text(targetApp.label, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 380.dp)) {
+                    item {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val nextMap = LinkedHashMap(config.games)
+                                    nextMap.remove(targetApp.packageName)
+                                    saveConfig(config.copy(games = nextMap))
+                                    editingApp = null
+                                }
+                                .padding(vertical = 10.dp),
+                        ) {
+                            Text(
+                                text = if (isEs) "Desactivado (sin spoof)" else "Off (no spoofing)",
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (currentEntry == null) FontWeight.Bold else FontWeight.Normal,
+                                color = if (currentEntry == null) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    }
+                    items(GamePropsPresets.PRESETS, key = { it.id }) { preset ->
+                        val isSelected = currentEntry?.presetId == preset.id
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .clickable {
+                                    val nextMap = LinkedHashMap(config.games)
+                                    nextMap[targetApp.packageName] = GameSpoofEntry(
+                                        presetId = preset.id,
+                                        props = preset.props,
+                                        hideAccessibility = currentEntry?.hideAccessibility ?: false,
+                                        isolation = currentEntry?.isolation ?: false,
+                                    )
+                                    saveConfig(config.copy(enabled = true, games = nextMap))
+                                    editingApp = null
+                                }
+                                .padding(vertical = 10.dp),
+                        ) {
+                            Text(
+                                text = preset.name,
+                                style = MaterialTheme.typography.bodyLarge,
+                                fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Medium,
+                                color = if (isSelected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface,
+                            )
+                            Text(
+                                text = preset.subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = { editingApp = null }) {
+                    Text(if (isEs) "Cerrar" else "Close")
+                }
+            },
+        )
+    }
+}
+
+@Composable
+private fun SpoofToggleRow(
+    title: String,
+    summary: String,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable { onCheckedChange(!checked) }
+            .padding(vertical = 2.dp),
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(text = title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            Text(text = summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        }
+        Spacer(Modifier.width(8.dp))
+        CustomSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

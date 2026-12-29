@@ -28,6 +28,11 @@
     <string name="custom_secure_paste_title">Clipboard access (Secure Paste)</string>
     <string name="custom_spoofing_title">Play Integrity, TrickyStore &amp; GameProps</string>
     <string name="custom_tracker_shield_title">Tracker Shield (App privacy)</string>
+    <string name="keybox_error_not_xml">File is not a valid XML keybox</string>
+    <string name="keybox_error_invalid">Keybox XML is invalid or incomplete</string>
+    <string name="keybox_error_expired">Keybox certificate has expired</string>
+    <string name="target_error_invalid">Invalid target list: %1$s</string>
+    <string name="target_error_empty">Target list is empty</string>
     <string name="nirvana_mode_title">Nirvana Mode</string>
     <string name="nirvana_mode_summary">Create quiet time by pausing distracting apps</string>
     <string name="nirvana_mode_hero_title">Find your focus</string>
