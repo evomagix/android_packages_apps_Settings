@@ -30,10 +30,11 @@ import androidx.compose.foundation.lazy.LazyListScope
 
 private val PRIVACY_KEYWORDS_0 = arrayOf(
     "privacy", "privacidad", "obscura",
-                "applock", "bloqueo", "firewall", "seguridad", "security"
+                "applock", "bloqueo", "firewall", "seguridad", "security",
+                "tracker", "rastreador", "appwatch", "spoof", "pif", "trickystore", "keybox", "gameprops", "voltage"
 )
 private val PRIVACY_KEYWORDS_1 = arrayOf(
-    "privacy", "privacidad", "sensor", "usb", "clipboard", "portapapeles", "power", "bloqueo", "secure", "captura"
+    "privacy", "privacidad", "sensor", "usb", "clipboard", "portapapeles", "power", "bloqueo", "secure", "captura", "paste", "pegado"
 )
 
 internal fun LazyListScope.privacyEnhancementsSection(
@@ -105,6 +106,26 @@ private fun PrivacyEnhancementsSectionContent(
                         onLaunchSubSetting("com.android.settings.custom.firewall.NetworkFirewallSettings", R.string.custom_firewall_row_title)
                     }
                 )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_tracker_shield_title),
+                    summary = if (isEs) "Detecta y bloquea rastreadores DNS/SDK y audita cambios en apps (AppWatch)"
+                    else "Detect and block DNS/SDK trackers and monitor app changes (AppWatch)",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.tracker.PrivacyHomeSettings", R.string.custom_tracker_shield_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Security,
+                    title = stringResource(R.string.custom_spoofing_title),
+                    summary = if (isEs) "Gestiona pif.json, keybox.xml (KeyMint v4+), Google Fotos y GameProps"
+                    else "Manage pif.json, keybox.xml (KeyMint v4+), Google Photos, and GameProps",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.spoof.SpoofingSettings", R.string.custom_spoofing_title)
+                    }
+                )
             }
         }
         if (showCard1) {
@@ -163,6 +184,16 @@ private fun PrivacyEnhancementsSectionContent(
                 icon = Icons.Rounded.Tune,
                 tone = SectionTone.PRIMARY
             ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.custom_secure_paste_title),
+                    summary = if (isEs) "Controla qué apps pueden leer el portapapeles sin pulsar Pegar"
+                    else "Control which apps can read clipboard content without an explicit Paste",
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.privacy.ClipboardAccessSettings", R.string.custom_secure_paste_title)
+                    }
+                )
+                SectionDivider()
                 SwitchRow(
                     icon = Icons.Rounded.Tune,
                     title = stringResource(R.string.custom_show_clipboard_overlay_title),

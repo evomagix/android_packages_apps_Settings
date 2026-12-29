@@ -54,7 +54,8 @@ private val SYSTEM_KEYWORDS_0 = arrayOf(
                 "crt", "scale", "apagado", "screen", "themed", "iconos", "anim", "velocidad",
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
                 "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento",
-                "backup", "copia", "json", "export", "import", "restaurar", "restore", "blueos"
+                "backup", "copia", "json", "export", "import", "restaurar", "restore", "blueos",
+                "nirvana", "focus", "concentracion", "appdatabackup", "swift", "voltage"
 )
 
 internal fun LazyListScope.systemEnhancementsSection(
@@ -298,6 +299,15 @@ private fun SystemEnhancementsSectionContent(
                         onLaunchSubSetting("com.android.settings.custom.audio.AppVolumeSettings", R.string.custom_appvol_title)
                     }
                 )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Shield,
+                    title = stringResource(R.string.nirvana_mode_title),
+                    summary = stringResource(R.string.nirvana_mode_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.nirvana.NirvanaModeSettings", R.string.nirvana_mode_title)
+                    }
+                )
             }
 
             SectionCard(
@@ -474,10 +484,36 @@ private fun SystemEnhancementsSectionContent(
             }
 
             SectionCard(
-                title = if (isEs) "Copia de seguridad (JSON)" else "Settings backup (JSON)",
+                title = if (isEs) "Copia de seguridad (Apps y JSON)" else "Backup & restore (Apps & JSON)",
                 icon = Icons.Rounded.Refresh,
                 tone = SectionTone.PRIMARY
             ) {
+                NavigationRow(
+                    icon = Icons.Rounded.Refresh,
+                    title = if (isEs) "Copia de apps y datos (AppDataBackup)" else "App & Data Backup (Swift Backup)",
+                    summary = if (isEs) "Respalda y restaura apps, datos privados, llamadas, SMS y Wi-Fi sin root"
+                    else "Back up and restore apps, private data, call logs, SMS & Wi-Fi without root",
+                    onClick = {
+                        runCatching {
+                            val launch = context.packageManager.getLaunchIntentForPackage("com.android.appdatabackup")
+                                ?: Intent(Intent.ACTION_MAIN).apply {
+                                    component = ComponentName(
+                                        "com.android.appdatabackup",
+                                        "com.android.appdatabackup.AppDataBackupActivity"
+                                    )
+                                }
+                            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+                            context.startActivity(launch)
+                        }.onFailure {
+                            Toast.makeText(
+                                context,
+                                if (isEs) "AppDataBackup no disponible" else "AppDataBackup unavailable",
+                                Toast.LENGTH_SHORT
+                            ).show()
+                        }
+                    }
+                )
+                SectionDivider()
                 NavigationRow(
                     icon = Icons.Rounded.Refresh,
                     title = if (isEs) "Exportar ajustes de CustomOS" else "Export CustomOS settings",

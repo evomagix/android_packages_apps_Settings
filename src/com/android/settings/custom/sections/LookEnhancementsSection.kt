@@ -168,6 +168,7 @@ private fun LookEnhancementsSectionContent(
     var volStepsAlarm by remember { mutableIntStateOf(getSystemInt(context, Settings.System.MAX_ALARM_VOLUME, getSystemInt(context, Settings.System.DEFAULT_MAX_ALARM_VOLUME, 7)).coerceIn(5, 30)) }
     var showVolSteps by remember { mutableStateOf(false) }
     var axionVolume by remember { mutableStateOf(getSecureBool(context, "custom_axion_volume", true)) }
+    var thinVolumeBar by remember { mutableStateOf(getSecureBool(context, "volume_panel_thin_bar", false)) }
     var volumeTop by remember { mutableStateOf(getSystemBool(context, "custom_volume_panel_top", false)) }
     var volumeStyle by remember { mutableStateOf(getSystemString(context, "custom_volume_styles", "5")) }
     var glassDockEnabled by remember { mutableStateOf(getSystemBool(context, "launcher_glass_dock_enabled", true)) }
@@ -215,6 +216,18 @@ private fun LookEnhancementsSectionContent(
                     exit = shrinkVertically() + fadeOut()
                 ) {
                     Column {
+                        SectionDivider()
+                        SwitchRow(
+                            icon = Icons.Rounded.VolumeUp,
+                            title = if (isEs) "Barra de volumen delgada" else "Thin volume bar",
+                            summary = if (isEs) "Muestra una barra vertical minimalista que se expande al tocar o deslizar"
+                            else "Show a sleek thin volume bar that expands on tap or drag",
+                            checked = thinVolumeBar,
+                            onCheckedChange = {
+                                thinVolumeBar = it
+                                putSecureBool(context, "volume_panel_thin_bar", it)
+                            }
+                        )
                         SectionDivider()
                         NavigationRow(
                             icon = Icons.Rounded.ColorLens,

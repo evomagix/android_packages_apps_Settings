@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     SPDX-FileCopyrightText: 2026 VoltageOS
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="menu_show_overlay">Mostrar overlays</string>
+    <string name="menu_hide_overlay">Ocultar overlays</string>
+    <string name="show_system_apps">Mostrar apps del sistema</string>
+
+    <!-- Nirvana Mode -->
+    <string name="custom_secure_paste_title">Acceso al portapapeles (Secure Paste)</string>
+    <string name="custom_spoofing_title">Play Integrity, TrickyStore y GameProps</string>
+    <string name="custom_tracker_shield_title">Escudo de rastreadores</string>
+    <string name="nirvana_mode_title">Modo Nirvana</string>
+    <string name="nirvana_mode_summary">Pausa apps que distraen y establece límites diarios</string>
+    <string name="nirvana_mode_hero_title">Encuentra tu concentración</string>
+    <string name="nirvana_mode_description">Cuando necesites concentrarte, puedes pausar apps distractoras y ocultar sus notificaciones.</string>
+    <string name="nirvana_mode_set_schedule">Programar horario</string>
+    <string name="nirvana_mode_turn_on_now">Activar ahora</string>
+    <string name="nirvana_mode_turn_off_now">Desactivar ahora</string>
+    <string name="nirvana_mode_select_apps">Elegir apps distractoras</string>
+    <string name="nirvana_mode_dialog_title">Modo Nirvana activo</string>
+    <string name="nirvana_mode_dialog_message">Esta app está pausada mientras el Modo Nirvana esté activo.</string>
+    <string name="nirvana_mode_schedule_title">Horario</string>
+    <string name="nirvana_mode_schedule_summary">Pausa automáticamente apps distractoras en el horario configurado.</string>
+    <string name="nirvana_mode_apps_header">Apps distractoras</string>
+    <string name="nirvana_mode_schedule_start">Hora de inicio</string>
+    <string name="nirvana_mode_schedule_end">Hora de fin</string>
+    <string name="nirvana_status_active">Activo ahora</string>
+    <string name="nirvana_status_active_until">Activo hasta las %1$s</string>
+    <string name="nirvana_status_scheduled">Programado: %1$s - %2$s</string>
+    <string name="nirvana_status_active_manual_scheduled">Activo ahora\nProgramado: %1$s - %2$s</string>
+    <string name="nirvana_force_unsuspend_all">Forzar reactivación de todas las apps</string>
+    <string name="nirvana_force_unsuspend_dialog_title">¿Forzar reactivación de todas las apps suspendidas?</string>
+    <string name="nirvana_force_unsuspend_dialog_message">Intentará reactivar cualquier app suspendida en todos los perfiles si alguna quedó bloqueada por conflicto con Bienestar Digital.</string>
+    <string name="nirvana_force_unsuspend_done">Hecho — se intentó reactivar %1$d app(s)</string>
+    <string name="nirvana_stats_title">Estadísticas diarias</string>
+    <string name="nirvana_stats_total_time">Tiempo de pantalla</string>
+    <string name="nirvana_stats_unlocks">Desbloqueos</string>
+    <string name="nirvana_stats_notifications">Interrupciones</string>
+    <string name="nirvana_stats_app_breakdown">Detalle de uso</string>
+    <string name="nirvana_time_fmt_hm">%1$dh %2$dm</string>
+    <string name="nirvana_time_fmt_m">%1$dm</string>
+    <string name="nirvana_time_fmt_less_min">&lt; 1m</string>
+    <string name="nirvana_time_limit_menu_title">Temporizadores de apps</string>
+    <string name="nirvana_time_limit_picker_title">Límite diario para %1$s</string>
+    <string name="nirvana_time_limit_remove">Quitar límite</string>
+    <string name="nirvana_time_limit_hours_label">h</string>
+    <string name="nirvana_time_limit_minutes_label">m</string>
+    <string name="nirvana_time_limit_row_hm">%1$dh %2$dm/día</string>
+    <string name="nirvana_time_limit_row_m">%1$dm/día</string>
+    <string name="nirvana_time_limit_used_of_total">%1$s / %2$s</string>
+    <string name="nirvana_time_limit_dialog_title">Límite diario alcanzado</string>
+    <string name="nirvana_time_limit_dialog_message">Has alcanzado tu límite diario para %1$s. Estará disponible mañana.</string>
+</resources>
