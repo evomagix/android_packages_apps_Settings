@@ -21,7 +21,7 @@ import org.json.JSONObject
  * to/from a human-readable JSON file via SAF (CreateDocument / OpenDocument).
  */
 object CustomSettingsBackup {
-    private val SECURE_PREFIXES = listOf("custom_", "ax_", "blueos_", "lockscreen_", "doze_", "spoof_")
+    private val SECURE_PREFIXES = listOf("custom_", "ax_", "blueos_", "lockscreen_", "doze_", "spoof_", "sleep_mode_")
     private val SYSTEM_PREFIXES = listOf("custom_", "status_bar_", "qs_", "screen_off_", "volbtn_", "double_tap_")
     private val GLOBAL_KEYS = listOf(
         "blueos_charging_stopped_sound",
@@ -30,6 +30,8 @@ object CustomSettingsBackup {
         Settings.Global.CHARGING_STARTED_SOUND,
         Settings.Global.WIRELESS_CHARGING_STARTED_SOUND,
         Settings.Global.LOW_BATTERY_SOUND,
+        Settings.Global.SENSOR_BLOCK,
+        Settings.Global.SENSOR_BLOCKED_APP,
     )
 
     fun exportToUri(context: Context, uri: Uri): Int {

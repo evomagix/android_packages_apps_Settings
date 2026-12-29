@@ -95,4 +95,6 @@
     <string name="custom_force_themed_icons_summary">Generate monochrome Material You icons for unsupported apps</string>
     <string name="custom_sb_small_network_type_title">Compact mobile network type icon</string>
     <string name="custom_sb_small_network_type_summary">Show 4G/5G/LTE as a compact badge over the signal bars</string>
+    <string name="custom_sleep_mode_title">Scheduled Sleep Mode</string>
+    <string name="custom_sleep_mode_summary">Automatically toggle DND, grayscale, battery saver, and radios on schedule</string>
 </resources>

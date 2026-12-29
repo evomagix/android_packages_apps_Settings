@@ -52,7 +52,9 @@ public class PifRepository {
 
     public static final String SOURCE_CANARY = "canary";
     public static final String SOURCE_RETAIL = "retail";
+    public static final String SOURCE_QPR = "qpr";
     public static final String SOURCE_VOLTAGE = "voltage";
+    private static final int MAX_QPR = 4;
 
     private static final Map<String, String> DEVICE_MODEL_MAP = new LinkedHashMap<>();
     static {
@@ -145,6 +147,9 @@ public class PifRepository {
         if (SOURCE_CANARY.equals(source)) {
             return fetchCanaryDevices();
         }
+        if (SOURCE_QPR.equals(source)) {
+            return fetchQprDevices();
+        }
         if (SOURCE_RETAIL.equals(source)) {
             return fetchRetailDevices();
         }
@@ -155,10 +160,64 @@ public class PifRepository {
         if (SOURCE_CANARY.equals(source)) {
             return buildCanaryPif(device, apiKey == null ? "" : apiKey);
         }
-        if (SOURCE_RETAIL.equals(source)) {
+        if (SOURCE_RETAIL.equals(source) || SOURCE_QPR.equals(source)) {
             return buildRetailPif(device);
         }
         return new PifResult.Error("Unknown profile source");
+    }
+
+    private DeviceList fetchQprDevices() {
+        for (int version : candidateVersions()) {
+            Set<Integer> candidates = new LinkedHashSet<>();
+            try {
+                String html = fetchUrl(GOOGLE_URL + "/about/versions/" + version);
+                Matcher m = Pattern.compile(
+                        "href=\"/about/versions/" + version + "/qpr(\\d+)/download")
+                        .matcher(html);
+                while (m.find()) {
+                    candidates.add(Integer.parseInt(m.group(1)));
+                }
+            } catch (Exception ignored) {
+            }
+            for (int q = MAX_QPR; q >= 1; q--) {
+                candidates.add(q);
+            }
+            List<Integer> sortedQpr = new ArrayList<>(candidates);
+            sortedQpr.sort(Collections.reverseOrder());
+            for (int qpr : sortedQpr) {
+                DeviceList list = fetchOtaPageDevices(version + "/qpr" + qpr);
+                if (list != null && !list.isEmpty()) {
+                    return list;
+                }
+            }
+        }
+        return new DeviceList(Collections.emptyList(), null);
+    }
+
+    private DeviceList fetchOtaPageDevices(String path) {
+        try {
+            String html = fetchUrl(GOOGLE_URL + "/about/versions/" + path + "/download-ota");
+            List<PifDevice> devices = new ArrayList<>();
+            Set<String> seen = new LinkedHashSet<>();
+            Matcher matcher = Pattern.compile(
+                    "href=\"(https://dl\\.google\\.com/[^\"]*ota/([^/\"]+_beta)[^\"]*?)\"")
+                    .matcher(html);
+            while (matcher.find()) {
+                String otaUrl = matcher.group(1);
+                String product = matcher.group(2);
+                String device = product.replace("_beta", "");
+                if (!seen.add(device)) {
+                    continue;
+                }
+                devices.add(new PifDevice(product, device, modelFor(device), otaUrl));
+            }
+            if (!devices.isEmpty()) {
+                return new DeviceList(devices, null);
+            }
+        } catch (Exception e) {
+            Log.d(TAG, "OTA page for " + path + " failed", e);
+        }
+        return null;
     }
 
     private DeviceList fetchRetailDevices() {

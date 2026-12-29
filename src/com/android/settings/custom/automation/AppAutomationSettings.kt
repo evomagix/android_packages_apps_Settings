@@ -15,6 +15,7 @@ import android.view.View
 import android.view.ViewGroup
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -28,11 +29,13 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.SensorsOff
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -63,7 +66,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.drawable.toBitmap
 import com.android.settings.R
 import com.android.settings.SettingsPreferenceFragment
+import com.android.settings.custom.CustomSwitch
 import com.android.settingslib.spa.framework.theme.SettingsTheme
+import java.util.Locale
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -73,11 +78,13 @@ private data class AutoAppItem(
     val packageName: String,
     val label: String,
     val icon: Drawable?,
-    val hz: Int,        // 0=Auto, 60=60Hz, 120=120Hz
-    val rotation: Int,  // 0=Sistema, 1=Girar, 2=Vertical
-    val grayscale: Boolean
+    val hz: Int,           // 0=Auto, 60=60Hz, 120=120Hz
+    val rotation: Int,     // 0=Sistema, 1=Girar, 2=Vertical
+    val grayscale: Boolean,
+    val blockSensors: Boolean,
 ) {
-    val hasRule: Boolean get() = hz != 0 || rotation != 0 || grayscale
+    val hasAutomationRule: Boolean get() = hz != 0 || rotation != 0 || grayscale
+    val hasRule: Boolean get() = hasAutomationRule || blockSensors
 }
 
 class AppAutomationSettings : SettingsPreferenceFragment() {
@@ -100,10 +107,14 @@ class AppAutomationSettings : SettingsPreferenceFragment() {
 @Composable
 private fun AppAutomationScreen() {
     val context = LocalContext.current
+    val isEs = remember { Locale.getDefault().language.equals("es", ignoreCase = true) }
     var apps by remember { mutableStateOf<List<AutoAppItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
     var searchQuery by remember { mutableStateOf("") }
     var onlyConfigured by remember { mutableStateOf(false) }
+    var sensorBlockGlobal by remember {
+        mutableStateOf(Settings.Global.getInt(context.contentResolver, Settings.Global.SENSOR_BLOCK, 0) == 1)
+    }
 
     LaunchedEffect(Unit) {
         apps = withContext(Dispatchers.IO) { loadAutoApps(context) }
@@ -113,12 +124,22 @@ private fun AppAutomationScreen() {
     fun updateApp(pkg: String, transform: (AutoAppItem) -> AutoAppItem) {
         val updated = apps.map { if (it.packageName == pkg) transform(it) else it }
         apps = updated
-        val serialized = updated.filter { it.hasRule }.joinToString("|") {
+        val serialized = updated.filter { it.hasAutomationRule }.joinToString("|") {
             "${it.packageName}:${it.hz},${it.rotation},${if (it.grayscale) 1 else 0}"
         }
         Settings.Secure.putStringForUser(
             context.contentResolver, KEY_APP_AUTOMATION, serialized, UserHandle.USER_CURRENT
         )
+        val blockedSensors = updated.filter { it.blockSensors }.map { it.packageName }.sorted()
+        Settings.Global.putString(
+            context.contentResolver,
+            Settings.Global.SENSOR_BLOCKED_APP,
+            blockedSensors.joinToString("|"),
+        )
+        if (blockedSensors.isNotEmpty() && !sensorBlockGlobal) {
+            sensorBlockGlobal = true
+            Settings.Global.putInt(context.contentResolver, Settings.Global.SENSOR_BLOCK, 1)
+        }
     }
 
     val filtered = remember(apps, searchQuery, onlyConfigured) {
@@ -131,20 +152,61 @@ private fun AppAutomationScreen() {
 
     Column(
         modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp, vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         Card(
             modifier = Modifier.fillMaxWidth(),
             shape = RoundedCornerShape(20.dp),
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceBright)
         ) {
-            Row(modifier = Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(modifier = Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.AutoAwesome, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(26.dp))
                 Spacer(Modifier.width(12.dp))
                 Column {
                     Text(stringResource(R.string.custom_app_auto_title), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-                    Text(stringResource(R.string.custom_app_auto_summary), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        if (isEs) "Hz, rotación, modo lectura y bloqueo de sensores de movimiento por app"
+                        else "Hz, rotation, reading mode, and motion sensor blocking per app",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
                 }
+            }
+        }
+
+        Card(
+            modifier = Modifier.fillMaxWidth(),
+            shape = RoundedCornerShape(18.dp),
+            colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow)
+        ) {
+            Row(modifier = Modifier.padding(horizontal = 14.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.SensorsOff, null, tint = MaterialTheme.colorScheme.primary, modifier = Modifier.size(22.dp))
+                Spacer(Modifier.width(10.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        if (isEs) "SensorBlock (bloquear sensores de movimiento)" else "SensorBlock (block motion sensors)",
+                        style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Text(
+                        if (isEs) "Impide que las apps marcadas lean acelerómetro, giroscopio y podómetro"
+                        else "Stop marked apps from reading accelerometer, gyroscope, and step counter",
+                        style = MaterialTheme.typography.labelSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                CustomSwitch(
+                    checked = sensorBlockGlobal,
+                    onCheckedChange = {
+                        sensorBlockGlobal = it
+                        Settings.Global.putInt(
+                            context.contentResolver,
+                            Settings.Global.SENSOR_BLOCK,
+                            if (it) 1 else 0,
+                        )
+                    }
+                )
             }
         }
 
@@ -195,7 +257,10 @@ private fun AppAutomationScreen() {
                                 Spacer(Modifier.width(10.dp))
                                 Text(item.label, style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             }
-                            Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            Row(
+                                horizontalArrangement = Arrangement.spacedBy(6.dp),
+                                modifier = Modifier.horizontalScroll(rememberScrollState()),
+                            ) {
                                 FilterChip(
                                     selected = item.hz != 0,
                                     onClick = {
@@ -219,6 +284,18 @@ private fun AppAutomationScreen() {
                                     },
                                     label = { Text(if (item.grayscale) stringResource(R.string.custom_gray_on) else stringResource(R.string.custom_gray_read)) }
                                 )
+                                FilterChip(
+                                    selected = item.blockSensors,
+                                    onClick = {
+                                        updateApp(item.packageName) { it.copy(blockSensors = !it.blockSensors) }
+                                    },
+                                    label = {
+                                        Text(
+                                            if (item.blockSensors) (if (isEs) "Sensores OFF" else "Sensors OFF")
+                                            else (if (isEs) "Sensores" else "Sensors")
+                                        )
+                                    }
+                                )
                             }
                         }
                     }
@@ -240,6 +317,10 @@ private fun loadAutoApps(context: Context): List<AutoAppItem> {
         } else null
     }.toMap()
 
+    val blockedSensors = Settings.Global.getString(
+        context.contentResolver, Settings.Global.SENSOR_BLOCKED_APP
+    ).orEmpty().split("|").map { it.trim() }.filter { it.isNotEmpty() }.toSet()
+
     return pm.getInstalledApplications(PackageManager.ApplicationInfoFlags.of(0))
         .filter { (it.flags and ApplicationInfo.FLAG_SYSTEM) == 0 || pm.getLaunchIntentForPackage(it.packageName) != null }
         .map { info ->
@@ -250,7 +331,8 @@ private fun loadAutoApps(context: Context): List<AutoAppItem> {
                 icon = runCatching { info.loadIcon(pm) }.getOrNull(),
                 hz = r?.first ?: 0,
                 rotation = r?.second ?: 0,
-                grayscale = r?.third ?: false
+                grayscale = r?.third ?: false,
+                blockSensors = info.packageName in blockedSensors,
             )
         }
         .sortedWith(compareByDescending<AutoAppItem> { it.hasRule }.thenBy { it.label.lowercase() })

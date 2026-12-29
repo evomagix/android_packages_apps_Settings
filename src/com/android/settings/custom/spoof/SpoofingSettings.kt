@@ -128,7 +128,7 @@ class SpoofingSettings : SettingsPreferenceFragment() {
     override fun getMetricsCategory(): Int = SettingsEnums.PAGE_UNKNOWN
 }
 
-private data class InstalledAppInfo(
+internal data class InstalledAppInfo(
     val packageName: String,
     val label: String,
     val icon: Drawable?,
@@ -257,8 +257,8 @@ private fun SpoofingHubScreen() {
         appsLoading = false
     }
 
-    val tabTitles = if (isEs) listOf("PIF", "Keybox", "Juegos", "Ocultar")
-    else listOf("PIF", "Keybox", "Games", "Stealth")
+    val tabTitles = if (isEs) listOf("PIF", "Keybox", "Apps", "Ocultar")
+    else listOf("PIF", "Keybox", "Apps", "Stealth")
 
     Column(modifier = Modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(
@@ -319,6 +319,12 @@ private fun PifTab(context: Context, isEs: Boolean) {
     var fetchedSource by remember { mutableStateOf<String?>(null) }
     var fetchedDeviceList by remember { mutableStateOf<PifRepository.DeviceList?>(null) }
     var buildingDevice by remember { mutableStateOf(false) }
+
+    var autoRefreshEnabled by remember { mutableStateOf(PifAutoRefresh.isEnabled(context)) }
+    var autoRefreshInterval by remember { mutableIntStateOf(PifAutoRefresh.intervalHours(context)) }
+    var autoSyncPatch by remember { mutableStateOf(PifAutoRefresh.isAutoSyncPatchEnabled(context)) }
+    var autoSource by remember { mutableStateOf(PifAutoRefresh.readSource(context)) }
+    var refreshingNow by remember { mutableStateOf(false) }
 
     fun savePifJson(obj: JSONObject) {
         val serialized = obj.toString(2)
@@ -427,32 +433,48 @@ private fun PifTab(context: Context, isEs: Boolean) {
                         color = MaterialTheme.colorScheme.primary,
                     )
 
-                    Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.fillMaxWidth()) {
                         FilledTonalButton(
                             onClick = { startFetch(PifRepository.SOURCE_CANARY) },
                             enabled = fetchingChannel == null && !buildingDevice,
                             modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                         ) {
                             if (fetchingChannel == PifRepository.SOURCE_CANARY) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(16.dp))
                             }
-                            Spacer(Modifier.width(6.dp))
-                            Text("Canary")
+                            Spacer(Modifier.width(4.dp))
+                            Text("Canary", maxLines = 1)
                         }
                         FilledTonalButton(
                             onClick = { startFetch(PifRepository.SOURCE_RETAIL) },
                             enabled = fetchingChannel == null && !buildingDevice,
                             modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
                         ) {
                             if (fetchingChannel == PifRepository.SOURCE_RETAIL) {
                                 CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
                             } else {
-                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(18.dp))
+                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(16.dp))
                             }
-                            Spacer(Modifier.width(6.dp))
-                            Text("Beta / QPR")
+                            Spacer(Modifier.width(4.dp))
+                            Text("Beta", maxLines = 1)
+                        }
+                        FilledTonalButton(
+                            onClick = { startFetch(PifRepository.SOURCE_QPR) },
+                            enabled = fetchingChannel == null && !buildingDevice,
+                            modifier = Modifier.weight(1f),
+                            contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp),
+                        ) {
+                            if (fetchingChannel == PifRepository.SOURCE_QPR) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(16.dp))
+                            }
+                            Spacer(Modifier.width(4.dp))
+                            Text("QPR", maxLines = 1)
                         }
                     }
 
@@ -475,6 +497,91 @@ private fun PifTab(context: Context, isEs: Boolean) {
                             }) {
                                 Icon(Icons.Rounded.Delete, null)
                             }
+                        }
+                    }
+                }
+            }
+        }
+
+        // Periodic Auto-Refresh Card (crDroid 17.0 style)
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text(
+                        text = if (isEs) "Auto-renovación de PIF y parche" else "PIF & patch auto-refresh",
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    SpoofToggleRow(
+                        title = if (isEs) "Actualizar PIF automáticamente" else "Auto-refresh PIF profile",
+                        summary = autoSource?.let { src ->
+                            if (isEs) "Siguiendo ${src.model} (${src.channel.uppercase(Locale.US)})"
+                            else "Tracking ${src.model} (${src.channel.uppercase(Locale.US)})"
+                        } ?: (if (isEs) "Descarga un perfil Canary/Beta/QPR arriba para activar el seguimiento"
+                        else "Fetch a Canary/Beta/QPR profile above to start auto-tracking"),
+                        checked = autoRefreshEnabled,
+                        onCheckedChange = {
+                            autoRefreshEnabled = it
+                            PifAutoRefresh.setEnabled(context, it)
+                        },
+                    )
+                    SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                        PifAutoRefresh.INTERVAL_OPTIONS.forEachIndexed { idx, hrs ->
+                            SegmentedButton(
+                                selected = autoRefreshInterval == hrs,
+                                onClick = {
+                                    autoRefreshInterval = hrs
+                                    PifAutoRefresh.setIntervalHours(context, hrs)
+                                },
+                                shape = SegmentedButtonDefaults.itemShape(index = idx, count = PifAutoRefresh.INTERVAL_OPTIONS.size),
+                                label = { Text("${hrs}h") },
+                            )
+                        }
+                    }
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Auto-sincronizar parche con TrickyStore" else "Auto-sync security patch to TrickyStore",
+                        summary = if (isEs) "Aplica el SECURITY_PATCH del pif.json descargado en TrickyStore"
+                        else "Apply fetched PIF SECURITY_PATCH to TrickyStore automatically",
+                        checked = autoSyncPatch,
+                        onCheckedChange = {
+                            autoSyncPatch = it
+                            PifAutoRefresh.setAutoSyncPatchEnabled(context, it)
+                        },
+                    )
+                    if (autoSource != null) {
+                        OutlinedButton(
+                            enabled = !refreshingNow,
+                            onClick = {
+                                refreshingNow = true
+                                scope.launch {
+                                    val updated = withContext(Dispatchers.IO) {
+                                        PifAutoRefresh.runRefresh(context, force = true)
+                                    }
+                                    refreshingNow = false
+                                    pifRaw = getSecStr(context, Settings.Secure.SPOOF_PIF_CONFIG)
+                                    Toast.makeText(
+                                        context,
+                                        if (updated) (if (isEs) "PIF actualizado a una nueva build" else "PIF updated to newer build")
+                                        else (if (isEs) "Ya tienes la build más reciente" else "Already on latest build"),
+                                        Toast.LENGTH_SHORT,
+                                    ).show()
+                                }
+                            },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            if (refreshingNow) {
+                                CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                            } else {
+                                Icon(Icons.Rounded.Refresh, null, modifier = Modifier.size(18.dp))
+                            }
+                            Spacer(Modifier.width(6.dp))
+                            Text(if (isEs) "Comprobar actualización ahora" else "Check for PIF update now")
                         }
                     }
                 }
@@ -580,9 +687,14 @@ private fun PifTab(context: Context, isEs: Boolean) {
         AlertDialog(
             onDismissRequest = { if (!buildingDevice) fetchedDeviceList = null },
             title = {
+                val chLabel = when (src) {
+                    PifRepository.SOURCE_CANARY -> "Canary"
+                    PifRepository.SOURCE_QPR -> "QPR"
+                    else -> "Beta"
+                }
                 Text(
-                    if (isEs) "Elegir dispositivo Pixel (${if (src == PifRepository.SOURCE_CANARY) "Canary" else "Beta"})"
-                    else "Choose Pixel profile (${if (src == PifRepository.SOURCE_CANARY) "Canary" else "Beta"})"
+                    if (isEs) "Elegir dispositivo Pixel ($chLabel)"
+                    else "Choose Pixel profile ($chLabel)"
                 )
             },
             text = {
@@ -613,6 +725,14 @@ private fun PifTab(context: Context, isEs: Boolean) {
                                                         if (pifObj.has(k)) merged.put(k, jsonBool(pifObj, k, true))
                                                     }
                                                     savePifJson(merged)
+                                                    PifAutoRefresh.setSource(context, src, dev)
+                                                    autoSource = PifAutoRefresh.readSource(context)
+                                                    if (PifAutoRefresh.isAutoSyncPatchEnabled(context)) {
+                                                        val sp = merged.optString("SECURITY_PATCH", "")
+                                                        if (sp.isNotBlank()) {
+                                                            putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_PATCH, sp)
+                                                        }
+                                                    }
                                                     Toast.makeText(
                                                         context,
                                                         if (isEs) "Perfil ${res.model} aplicado" else "${res.model} profile applied",
@@ -669,6 +789,30 @@ private fun TrickyStoreTab(
     var targetMap by remember { mutableStateOf(parseTargetMap(keyboxManager.readTargetLines())) }
     var searchQuery by remember { mutableStateOf("") }
     var showSystem by remember { mutableStateOf(false) }
+
+    var trickyMaster by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_ENABLED, 1, UserHandle.USER_CURRENT
+            ) != 0
+        )
+    }
+    var autoTargetNewApps by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_AUTO_TARGET, 0, UserHandle.USER_CURRENT
+            ) == 1
+        )
+    }
+    var keyboxUrl by remember { mutableStateOf(getSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_URL)) }
+    var keyboxAutoSync by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_AUTO_SYNC, 0, UserHandle.USER_CURRENT
+            ) == 1
+        )
+    }
+    var syncingUrl by remember { mutableStateOf(false) }
 
     val dateFmt = remember { SimpleDateFormat("yyyy-MM-dd", Locale.US) }
 
@@ -758,6 +902,54 @@ private fun TrickyStoreTab(
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // TrickyStore Master Switch & Auto-Target
+        item {
+            Card(
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column(modifier = Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SpoofToggleRow(
+                        title = if (isEs) "TrickyStore activo (interruptor maestro)" else "TrickyStore enabled (master switch)",
+                        summary = if (isEs) "Pausa TrickyStore temporalmente sin borrar tu keybox ni tus objetivos"
+                        else "Pause TrickyStore without losing your keybox or target list",
+                        checked = trickyMaster,
+                        onCheckedChange = {
+                            trickyMaster = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_ENABLED,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                        },
+                    )
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.2f))
+                    SpoofToggleRow(
+                        title = if (isEs) "Auto-añadir apps nuevas (Auto-Target)" else "Auto-target newly installed apps",
+                        summary = if (isEs) "Añade apps nuevas en modo Auto excluyendo tiendas, VPNs y herramientas root"
+                        else "Automatically add new installs in Auto mode, excluding stores, VPNs & root tools",
+                        checked = autoTargetNewApps,
+                        onCheckedChange = {
+                            autoTargetNewApps = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_AUTO_TARGET,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                        },
+                    )
+                }
+            }
+        }
+
+        // Duck RKP V1 Automatic Provisioning
+        item {
+            DuckRkpCard(
+                context = context,
+                isEs = isEs,
+                onStateChanged = { keyboxInfo = keyboxManager.keyboxInfo },
+            )
+        }
+
         // Keybox & Google CRL Revocation Inspector
         item {
             Card(
@@ -896,6 +1088,72 @@ private fun TrickyStoreTab(
                         }) {
                             Text(if (isEs) "Guardar" else "Save")
                         }
+                    }
+
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f))
+
+                    Text(
+                        text = if (isEs) "Auto-sincronización de Keybox por URL" else "Keybox URL auto-sync",
+                        style = MaterialTheme.typography.labelMedium,
+                        fontWeight = FontWeight.SemiBold,
+                        color = MaterialTheme.colorScheme.primary,
+                    )
+                    OutlinedTextField(
+                        value = keyboxUrl,
+                        onValueChange = {
+                            keyboxUrl = it
+                            putSecStr(context, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_URL, it.trim())
+                        },
+                        label = { Text(if (isEs) "URL propia de keybox.xml (https://…)" else "Custom keybox.xml URL (https://…)") },
+                        singleLine = true,
+                        shape = RoundedCornerShape(14.dp),
+                        modifier = Modifier.fillMaxWidth(),
+                    )
+                    SpoofToggleRow(
+                        title = if (isEs) "Reemplazar automáticamente si se revoca o caduca" else "Auto-replace when revoked or expired",
+                        summary = if (isEs) "Descarga un nuevo keybox desde tu URL durante la revisión CRL diaria"
+                        else "Fetch replacement from your mirror URL during daily CRL checks",
+                        checked = keyboxAutoSync,
+                        onCheckedChange = {
+                            keyboxAutoSync = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_AUTO_SYNC,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                            if (it) KeyboxAlertReceiver.scheduleDailyCheck(context)
+                        },
+                    )
+                    OutlinedButton(
+                        enabled = !syncingUrl && keyboxUrl.trim().startsWith("http"),
+                        onClick = {
+                            syncingUrl = true
+                            scope.launch {
+                                val res = withContext(Dispatchers.IO) {
+                                    KeyboxAlertReceiver.syncKeyboxFromUrl(context, keyboxUrl.trim())
+                                }
+                                syncingUrl = false
+                                res.fold(
+                                    onSuccess = {
+                                        keyboxInfo = keyboxManager.keyboxInfo
+                                        revocationResult = revocationChecker.lastResult
+                                        Toast.makeText(context, if (isEs) "Keybox sincronizado desde URL" else "Keybox synced from URL", Toast.LENGTH_SHORT).show()
+                                        runCrlCheck()
+                                    },
+                                    onFailure = { err ->
+                                        Toast.makeText(context, err.message ?: "Sync error", Toast.LENGTH_LONG).show()
+                                    },
+                                )
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        if (syncingUrl) {
+                            CircularProgressIndicator(modifier = Modifier.size(16.dp), strokeWidth = 2.dp)
+                        } else {
+                            Icon(Icons.Rounded.CloudDownload, null, modifier = Modifier.size(18.dp))
+                        }
+                        Spacer(Modifier.width(6.dp))
+                        Text(if (isEs) "Sincronizar keybox desde URL ahora" else "Sync keybox from URL now")
                     }
                 }
             }
@@ -1075,6 +1333,14 @@ private fun GamePropsTab(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         item {
+            TimedTensorSpoofCard(
+                context = context,
+                isEs = isEs,
+                installedApps = installedApps,
+            )
+        }
+
+        item {
             Card(
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -1086,12 +1352,12 @@ private fun GamePropsTab(
                         Spacer(Modifier.width(10.dp))
                         Column(Modifier.weight(1f)) {
                             Text(
-                                text = "GameProps (High FPS)",
+                                text = if (isEs) "Spoof de dispositivo por app / GameProps" else "Per-app device spoof / GameProps",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = if (isEs) "${config.games.size} juego(s) configurados" else "${config.games.size} game(s) configured",
+                                text = if (isEs) "${config.games.size} app(s) o juego(s) configurados" else "${config.games.size} app(s) or game(s) configured",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
@@ -1298,6 +1564,13 @@ private fun StealthTab(
     var hideA11ySet by remember {
         mutableStateOf(parsePipeSet(getSecStr(context, Settings.Secure.SPOOF_HIDE_A11Y_APPS)))
     }
+    var bankingAutoHide by remember {
+        mutableStateOf(
+            Settings.Secure.getIntForUser(
+                context.contentResolver, Settings.Secure.SPOOF_BANKING_AUTO_HIDE, 0, UserHandle.USER_CURRENT
+            ) == 1
+        )
+    }
     var searchQuery by remember { mutableStateOf("") }
 
     fun toggleDev(pkg: String, enable: Boolean) {
@@ -1401,6 +1674,14 @@ private fun StealthTab(
         }
 
         item {
+            SandboxVisibilityCard(
+                context = context,
+                isEs = isEs,
+                installedApps = installedApps,
+            )
+        }
+
+        item {
             Card(
                 shape = RoundedCornerShape(22.dp),
                 colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainerLow),
@@ -1418,6 +1699,51 @@ private fun StealthTab(
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
+                    SpoofToggleRow(
+                        title = if (isEs) "Auto-proteger bancos nuevos al instalar" else "Auto-protect newly installed banking apps",
+                        summary = if (isEs) "Activa Ocultar Dev/ADB y A11y automáticamente al instalar un banco"
+                        else "Enable Hide Dev/ADB & A11y automatically when installing a banking app",
+                        checked = bankingAutoHide,
+                        onCheckedChange = {
+                            bankingAutoHide = it
+                            Settings.Secure.putIntForUser(
+                                context.contentResolver, Settings.Secure.SPOOF_BANKING_AUTO_HIDE,
+                                if (it) 1 else 0, UserHandle.USER_CURRENT,
+                            )
+                        },
+                    )
+                    FilledTonalButton(
+                        onClick = {
+                            val detected = installedApps
+                                .filter { !it.isSystem && BankingAppDetector.isBankingOrFintech(it.packageName, it.label) }
+                                .map { it.packageName }
+                                .toSet()
+                            if (detected.isEmpty()) {
+                                Toast.makeText(
+                                    context,
+                                    if (isEs) "No se encontraron apps bancarias nuevas" else "No banking apps detected",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            } else {
+                                val nextDev = hideDevSet + detected
+                                val nextA11y = hideA11ySet + detected
+                                hideDevSet = nextDev
+                                hideA11ySet = nextA11y
+                                savePipeSet(context, Settings.Secure.SPOOF_HIDE_DEV_APPS, nextDev)
+                                savePipeSet(context, Settings.Secure.SPOOF_HIDE_A11Y_APPS, nextA11y)
+                                Toast.makeText(
+                                    context,
+                                    if (isEs) "${detected.size} app(s) bancaria(s) protegida(s)" else "Protected ${detected.size} banking app(s)",
+                                    Toast.LENGTH_SHORT,
+                                ).show()
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                    ) {
+                        Icon(Icons.Rounded.Shield, null, modifier = Modifier.size(18.dp))
+                        Spacer(Modifier.width(8.dp))
+                        Text(if (isEs) "Auto-detectar y proteger bancos instalados" else "Auto-detect & protect installed banking apps")
+                    }
                     OutlinedTextField(
                         value = searchQuery,
                         onValueChange = { searchQuery = it },

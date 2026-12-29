@@ -7,6 +7,7 @@
 
 package com.android.settings.custom.spoof
 
+import android.app.ActivityManager
 import android.app.AlarmManager
 import android.app.Notification
 import android.app.NotificationChannel
@@ -18,13 +19,17 @@ import android.content.Intent
 import android.os.SystemClock
 import android.os.UserHandle
 import android.provider.Settings
+import android.util.Base64
+import java.net.HttpURLConnection
+import java.net.URL
+import java.nio.charset.StandardCharsets
 import java.util.Locale
 import java.util.concurrent.Executors
 
 /**
  * Periodically verifies the imported TrickyStore keybox against Google's
- * attestation CRL and notifies the user if it is revoked, suspended, expired,
- * or expiring soon.
+ * attestation CRL, automatically replaces it from a configured custom mirror URL
+ * if revoked/expired (when auto-sync is enabled), and notifies the user.
  */
 class KeyboxAlertReceiver : BroadcastReceiver() {
 
@@ -33,6 +38,7 @@ class KeyboxAlertReceiver : BroadcastReceiver() {
         val appCtx = context.applicationContext
         if (Intent.ACTION_BOOT_COMPLETED == action) {
             scheduleDailyCheck(appCtx)
+            PifAutoRefresh.sync(appCtx)
         }
         val alertsEnabled = Settings.Secure.getIntForUser(
             appCtx.contentResolver,
@@ -40,7 +46,13 @@ class KeyboxAlertReceiver : BroadcastReceiver() {
             1,
             UserHandle.USER_CURRENT,
         ) != 0
-        if (!alertsEnabled) return
+        val autoSyncEnabled = Settings.Secure.getIntForUser(
+            appCtx.contentResolver,
+            Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_AUTO_SYNC,
+            0,
+            UserHandle.USER_CURRENT,
+        ) == 1
+        if (!alertsEnabled && !autoSyncEnabled) return
 
         val pendingResult = goAsync()
         EXECUTOR.execute {
@@ -52,11 +64,27 @@ class KeyboxAlertReceiver : BroadcastReceiver() {
                     return@execute
                 }
                 val result = checker.check(bytes)
-                if (result.status == KeyboxRevocationChecker.Status.REVOKED
+                val needsReplacement = result.status == KeyboxRevocationChecker.Status.REVOKED
                     || result.status == KeyboxRevocationChecker.Status.SUSPENDED
                     || result.status == KeyboxRevocationChecker.Status.EXPIRED
-                    || result.status == KeyboxRevocationChecker.Status.EXPIRING_SOON
-                ) {
+
+                if (needsReplacement && autoSyncEnabled) {
+                    val url = Settings.Secure.getStringForUser(
+                        appCtx.contentResolver,
+                        Settings.Secure.SPOOF_TRICKYSTORE_KEYBOX_URL,
+                        UserHandle.USER_CURRENT,
+                    )?.trim().orEmpty()
+                    if (url.startsWith("https://") || url.startsWith("http://")) {
+                        val syncRes = syncKeyboxFromUrl(appCtx, url)
+                        if (syncRes.isSuccess) {
+                            if (alertsEnabled) postAutoSyncedNotification(appCtx)
+                            return@execute
+                        }
+                    }
+                }
+
+                if (alertsEnabled && (needsReplacement
+                        || result.status == KeyboxRevocationChecker.Status.EXPIRING_SOON)) {
                     postNotification(appCtx, result)
                 }
             } catch (_: Throwable) {
@@ -67,15 +95,26 @@ class KeyboxAlertReceiver : BroadcastReceiver() {
         }
     }
 
+    private fun postAutoSyncedNotification(context: Context) {
+        val nm = context.getSystemService(NotificationManager::class.java) ?: return
+        val isEs = Locale.getDefault().language.equals("es", ignoreCase = true)
+        ensureChannel(nm, isEs)
+        val notif = Notification.Builder(context, CHANNEL_ID)
+            .setSmallIcon(android.R.drawable.stat_notify_sync_noanim)
+            .setContentTitle(if (isEs) "Keybox reemplazado automáticamente" else "Keybox auto-replaced")
+            .setContentText(
+                if (isEs) "Tu keybox anterior fue revocado o caducó y se descargó uno nuevo desde tu URL."
+                else "Your previous keybox was revoked/expired and replaced from your mirror URL."
+            )
+            .setAutoCancel(true)
+            .build()
+        nm.notify(NOTIF_ID, notif)
+    }
+
     private fun postNotification(context: Context, result: KeyboxRevocationChecker.Result) {
         val nm = context.getSystemService(NotificationManager::class.java) ?: return
         val isEs = Locale.getDefault().language.equals("es", ignoreCase = true)
-        val channel = NotificationChannel(
-            CHANNEL_ID,
-            if (isEs) "Alertas de Keybox" else "Keybox alerts",
-            NotificationManager.IMPORTANCE_DEFAULT,
-        )
-        nm.createNotificationChannel(channel)
+        ensureChannel(nm, isEs)
 
         val (title, body) = when (result.status) {
             KeyboxRevocationChecker.Status.REVOKED,
@@ -106,11 +145,57 @@ class KeyboxAlertReceiver : BroadcastReceiver() {
         nm.notify(NOTIF_ID, notif)
     }
 
+    private fun ensureChannel(nm: NotificationManager, isEs: Boolean) {
+        val channel = NotificationChannel(
+            CHANNEL_ID,
+            if (isEs) "Alertas de Keybox" else "Keybox alerts",
+            NotificationManager.IMPORTANCE_DEFAULT,
+        )
+        nm.createNotificationChannel(channel)
+    }
+
     companion object {
         const val ACTION_CHECK_KEYBOX = "com.android.settings.custom.action.CHECK_KEYBOX_STATUS"
         private const val CHANNEL_ID = "custom_keybox_alerts"
         private const val NOTIF_ID = 94821
         private val EXECUTOR = Executors.newSingleThreadExecutor()
+
+        /**
+         * Downloads a keybox XML (plain or Base64-encoded) from [urlString], validates
+         * its structure and saves it via KeyboxManager + resets revocation cache.
+         */
+        fun syncKeyboxFromUrl(context: Context, urlString: String): Result<Unit> = runCatching {
+            val conn = (URL(urlString).openConnection() as HttpURLConnection).apply {
+                connectTimeout = 15_000
+                readTimeout = 15_000
+                setRequestProperty("User-Agent", "CustomOS-KeyboxSync/1.0")
+            }
+            val code = conn.responseCode
+            if (code != HttpURLConnection.HTTP_OK) {
+                throw IllegalStateException("HTTP $code")
+            }
+            val rawBytes = conn.inputStream.use { it.readBytes() }
+            if (rawBytes.isEmpty() || rawBytes.size > 512 * 1024) {
+                throw IllegalArgumentException("Invalid keybox size")
+            }
+            val text = String(rawBytes, StandardCharsets.UTF_8).trim()
+            val xmlBytes = if (text.startsWith("<")) {
+                rawBytes
+            } else {
+                val decoded = Base64.decode(text, Base64.DEFAULT)
+                if (!String(decoded, StandardCharsets.UTF_8).trim().startsWith("<")) {
+                    throw IllegalArgumentException("Response is not valid XML")
+                }
+                decoded
+            }
+            val mgr = KeyboxManager(context)
+            mgr.saveKeybox(xmlBytes)
+            KeyboxRevocationChecker(context).clear()
+            runCatching {
+                val b64 = Base64.encodeToString(xmlBytes, Base64.NO_WRAP)
+                ActivityManager.getService()?.setSpoofTrickyStoreKeyBox(b64)
+            }
+        }
 
         fun scheduleDailyCheck(context: Context) {
             val am = context.getSystemService(AlarmManager::class.java) ?: return

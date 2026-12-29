@@ -55,7 +55,8 @@ private val SYSTEM_KEYWORDS_0 = arrayOf(
                 "llamada", "call", "vibrar", "flash", "reboot", "reinicio", "recovery", "60hz", "bateria",
                 "optimiz", "dexopt", "zram", "cache", "engine", "motor", "mantenimiento",
                 "backup", "copia", "json", "export", "import", "restaurar", "restore", "blueos",
-                "nirvana", "focus", "concentracion", "appdatabackup", "swift", "voltage"
+                "nirvana", "focus", "concentracion", "appdatabackup", "swift", "voltage",
+                "sleep", "sueño", "sueno", "nocturno", "sensorblock", "sensores"
 )
 
 internal fun LazyListScope.systemEnhancementsSection(
@@ -306,6 +307,15 @@ private fun SystemEnhancementsSectionContent(
                     summary = stringResource(R.string.nirvana_mode_summary),
                     onClick = {
                         onLaunchSubSetting("com.android.settings.custom.nirvana.NirvanaModeSettings", R.string.nirvana_mode_title)
+                    }
+                )
+                SectionDivider()
+                NavigationRow(
+                    icon = Icons.Rounded.Bolt,
+                    title = stringResource(R.string.custom_sleep_mode_title),
+                    summary = stringResource(R.string.custom_sleep_mode_summary),
+                    onClick = {
+                        onLaunchSubSetting("com.android.settings.custom.automation.SleepModeSettings", R.string.custom_sleep_mode_title)
                     }
                 )
             }
