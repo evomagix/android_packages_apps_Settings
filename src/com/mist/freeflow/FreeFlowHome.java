@@ -47,7 +47,6 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
 import com.android.settings.core.SubSettingLauncher;
-import com.android.settings.custom.CustomEnhancements;
 import com.android.settings.deviceinfo.aboutphone.TopLevelAboutDevicePreferenceController;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
@@ -1020,10 +1019,11 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
             openAbout();
             return;
         }
-        new SubSettingLauncher(mActivity)
-                .setDestination(CustomEnhancements.class.getName())
-                .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
-                .launch();
+        try {
+            mActivity.startActivity(new Intent("org.custom.settings.CUSTOM_ENHANCEMENTS")
+                    .setPackage("com.customos.settings"));
+        } catch (Exception ignored) {
+        }
     }
 
     private void showCustomInfoSheet() {

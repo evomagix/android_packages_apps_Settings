@@ -32,7 +32,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
 import com.android.settings.core.SubSettingLauncher;
-import com.android.settings.custom.CustomEnhancements;
+import android.content.Intent;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settings.overlay.FeatureFactory;
@@ -108,12 +108,13 @@ public final class CustomOsHome implements LifecycleEventObserver {
 
         View heroCard = mActivity.findViewById(R.id.customos_hero_card);
         if (heroCard != null) {
-            heroCard.setOnClickListener(v ->
-                    new SubSettingLauncher(mActivity)
-                            .setDestination(CustomEnhancements.class.getName())
-                            .setTitleRes(R.string.custom_enhancements_title)
-                            .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
-                            .launch());
+            heroCard.setOnClickListener(v -> {
+                try {
+                    mActivity.startActivity(new Intent("org.custom.settings.CUSTOM_ENHANCEMENTS")
+                            .setPackage("com.customos.settings"));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         View searchBtn = mActivity.findViewById(R.id.customos_home_search_btn);

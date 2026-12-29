@@ -35,7 +35,6 @@ import android.content.pm.UserInfo;
 import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
-import com.android.settings.custom.CustomEnhancements;
 import com.android.settings.core.SubSettingLauncher;
 import android.widget.TextView;
 import android.os.Build;
@@ -235,10 +234,13 @@ public class SettingsHomepageActivity extends FragmentActivity implements
                     .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
                     .launch());
         }
-        heroCard.setOnClickListener(v -> new SubSettingLauncher(this)
-                .setDestination(CustomEnhancements.class.getName())
-                .setSourceMetricsCategory(0)
-                .launch());
+        heroCard.setOnClickListener(v -> {
+            try {
+                startActivity(new Intent("org.custom.settings.CUSTOM_ENHANCEMENTS")
+                        .setPackage("com.customos.settings"));
+            } catch (Exception ignored) {
+            }
+        });
 
         View quickNet = findViewById(R.id.quick_tile_network);
         if (quickNet != null) {

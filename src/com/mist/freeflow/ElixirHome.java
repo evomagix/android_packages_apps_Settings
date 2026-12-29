@@ -28,7 +28,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.android.settings.R;
 import com.android.settings.core.SubSettingLauncher;
-import com.android.settings.custom.CustomEnhancements;
+import android.content.Intent;
 import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settings.overlay.FeatureFactory;
@@ -110,12 +110,13 @@ public final class ElixirHome implements LifecycleEventObserver {
 
         View banner = mActivity.findViewById(R.id.elixir_custom_banner);
         if (banner != null) {
-            banner.setOnClickListener(v ->
-                    new SubSettingLauncher(mActivity)
-                            .setDestination(CustomEnhancements.class.getName())
-                            .setTitleRes(R.string.custom_enhancements_title)
-                            .setSourceMetricsCategory(SettingsEnums.SETTINGS_HOMEPAGE)
-                            .launch());
+            banner.setOnClickListener(v -> {
+                try {
+                    mActivity.startActivity(new Intent("org.custom.settings.CUSTOM_ENHANCEMENTS")
+                            .setPackage("com.customos.settings"));
+                } catch (Exception ignored) {
+                }
+            });
         }
 
         if (mSearchPill != null) {

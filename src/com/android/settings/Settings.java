@@ -824,7 +824,5 @@ public class Settings extends SettingsActivity {
         }
     }
 
-    public static class CustomEnhancementsActivity extends SettingsActivity { /* empty */ }
-    public static class MonetSettingsActivity extends SettingsActivity { /* empty */ }
     public static class DevRunningServicesActivity extends SettingsActivity { /* empty */ }
 }

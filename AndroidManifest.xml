@@ -1683,32 +1683,6 @@
         </activity>
 
         <activity
-            android:name="Settings$CustomEnhancementsActivity"
-            android:label="@string/custom_enhancements_title"
-            android:exported="true"
-            android:icon="@drawable/ic_homepage_custom">
-            <intent-filter>
-                <action android:name="org.custom.settings.CUSTOM_ENHANCEMENTS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
-                android:value="com.android.settings.custom.CustomEnhancements" />
-        </activity>
-
-        <activity
-            android:name="Settings$MonetSettingsActivity"
-            android:label="@string/monet_engine_title"
-            android:exported="true"
-            android:icon="@drawable/ic_homepage_custom">
-            <intent-filter>
-                <action android:name="org.custom.settings.MONET_SETTINGS" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
-            <meta-data android:name="com.android.settings.FRAGMENT_CLASS"
-                android:value="com.android.settings.custom.MonetSettings" />
-        </activity>
-
-        <activity
             android:name="Settings$DisplaySettingsActivity"
             android:label="@string/display_settings"
             android:exported="true"
@@ -6399,43 +6373,6 @@
             <meta-data android:name="com.android.settings.PRIMARY_PROFILE_CONTROLLED"
                 android:value="true" />
         </activity>
-
-        <service
-            android:name="com.android.settings.custom.depth.WallpaperSubjectExtractorService"
-            android:exported="false"
-            android:permission="android.permission.MANAGE_USERS" />
-
-        <!-- Nirvana Mode (VoltageOS) -->
-        <receiver android:name="com.android.settings.custom.nirvana.NirvanaModeReceiver"
-            android:exported="true"
-            android:enabled="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.USER_PRESENT" />
-                <action android:name="com.power.hub.action.UPDATE_NIRVANA_SCHEDULE" />
-            </intent-filter>
-            <intent-filter>
-                <action android:name="android.intent.action.PACKAGES_UNSUSPENDED" />
-                <action android:name="android.intent.action.PACKAGE_ADDED" />
-                <action android:name="android.intent.action.PACKAGE_REPLACED" />
-                <data android:scheme="package" />
-            </intent-filter>
-        </receiver>
-
-        <!-- Keybox CRL Expiry/Revocation Alerts -->
-        <receiver android:name="com.android.settings.custom.spoof.KeyboxAlertReceiver"
-            android:exported="false"
-            android:enabled="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="com.android.settings.custom.action.CHECK_KEYBOX_STATUS" />
-            </intent-filter>
-        </receiver>
-
-        <!-- PIF Periodic Auto-Refresh JobService -->
-        <service android:name="com.android.settings.custom.spoof.PifRefreshJobService"
-            android:permission="android.permission.BIND_JOB_SERVICE"
-            android:exported="false" />
 
         <service
             android:name=".tracker.TrackerDexScanService"

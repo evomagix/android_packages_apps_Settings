@@ -166,7 +166,6 @@ import com.android.settings.notification.LockScreenNotificationsPreferencePageFr
 import com.android.settings.notification.NotificationAccessSettings;
 import com.android.settings.notification.NotificationAssistantPicker;
 import com.android.settings.notification.PoliteNotificationsPreferenceFragment;
-import com.android.settings.custom.privacy.ClipboardAutoClearFragment;
 import com.android.settings.notification.SoundSettings;
 import com.android.settings.sound.VolumeSteps;
 import com.android.settings.notification.SummarizationPreferenceFragment;
@@ -234,21 +233,6 @@ public class SettingsGateway {
      * security exception if the fragment it needs to display is not in this list.
      */
     public static final String[] ENTRY_FRAGMENTS = {
-            "com.android.settings.custom.obscura.ObscuraAppSettings",
-            "com.android.settings.custom.applock.AppLockSettings",
-            "com.android.settings.custom.firewall.NetworkFirewallSettings",
-            "com.android.settings.custom.thermal.ThermalProfilesSettings",
-            "com.android.settings.custom.automation.AppAutomationSettings",
-            "com.android.settings.custom.automation.SleepModeSettings",
-            "com.android.settings.custom.network.NetworkSpeedTestSettings",
-            "com.android.settings.custom.autostart.AutostartSettings",
-            "com.android.settings.custom.gamemode.GameModeSettings",
-            "com.android.settings.custom.audio.AppVolumeSettings",
-            "com.android.settings.custom.MonetSettings",
-            "com.android.settings.custom.privacy.ClipboardAccessSettings",
-            "com.android.settings.custom.nirvana.NirvanaModeSettings",
-            "com.android.settings.custom.nirvana.NirvanaStatsFragment",
-            "com.android.settings.custom.spoof.SpoofingSettings",
             "com.android.settings.tracker.PrivacyHomeSettings",
             "com.android.settings.tracker.TrackerAppDetailSettings",
             AdvancedConnectedDeviceDashboardFragment.class.getName(),
@@ -280,7 +264,6 @@ public class SettingsGateway {
             UserDictionaryList.class.getName(),
             UserDictionarySettings.class.getName(),
             DisplaySettings.class.getName(),
-            com.android.settings.custom.CustomEnhancements.class.getName(),
             com.mist.utils.MistAboutPhoneFragment.class.getName(),
             MyDeviceInfoFragment.class.getName(),
             ModuleLicensesDashboard.class.getName(),
@@ -350,7 +333,6 @@ public class SettingsGateway {
             PhysicalKeyboardFragment.class.getName(),
             SoundSettings.class.getName(),
             VolumeSteps.class.getName(),
-            ClipboardAutoClearFragment.class.getName(),
             ConversationListSettings.class.getName(),
             BubbleNotificationSettings.class.getName(),
             ConfigureNotificationSettings.class.getName(),

@@ -133,8 +133,12 @@
         <Preference
             android:key="clipboard_auto_clear"
             android:title="@string/clipboard_auto_clear_title"
-            android:summary="@string/clipboard_auto_clear_summary"
-            android:fragment="com.android.settings.custom.privacy.ClipboardAutoClearFragment" />
+            android:summary="@string/clipboard_auto_clear_summary">
+            <intent
+                android:action="org.custom.settings.CLIPBOARD_AUTO_CLEAR"
+                android:targetPackage="com.customos.settings"
+                android:targetClass="com.customos.settings.CustomSettingsActivity" />
+        </Preference>
     </PreferenceCategory>
 
     <!-- Security section. -->
