@@ -97,4 +97,6 @@
     <string name="custom_sb_small_network_type_summary">Show 4G/5G/LTE as a compact badge over the signal bars</string>
     <string name="custom_sleep_mode_title">Scheduled Sleep Mode</string>
     <string name="custom_sleep_mode_summary">Automatically toggle DND, grayscale, battery saver, and radios on schedule</string>
+    <string name="custom_speed_test_title">Internet speed test</string>
+    <string name="custom_speed_test_summary">Measure latency, jitter, download, and upload speed</string>
 </resources>

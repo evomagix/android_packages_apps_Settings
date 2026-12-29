@@ -119,4 +119,12 @@
         android:summary="@string/cellular_security_summary"
         android:order="30"
         settings:controller="com.android.settings.network.CellularSecurityPreferenceController"/>
+
+    <Preference
+        android:fragment="com.android.settings.custom.network.NetworkSpeedTestSettings"
+        android:key="network_speed_test"
+        android:title="@string/custom_speed_test_title"
+        android:summary="@string/custom_speed_test_summary"
+        android:icon="@drawable/ic_speed_test"
+        android:order="35"/>
 </PreferenceScreen>

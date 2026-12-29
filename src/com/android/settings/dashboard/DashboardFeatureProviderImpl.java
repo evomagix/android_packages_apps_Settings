@@ -531,12 +531,16 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
             if (TextUtils.equals(tile.getCategory(), CategoryKey.CATEGORY_HOMEPAGE)) {
                 if (SettingsThemeHelper.isExpressiveTheme(mContext)) {
                     preference.setIcon(getExpressiveHomepageIcon(tile, iconDrawable, iconPackage));
+                    if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)) {
+                        com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
+                    }
                     return;
                 }
                 // Skip tinting and Adaptive Icon transformation for homepage account type raw icons
                 if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)
                         && iconPackage == null) {
                     preference.setIcon(iconDrawable);
+                    com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
                     return;
                 }
                 iconDrawable.setTint(Utils.getHomepageIconColor(preference.getContext()));
@@ -548,6 +552,9 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                 ((AdaptiveIcon) iconDrawable).setBackgroundColor(mContext, tile);
             }
             preference.setIcon(iconDrawable);
+            if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)) {
+                com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
+            }
         }, new Handler(Looper.getMainLooper()));
     }
 

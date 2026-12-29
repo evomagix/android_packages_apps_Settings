@@ -97,4 +97,6 @@
     <string name="custom_sb_small_network_type_summary">Muestra 4G/5G/LTE en formato compacto sobre las barras de señal</string>
     <string name="custom_sleep_mode_title">Modo Sueño programado</string>
     <string name="custom_sleep_mode_summary">Automatiza No Molestar, escala de grises, ahorro y radios por horario</string>
+    <string name="custom_speed_test_title">Test de velocidad de red</string>
+    <string name="custom_speed_test_summary">Mide latencia, jitter, descarga y subida en tiempo real</string>
 </resources>

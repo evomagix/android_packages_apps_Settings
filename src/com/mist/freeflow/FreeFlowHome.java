@@ -60,6 +60,7 @@ import com.android.settingslib.widget.SettingsThemeHelper;
 import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -79,6 +80,16 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
     private static final String PREF_LAYOUT_VERSION = "mist_home_layout_version";
     private static final String PREF_ACCOUNT_REMOVED = "mist_home_account_removed";
     private static final int LAYOUT_VERSION = 2;
+
+    private static WeakReference<FreeFlowHome> sActiveInstance;
+
+    public static void notifyAccountTileUpdated() {
+        WeakReference<FreeFlowHome> ref = sActiveInstance;
+        FreeFlowHome home = ref != null ? ref.get() : null;
+        if (home != null && !home.mActivity.isDestroyed()) {
+            home.scheduleRefresh();
+        }
+    }
 
     private final SettingsHomepageActivity mActivity;
     private final Palette mPalette;
@@ -172,7 +183,9 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
                     if (f == mFragment) {
                         observeAdapter();
                         scheduleRefresh();
-                        mHandler.postDelayed(mRefresh, 800);
+                        mHandler.postDelayed(mRefresh, 400);
+                        mHandler.postDelayed(mRefresh, 1200);
+                        mHandler.postDelayed(mRefresh, 2500);
                     }
                 }
 
@@ -203,6 +216,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
     }
 
     public void init(boolean animate) {
+        sActiveInstance = new WeakReference<>(this);
         mHasAccountProvider = isInstalled("com.google.android.gms");
         mScroll = mActivity.findViewById(R.id.ff_scroll);
         mHeader = mActivity.findViewById(R.id.app_bar_container);
@@ -532,6 +546,9 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
                 }
                 break;
             case ON_DESTROY:
+                if (sActiveInstance != null && sActiveInstance.get() == this) {
+                    sActiveInstance = null;
+                }
                 mHandler.removeCallbacksAndMessages(null);
                 unobserveAdapter();
                 mActivity.getSupportFragmentManager()

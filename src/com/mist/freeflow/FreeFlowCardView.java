@@ -11,7 +11,9 @@ import android.graphics.Canvas;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.RectF;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
+import android.graphics.drawable.LayerDrawable;
 import android.text.TextUtils;
 import android.view.Gravity;
 import android.view.View;
@@ -279,11 +281,15 @@ final class FreeFlowCardView extends FrameLayout {
     }
 
     private View avatar(Context c, int size) {
-        if (mData.icon != null) {
+        Drawable raw = mData.icon;
+        if (raw instanceof LayerDrawable && ((LayerDrawable) raw).getNumberOfLayers() == 1) {
+            raw = ((LayerDrawable) raw).getDrawable(0);
+        }
+        if (raw != null && raw.getIntrinsicWidth() != 0 && raw.getIntrinsicHeight() != 0) {
             ImageView iv = new ImageView(c);
             iv.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
             iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
-            iv.setImageDrawable(Ui.copy(mData.icon));
+            iv.setImageDrawable(Ui.copy(raw));
             iv.setOutlineProvider(new ViewOutlineProvider() {
                 @Override
                 public void getOutline(View view, Outline outline) {
