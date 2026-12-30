@@ -17,7 +17,7 @@
         android:id="@+id/customos_scroll"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:clipToPadding="false"
+        android:clipToPadding="true"
         android:fillViewport="true"
         android:overScrollMode="ifContentScrolls"
         android:scrollbars="none">

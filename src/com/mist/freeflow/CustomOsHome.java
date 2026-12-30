@@ -155,9 +155,13 @@ public final class CustomOsHome implements LifecycleEventObserver {
     }
 
     public void onInsets(int top, int bottom) {
+        View scroll = mActivity.findViewById(R.id.customos_scroll);
+        if (scroll != null) {
+            scroll.setPadding(0, top, 0, 0);
+        }
         if (mScrollContent != null) {
             int padH = ElixirPastelPalette.dp(mActivity, 18f);
-            int padTop = top + ElixirPastelPalette.dp(mActivity, 16f);
+            int padTop = ElixirPastelPalette.dp(mActivity, 16f);
             int padBottom = bottom + ElixirPastelPalette.dp(mActivity, 32f);
             mScrollContent.setPadding(padH, padTop, padH, padBottom);
         }

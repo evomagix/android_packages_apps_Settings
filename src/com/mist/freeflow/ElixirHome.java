@@ -149,9 +149,13 @@ public final class ElixirHome implements LifecycleEventObserver {
     public void onInsets(int top, int bottom) {
         mTopInset = top;
         mBottomInset = bottom;
+        View scroll = mActivity.findViewById(R.id.elixir_scroll);
+        if (scroll != null) {
+            scroll.setPadding(0, top, 0, 0);
+        }
         if (mScrollContent != null) {
             int padH = ElixirPastelPalette.dp(mActivity, 18f);
-            int padTop = top + ElixirPastelPalette.dp(mActivity, 20f);
+            int padTop = ElixirPastelPalette.dp(mActivity, 18f);
             int padBottom = bottom + ElixirPastelPalette.dp(mActivity, 108f);
             mScrollContent.setPadding(padH, padTop, padH, padBottom);
         }
