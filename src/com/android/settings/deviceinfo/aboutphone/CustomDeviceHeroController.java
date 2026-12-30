@@ -196,6 +196,12 @@ public final class CustomDeviceHeroController {
 
                 long chargeFull = readSysfsLong("/sys/class/power_supply/battery/charge_full");
                 long chargeDesign = readSysfsLong("/sys/class/power_supply/battery/charge_full_design");
+                if (chargeFull <= 0 && sticky != null) {
+                    chargeFull = sticky.getIntExtra(BatteryManager.EXTRA_MAXIMUM_CAPACITY, -1);
+                }
+                if (chargeDesign <= 0 && sticky != null) {
+                    chargeDesign = sticky.getIntExtra(BatteryManager.EXTRA_DESIGN_CAPACITY, -1);
+                }
                 int healthPct = -1;
                 if (chargeFull > 0 && chargeDesign > 0) {
                     healthPct = Math.max(1, Math.min(100,

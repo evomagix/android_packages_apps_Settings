@@ -6,9 +6,12 @@
 package com.mist.utils;
 
 import android.content.Context;
+import android.content.Intent;
+import android.content.IntentFilter;
 import android.hardware.camera2.CameraCharacteristics;
 import android.hardware.camera2.CameraManager;
 import android.hardware.display.DisplayManager;
+import android.os.BatteryManager;
 import android.os.Build;
 import android.os.SystemProperties;
 import android.text.TextUtils;
@@ -134,6 +137,25 @@ public class AboutPhoneData {
 
     private String detectBatteryCapacity() {
         try {
+            Intent sticky = context.registerReceiver(
+                    null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+            if (sticky != null) {
+                int design = sticky.getIntExtra(BatteryManager.EXTRA_DESIGN_CAPACITY, -1);
+                if (design > 100_000) {
+                    return Math.round(design / 1000.0) + " mAh";
+                } else if (design >= 500) {
+                    return design + " mAh";
+                }
+                int maxCap = sticky.getIntExtra(BatteryManager.EXTRA_MAXIMUM_CAPACITY, -1);
+                if (maxCap > 100_000) {
+                    return Math.round(maxCap / 1000.0) + " mAh";
+                } else if (maxCap >= 500) {
+                    return maxCap + " mAh";
+                }
+            }
+        } catch (Throwable ignored) {
+        }
+        try {
             double capacity = new PowerProfile(context).getBatteryCapacity();
             if (capacity >= 1000.0) {
                 return Math.round(capacity) + " mAh";
@@ -141,6 +163,9 @@ public class AboutPhoneData {
         } catch (Throwable ignored) {
         }
         long uah = readSysfsLong("/sys/class/power_supply/battery/charge_full_design");
+        if (uah <= 100_000L) {
+            uah = readSysfsLong("/sys/class/power_supply/max77779fg/charge_full_design");
+        }
         if (uah > 100_000L) {
             return Math.round(uah / 1000.0) + " mAh";
         }

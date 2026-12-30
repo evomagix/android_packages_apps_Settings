@@ -33,6 +33,7 @@ import com.android.settings.homepage.SettingsHomepageActivity;
 import com.android.settings.homepage.TopLevelSettings;
 import com.android.settings.overlay.FeatureFactory;
 
+import java.lang.ref.WeakReference;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -46,6 +47,16 @@ import java.util.List;
 public final class ElixirHome implements LifecycleEventObserver {
 
     private static final String KEY_CUSTOM_ENHANCEMENTS = "top_level_custom_enhancements";
+
+    private static WeakReference<ElixirHome> sActiveInstance;
+
+    public static void notifyAccountTileUpdated() {
+        WeakReference<ElixirHome> ref = sActiveInstance;
+        ElixirHome home = ref != null ? ref.get() : null;
+        if (home != null && !home.mActivity.isDestroyed()) {
+            home.scheduleRefresh();
+        }
+    }
 
     private final SettingsHomepageActivity mActivity;
     private final Handler mHandler = new Handler(Looper.getMainLooper());
@@ -90,6 +101,9 @@ public final class ElixirHome implements LifecycleEventObserver {
                 public void onFragmentResumed(@NonNull FragmentManager fm, @NonNull Fragment f) {
                     if (f == mFragment) {
                         scheduleRefresh();
+                        mHandler.postDelayed(mRefresh, 400);
+                        mHandler.postDelayed(mRefresh, 1200);
+                        mHandler.postDelayed(mRefresh, 2500);
                     }
                 }
             };
@@ -103,6 +117,7 @@ public final class ElixirHome implements LifecycleEventObserver {
     }
 
     public void init(boolean firstLaunch) {
+        sActiveInstance = new WeakReference<>(this);
         mRoot = mActivity.findViewById(R.id.settings_homepage_container);
         mScrollContent = mActivity.findViewById(R.id.elixir_scroll_content);
         mListContainer = mActivity.findViewById(R.id.elixir_list_container);
@@ -187,6 +202,9 @@ public final class ElixirHome implements LifecycleEventObserver {
             applyChromePalette();
             scheduleRefresh();
         } else if (event == Lifecycle.Event.ON_DESTROY) {
+            if (sActiveInstance != null && sActiveInstance.get() == this) {
+                sActiveInstance = null;
+            }
             mHandler.removeCallbacksAndMessages(null);
             unobserveAdapter();
             mActivity.getSupportFragmentManager()

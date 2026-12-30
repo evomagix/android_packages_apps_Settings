@@ -6,6 +6,7 @@ import android.content.res.Configuration;
 import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.ColorFilter;
+import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
 import android.graphics.Rect;
@@ -20,6 +21,7 @@ import android.os.UserHandle;
 import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
+import android.view.ViewOutlineProvider;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 
@@ -267,6 +269,19 @@ public final class VividSettingsIcons {
         if (current instanceof StyledIconDrawable styled) {
             current = styled.getOriginalDrawable();
         }
+        if (isPhotoOrAvatarIcon(current)) {
+            Drawable photo = unwrapPhotoDrawable(current, ctx);
+            container.setBackground(null);
+            container.setBackgroundTintList(null);
+            imageView.clearColorFilter();
+            imageView.setImageTintList(null);
+            if (photo != null) {
+                photo.setTintList(null);
+                photo.clearColorFilter();
+                imageView.setImageDrawable(photo);
+            }
+            return;
+        }
         Drawable glyph = unwrapAdaptiveForeground(current, ctx);
         if (glyph != null && glyph != imageView.getDrawable()) {
             imageView.setImageDrawable(glyph);
@@ -314,6 +329,25 @@ public final class VividSettingsIcons {
             @ColorInt int fallbackBg,
             @ColorInt int fallbackFg) {
         final int style = getStyle(context);
+        if (isPhotoOrAvatarIcon(icon)) {
+            Drawable photo = unwrapPhotoDrawable(icon, context);
+            if (photo != null) {
+                ImageView iv = new ImageView(context);
+                iv.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO);
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                photo.setTintList(null);
+                photo.clearColorFilter();
+                iv.setImageDrawable(photo);
+                iv.setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View view, Outline outline) {
+                        outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                    }
+                });
+                iv.setClipToOutline(true);
+                return iv;
+            }
+        }
         if (style == STYLE_STOCK) {
             return Ui.circleIcon(context, icon, sizePx, expressive, fallbackBg, fallbackFg);
         }
@@ -393,6 +427,69 @@ public final class VividSettingsIcons {
         return null;
     }
 
+    /** Returns true when the drawable is a photographic/bitmap avatar that must never be tinted. */
+    public static boolean isPhotoOrAvatarIcon(@Nullable Drawable icon) {
+        Drawable cur = icon;
+        for (int depth = 0; depth < 4 && cur != null; depth++) {
+            if (cur instanceof BitmapDrawable) {
+                return true;
+            }
+            String cls = cur.getClass().getSimpleName();
+            if (cls.contains("CircleFramed") || cls.contains("RoundedBitmap")
+                    || cls.contains("UserIcon") || cls.contains("Avatar")) {
+                return true;
+            }
+            if (cur instanceof AdaptiveIconDrawable aid && aid.getForeground() != null) {
+                cur = aid.getForeground();
+                continue;
+            }
+            if (cur instanceof LayerDrawable ld && ld.getNumberOfLayers() >= 1) {
+                cur = ld.getDrawable(ld.getNumberOfLayers() - 1);
+                continue;
+            }
+            if (cur instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
+                cur = wrapper.getDrawable();
+                continue;
+            }
+            break;
+        }
+        return false;
+    }
+
+    @Nullable
+    private static Drawable unwrapPhotoDrawable(@Nullable Drawable icon, @NonNull Context ctx) {
+        Drawable cur = icon;
+        for (int depth = 0; depth < 4 && cur != null; depth++) {
+            if (cur instanceof BitmapDrawable) {
+                break;
+            }
+            String cls = cur.getClass().getSimpleName();
+            if (cls.contains("CircleFramed") || cls.contains("RoundedBitmap")
+                    || cls.contains("UserIcon") || cls.contains("Avatar")) {
+                break;
+            }
+            if (cur instanceof AdaptiveIconDrawable aid && aid.getForeground() != null) {
+                cur = aid.getForeground();
+                continue;
+            }
+            if (cur instanceof LayerDrawable ld && ld.getNumberOfLayers() >= 1) {
+                cur = ld.getDrawable(ld.getNumberOfLayers() - 1);
+                continue;
+            }
+            if (cur instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
+                cur = wrapper.getDrawable();
+                continue;
+            }
+            break;
+        }
+        if (cur == null) return null;
+        Drawable.ConstantState cs = cur.getConstantState();
+        Drawable copy = (cs != null ? cs.newDrawable(ctx.getResources()) : cur).mutate();
+        copy.setTintList(null);
+        copy.clearColorFilter();
+        return copy;
+    }
+
     /**
      * Styles a home-screen icon badge container (used by CustomOsHome and ElixirHome)
      * according to the globally selected icon style (0=Stock, 1=Circle, 2=Square, 3=Pastel).
@@ -406,11 +503,38 @@ public final class VividSettingsIcons {
             int index,
             @NonNull ElixirPastelPalette pastel,
             @ColorInt int stockTint) {
+        if (isPhotoOrAvatarIcon(icon)) {
+            Drawable photo = unwrapPhotoDrawable(icon, context);
+            if (photo != null) {
+                badge.setBackground(null);
+                iv.setLayoutParams(new FrameLayout.LayoutParams(
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        FrameLayout.LayoutParams.MATCH_PARENT,
+                        Gravity.CENTER));
+                iv.setScaleType(ImageView.ScaleType.CENTER_CROP);
+                iv.clearColorFilter();
+                iv.setImageTintList(null);
+                iv.setOutlineProvider(new ViewOutlineProvider() {
+                    @Override
+                    public void getOutline(View view, Outline outline) {
+                        outline.setOval(0, 0, view.getWidth(), view.getHeight());
+                    }
+                });
+                iv.setClipToOutline(true);
+                iv.setImageDrawable(photo);
+                return;
+            }
+        }
+
         final int style = getStyle(context);
         final float rFull = ElixirPastelPalette.dpf(context, 99f);
         final float rSquare = ElixirPastelPalette.dpf(context, 14f);
         final int iconPx = ElixirPastelPalette.dp(context, style == STYLE_STOCK ? 24f : 22f);
 
+        iv.setClipToOutline(false);
+        iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
+        iv.clearColorFilter();
+        iv.setImageTintList(null);
         iv.setLayoutParams(new FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER));
 
         int fg;

@@ -533,6 +533,8 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                     preference.setIcon(getExpressiveHomepageIcon(tile, iconDrawable, iconPackage));
                     if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)) {
                         com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
+                        com.mist.freeflow.ElixirHome.notifyAccountTileUpdated();
+                        com.mist.freeflow.CustomOsHome.notifyAccountTileUpdated();
                     }
                     return;
                 }
@@ -541,6 +543,8 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
                         && iconPackage == null) {
                     preference.setIcon(iconDrawable);
                     com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
+                    com.mist.freeflow.ElixirHome.notifyAccountTileUpdated();
+                    com.mist.freeflow.CustomOsHome.notifyAccountTileUpdated();
                     return;
                 }
                 iconDrawable.setTint(Utils.getHomepageIconColor(preference.getContext()));
@@ -554,6 +558,8 @@ public class DashboardFeatureProviderImpl implements DashboardFeatureProvider {
             preference.setIcon(iconDrawable);
             if (TextUtils.equals(tile.getGroupKey(), TOP_LEVEL_ACCOUNT_CATEGORY)) {
                 com.mist.freeflow.FreeFlowHome.notifyAccountTileUpdated();
+                com.mist.freeflow.ElixirHome.notifyAccountTileUpdated();
+                com.mist.freeflow.CustomOsHome.notifyAccountTileUpdated();
             }
         }, new Handler(Looper.getMainLooper()));
     }
