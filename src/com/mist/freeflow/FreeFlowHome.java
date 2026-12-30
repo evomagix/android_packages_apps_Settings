@@ -1118,7 +1118,7 @@ public final class FreeFlowHome implements LifecycleEventObserver, HeroCarouselV
         View updaterBtn = dialog.findViewById(R.id.btn_updater);
         if (updaterBtn != null) {
             Intent updaterIntent = new Intent(Intent.ACTION_MAIN)
-                    .setClassName("org.lineageos.updater", "org.lineageos.updater.UpdatesActivity");
+                    .setClassName("com.customos.updater", "com.customos.updater.CustomUpdaterActivity");
             if (updaterIntent.resolveActivity(mActivity.getPackageManager()) != null) {
                 updaterBtn.setVisibility(View.VISIBLE);
                 updaterBtn.setOnClickListener(v -> {
