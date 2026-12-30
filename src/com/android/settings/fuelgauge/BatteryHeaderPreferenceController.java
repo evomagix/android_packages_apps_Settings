@@ -22,6 +22,7 @@ import android.app.settings.SettingsEnums;
 import android.content.Context;
 import android.content.Intent;
 import android.graphics.Canvas;
+import android.graphics.Color;
 import android.graphics.ColorFilter;
 import android.graphics.Paint;
 import android.graphics.Path;
@@ -31,10 +32,13 @@ import android.graphics.RectF;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.os.BatteryManager;
+import android.os.UserHandle;
+import android.provider.Settings;
 import android.text.TextUtils;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.TextView;
+import java.util.Locale;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -176,6 +180,84 @@ public class BatteryHeaderPreferenceController extends BasePreferenceController
                             : Utils.getBatteryStatus(mContext, batteryBroadcast, false));
             subtitle.setText(subText);
             subtitle.setTextColor(p.textSecondary);
+        }
+
+        // Live hardware telemetry pills: temperature, instant power/current, and Bypass Charging badge
+        final boolean isDark = (mContext.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK)
+                == android.content.res.Configuration.UI_MODE_NIGHT_YES;
+
+        TextView tempPill = mHeroPreference.findViewById(R.id.battery_hero_temp_pill);
+        if (tempPill != null) {
+            int tempTenths = batteryBroadcast != null
+                    ? batteryBroadcast.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, -1) : -1;
+            if (tempTenths > 0) {
+                float tempC = tempTenths / 10f;
+                tempPill.setVisibility(View.VISIBLE);
+                tempPill.setText(String.format(Locale.getDefault(), "%.1f°C", tempC));
+                boolean warm = tempC >= 40f;
+                int bgColor = warm
+                        ? (isDark ? Color.parseColor("#4D2B12") : Color.parseColor("#FEF3C7"))
+                        : p.cardSubtle;
+                int fgColor = warm
+                        ? (isDark ? Color.parseColor("#FBBF24") : Color.parseColor("#B45309"))
+                        : p.textPrimary;
+                GradientDrawable bg = ElixirPastelPalette.roundedRect(bgColor, rFull);
+                bg.setStroke(ElixirPastelPalette.dp(mContext, 1f), p.outline);
+                tempPill.setBackground(bg);
+                tempPill.setTextColor(fgColor);
+            } else {
+                tempPill.setVisibility(View.GONE);
+            }
+        }
+
+        TextView powerPill = mHeroPreference.findViewById(R.id.battery_hero_power_pill);
+        if (powerPill != null) {
+            BatteryManager bm = mContext.getSystemService(BatteryManager.class);
+            int currentUa = bm != null
+                    ? bm.getIntProperty(BatteryManager.BATTERY_PROPERTY_CURRENT_NOW) : 0;
+            int voltageMv = batteryBroadcast != null
+                    ? batteryBroadcast.getIntExtra(BatteryManager.EXTRA_VOLTAGE, 0) : 0;
+            if (currentUa != 0 && currentUa != Integer.MIN_VALUE) {
+                int absMa = Math.abs(currentUa) >= 10_000
+                        ? Math.abs(currentUa) / 1000
+                        : Math.abs(currentUa);
+                String label;
+                if (isCharging && voltageMv > 0) {
+                    float watts = (absMa * (voltageMv / 1000f)) / 1000f;
+                    label = String.format(Locale.getDefault(), "+%.1f W", watts);
+                } else {
+                    label = (isCharging ? "+" : "-") + absMa + " mA";
+                }
+                powerPill.setVisibility(View.VISIBLE);
+                powerPill.setText(label);
+                GradientDrawable bg = ElixirPastelPalette.roundedRect(p.cardSubtle, rFull);
+                bg.setStroke(ElixirPastelPalette.dp(mContext, 1f), p.outline);
+                powerPill.setBackground(bg);
+                powerPill.setTextColor(p.textPrimary);
+            } else {
+                powerPill.setVisibility(View.GONE);
+            }
+        }
+
+        TextView bypassPill = mHeroPreference.findViewById(R.id.battery_hero_bypass_pill);
+        if (bypassPill != null) {
+            boolean bypassOn = Settings.Secure.getIntForUser(
+                    mContext.getContentResolver(), "custom_bypass_charging", 0,
+                    UserHandle.USER_CURRENT) == 1
+                    || Settings.Secure.getIntForUser(
+                            mContext.getContentResolver(), "custom_bypass_charging_game_active", 0,
+                            UserHandle.USER_CURRENT) == 1;
+            if (bypassOn) {
+                bypassPill.setVisibility(View.VISIBLE);
+                bypassPill.setText("\u26A1 Bypass");
+                int emeraldBg = isDark ? Color.parseColor("#14532D") : Color.parseColor("#DCFCE7");
+                int emeraldFg = isDark ? Color.parseColor("#4ADE80") : Color.parseColor("#15803D");
+                bypassPill.setBackground(ElixirPastelPalette.roundedRect(emeraldBg, rFull));
+                bypassPill.setTextColor(emeraldFg);
+            } else {
+                bypassPill.setVisibility(View.GONE);
+            }
         }
 
         View usageCard = mHeroPreference.findViewById(R.id.battery_hero_usage_card);

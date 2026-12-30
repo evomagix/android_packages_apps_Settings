@@ -56,22 +56,80 @@
                 android:maxLines="1" />
         </LinearLayout>
 
-        <FrameLayout
-            android:id="@+id/storage_hero_bar_track"
+        <com.android.settings.deviceinfo.storage.SegmentedStorageBarView
+            android:id="@+id/storage_hero_segmented_bar"
             android:layout_width="match_parent"
-            android:layout_height="20dp"
-            android:layout_marginTop="16dp">
+            android:layout_height="18dp"
+            android:layout_marginTop="16dp" />
+
+        <LinearLayout
+            android:id="@+id/storage_hero_legend_row"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
 
             <View
-                android:id="@+id/storage_hero_bar_fill"
-                android:layout_width="0dp"
-                android:layout_height="match_parent" />
-        </FrameLayout>
+                android:id="@+id/storage_legend_apps_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="5dp" />
+
+            <TextView
+                android:id="@+id/storage_legend_apps_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:textSize="11sp"
+                android:maxLines="1" />
+
+            <View
+                android:id="@+id/storage_legend_media_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="5dp" />
+
+            <TextView
+                android:id="@+id/storage_legend_media_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:textSize="11sp"
+                android:maxLines="1" />
+
+            <View
+                android:id="@+id/storage_legend_docs_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="5dp" />
+
+            <TextView
+                android:id="@+id/storage_legend_docs_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginEnd="12dp"
+                android:textSize="11sp"
+                android:maxLines="1" />
+
+            <View
+                android:id="@+id/storage_legend_sys_dot"
+                android:layout_width="8dp"
+                android:layout_height="8dp"
+                android:layout_marginEnd="5dp" />
+
+            <TextView
+                android:id="@+id/storage_legend_sys_label"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textSize="11sp"
+                android:maxLines="1" />
+        </LinearLayout>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginTop="14dp"
+            android:layout_marginTop="10dp"
             android:orientation="horizontal"
             android:gravity="center_vertical">
 
