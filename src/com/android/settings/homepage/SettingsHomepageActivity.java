@@ -467,6 +467,17 @@ public class SettingsHomepageActivity extends FragmentActivity implements
         enableTaskLocaleOverride();
     }
 
+    @Override
+    protected void onRestoreInstanceState(Bundle savedInstanceState) {
+        try {
+            super.onRestoreInstanceState(savedInstanceState);
+        } catch (IllegalArgumentException e) {
+            // Home layout style switch (e.g. CoordinatorLayout <-> FreeFlowHome/CustomOsHome)
+            // reuses homepage container IDs with a different View class.
+            Log.w(TAG, "Ignoring incompatible view hierarchy state on homepage restore", e);
+        }
+    }
+
     @VisibleForTesting
     void initSplitPairRules() {
         new ActivityEmbeddingRulesController(getApplicationContext()).initRules();
