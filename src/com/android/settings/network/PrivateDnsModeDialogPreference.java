@@ -78,6 +78,8 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
     private static final int PRIVATE_DNS_MODE_OPEN_DNS = 6;
     private static final int PRIVATE_DNS_MODE_CLEANBROWSING = 7;
     private static final int PRIVATE_DNS_MODE_QUAD9 = 8;
+    private static final String PREFS_NAME = "private_dns_prefs";
+    private static final String KEY_LAST_CUSTOM_HOSTNAME = "last_custom_hostname";
 
     static {
         PRIVATE_DNS_MAP = new HashMap<>();
@@ -206,7 +208,17 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
         mHostnameLayout = view.findViewById(R.id.private_dns_mode_provider_hostname_layout);
         mHostnameText = view.findViewById(R.id.private_dns_mode_provider_hostname);
         if (mHostnameText != null) {
-            mHostnameText.setText(ConnectivitySettingsManager.getPrivateDnsHostname(context));
+            final String cloudflareHostname =
+                    context.getString(R.string.private_dns_hostname_cloudflare);
+            String hostname = ConnectivitySettingsManager.getPrivateDnsHostname(context);
+            if (hostname == null || hostname.isEmpty() || hostname.equals(cloudflareHostname)) {
+                final String backup = context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
+                        .getString(KEY_LAST_CUSTOM_HOSTNAME, "");
+                if (!backup.isEmpty()) {
+                    hostname = backup;
+                }
+            }
+            mHostnameText.setText(hostname);
             mHostnameText.addTextChangedListener(this);
         }
 
@@ -334,6 +346,13 @@ public class PrivateDnsModeDialogPreference extends CustomDialogPreferenceCompat
         } else if (mMode == PRIVATE_DNS_MODE_CLOUDFLARE) {
             final String cloudflareHostname =
                     context.getString(R.string.private_dns_hostname_cloudflare);
+            final String currentHostname =
+                    ConnectivitySettingsManager.getPrivateDnsHostname(context);
+            if (currentHostname != null && !currentHostname.isEmpty()
+                    && !currentHostname.equals(cloudflareHostname)) {
+                context.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE).edit()
+                        .putString(KEY_LAST_CUSTOM_HOSTNAME, currentHostname).apply();
+            }
             ConnectivitySettingsManager.setPrivateDnsHostname(context, cloudflareHostname);
             modeToSet = PRIVATE_DNS_MODE_PROVIDER_HOSTNAME;
         } else if (mMode == PRIVATE_DNS_MODE_ADGUARD) {
