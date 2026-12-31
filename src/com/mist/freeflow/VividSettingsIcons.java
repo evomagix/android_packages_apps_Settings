@@ -9,12 +9,15 @@ import android.graphics.ColorFilter;
 import android.graphics.Outline;
 import android.graphics.Paint;
 import android.graphics.PixelFormat;
+import android.graphics.PorterDuff;
 import android.graphics.Rect;
 import android.graphics.RectF;
 import android.graphics.drawable.AdaptiveIconDrawable;
 import android.graphics.drawable.BitmapDrawable;
+import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.DrawableWrapper;
+import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.LayerDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.os.UserHandle;
@@ -241,7 +244,6 @@ public final class VividSettingsIcons {
             return;
         }
 
-        iconView.setImageTintList(null);
         iconView.clearColorFilter();
         iconView.setImageDrawable(
                 new StyledIconDrawable(context, raw, glyph, style, bg, fg, roundedSquare));
@@ -312,6 +314,7 @@ public final class VividSettingsIcons {
         }
 
         imageView.clearColorFilter();
+        imageView.setImageTintMode(PorterDuff.Mode.SRC_IN);
         imageView.setImageTintList(ColorStateList.valueOf(fg));
     }
 
@@ -380,8 +383,11 @@ public final class VividSettingsIcons {
 
         iv.setBackground(ElixirPastelPalette.roundedRect(bg, radius));
         if (glyph != null) {
+            glyph.setTintMode(PorterDuff.Mode.SRC_IN);
             glyph.setTint(fg);
             iv.setImageDrawable(glyph);
+            iv.setImageTintMode(PorterDuff.Mode.SRC_IN);
+            iv.setImageTintList(ColorStateList.valueOf(fg));
         }
         int pad = Math.round(sizePx * 0.24f);
         iv.setPadding(pad, pad, pad, pad);
@@ -391,38 +397,48 @@ public final class VividSettingsIcons {
     @Nullable
     public static Drawable unwrapAdaptiveForeground(@Nullable Drawable drawable, @NonNull Context ctx) {
         Drawable current = drawable;
-        boolean unwrappedAny = false;
-        for (int depth = 0; depth < 4 && current != null; depth++) {
-            if (current instanceof LayerDrawable ld) {
-                int count = ld.getNumberOfLayers();
-                if (count >= 2 && (ld.getDrawable(0) instanceof AdaptiveIconShapeDrawable
-                        || ld.getDrawable(0) instanceof ShapeDrawable)) {
-                    current = ld.getDrawable(count - 1);
-                    unwrappedAny = true;
+        for (int depth = 0; depth < 6 && current != null; depth++) {
+            if (current instanceof StyledIconDrawable styled) {
+                current = styled.getOriginalDrawable();
+                continue;
+            }
+            if (current instanceof AdaptiveIconDrawable aid) {
+                Drawable mono = aid.getMonochrome();
+                Drawable fg = mono != null ? mono : aid.getForeground();
+                if (fg != null) {
+                    current = fg;
                     continue;
+                }
+            } else if (current instanceof LayerDrawable ld) {
+                int count = ld.getNumberOfLayers();
+                if (count >= 2) {
+                    Drawable bgLayer = ld.getDrawable(0);
+                    if (bgLayer instanceof AdaptiveIconShapeDrawable
+                            || bgLayer instanceof ShapeDrawable
+                            || bgLayer instanceof GradientDrawable
+                            || bgLayer instanceof ColorDrawable) {
+                        current = ld.getDrawable(count - 1);
+                        continue;
+                    }
                 }
                 if (count == 1) {
                     current = ld.getDrawable(0);
-                    unwrappedAny = true;
                     continue;
                 }
             } else if (current instanceof DrawableWrapper wrapper && wrapper.getDrawable() != null) {
                 current = wrapper.getDrawable();
-                unwrappedAny = true;
                 continue;
             }
             break;
         }
-        if (unwrappedAny && current != null) {
+        if (current != null) {
             Drawable.ConstantState cs = current.getConstantState();
-            Drawable copy = (cs != null ? cs.newDrawable(ctx.getResources()) : current).mutate();
+            Drawable copy = (cs != null
+                    ? cs.newDrawable(ctx.getResources(), ctx.getTheme())
+                    : current).mutate();
             copy.setTintList(null);
             copy.clearColorFilter();
             return copy;
-        }
-        if (drawable != null) {
-            Drawable.ConstantState cs = drawable.getConstantState();
-            return (cs != null ? cs.newDrawable(ctx.getResources()) : drawable).mutate();
         }
         return null;
     }
@@ -534,7 +550,6 @@ public final class VividSettingsIcons {
         iv.setClipToOutline(false);
         iv.setScaleType(ImageView.ScaleType.FIT_CENTER);
         iv.clearColorFilter();
-        iv.setImageTintList(null);
         iv.setLayoutParams(new FrameLayout.LayoutParams(iconPx, iconPx, Gravity.CENTER));
 
         int fg;
@@ -555,15 +570,17 @@ public final class VividSettingsIcons {
             fg = Color.WHITE;
         }
 
+        iv.setImageTintMode(PorterDuff.Mode.SRC_IN);
+        iv.setImageTintList(ColorStateList.valueOf(fg));
         if (icon != null) {
             Drawable copy = unwrapAdaptiveForeground(icon, context);
             if (copy != null) {
+                copy.setTintMode(PorterDuff.Mode.SRC_IN);
                 copy.setTint(fg);
                 iv.setImageDrawable(copy);
             }
         } else {
             iv.setImageResource(R.drawable.ic_chevron_right_24dp);
-            iv.setColorFilter(fg);
         }
     }
 
@@ -617,8 +634,10 @@ public final class VividSettingsIcons {
             mCornerRadiusPx = ElixirPastelPalette.dpf(context, 14f);
             mRoundedSquare = roundedSquare;
             Drawable copy = inner.getConstantState() != null
-                    ? inner.getConstantState().newDrawable().mutate()
+                    ? inner.getConstantState().newDrawable(
+                            context.getResources(), context.getTheme()).mutate()
                     : inner.mutate();
+            copy.setTintMode(PorterDuff.Mode.SRC_IN);
             copy.setTint(fgColor);
             mInner = copy;
         }
