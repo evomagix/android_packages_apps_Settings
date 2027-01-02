@@ -54,7 +54,7 @@ public class AgpsPreferenceController extends LocationBasePreferenceController {
     public void updateState(Preference preference) {
         if (mAgpsPreference != null) {
             mAgpsPreference.setChecked(LineageSettings.Global.getInt(mContext.getContentResolver(),
-                    LineageSettings.Global.ASSISTED_GPS_ENABLED, 1) == 1);
+                    "assisted_gps_enabled", 1) == 1);
         }
     }
 
@@ -63,7 +63,7 @@ public class AgpsPreferenceController extends LocationBasePreferenceController {
         if (KEY_ASSISTED_GPS.equals(preference.getKey())) {
             final ContentResolver cr = mContext.getContentResolver();
             final boolean switchState = mAgpsPreference.isChecked();
-            LineageSettings.Global.putInt(cr, LineageSettings.Global.ASSISTED_GPS_ENABLED,
+            LineageSettings.Global.putInt(cr, "assisted_gps_enabled",
                     switchState ? 1 : 0);
             return true;
         }
